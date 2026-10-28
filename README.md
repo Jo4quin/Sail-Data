@@ -17,16 +17,19 @@ para conocer su cobertura, tablas, unidades, limitaciones y comandos de extracci
 
 ## Procesamiento: primer bloque de diagnóstico
 
-El código nuevo está en `sail_data/`. Este primer bloque **diagnostica**, sin
-limpiar ni producir todavía silver o features. Usa solamente la biblioteca
-estándar de Python 3.12 o posterior. No depende del repositorio anterior.
+El código nuevo está en `sail_data/` y usa solamente la biblioteca estándar de
+Python 3.12 o posterior. No depende del repositorio anterior. El comando de
+diagnóstico conserva su función de inspección, sin modificar la fuente.
 
 El siguiente bloque ya incorpora tres funciones de limpieza en
 [`sail_data/cleaning.py`](sail_data/cleaning.py): preparación temporal,
-detección de velocidades por pierna y reconstrucción acotada de velocidades.
-Consultar [sus reglas, uso y resultados](docs/cleaning.md). Todavía no hay una
-ejecución completa de silver: el detector requiere primero asignar piernas
-confiables a la telemetría. El comando siguiente sigue siendo solo diagnóstico.
+reconstrucción acotada de velocidades y el experimento anterior de comparación
+por pierna. La limpieza activa ahora usa la [revisión de saltos GPS](docs/gps.md),
+independiente de la velocidad de la flota.
+Consultar [sus reglas, uso y resultados](docs/cleaning.md). La integración con
+asignación de piernas ya está disponible en `sail_data.pipeline`; produce una
+**silver parcial**, con alcance y limitaciones en [procesamiento](docs/pipeline.md).
+Los comandos de diagnóstico siguientes siguen siendo solo de inspección.
 
 Instalación y verificaciones en PowerShell, desde la raíz:
 
@@ -66,3 +69,19 @@ Las reglas y limitaciones están en [diagnóstico inicial](docs/diagnostics.md);
 la decisión de procesamiento está en [ADR 0001](docs/adr/0001-diagnostico-inmutable.md).
 CI ejecuta pytest y Ruff con las versiones de `requirements-dev.txt`. Los datos,
 informes regenerables, entornos y cachés están excluidos de Git.
+
+## Ejecutar el procesamiento integrado
+
+Primero un subconjunto y luego el histórico, siempre con carpetas nuevas:
+
+```powershell
+.\.venv\Scripts\python.exe -m sail_data.pipeline output/dataset/tractrac_raw_optimist_history output/silver/mi-subconjunto --max-races 2
+.\.venv\Scripts\python.exe -m sail_data.pipeline output/dataset/tractrac_raw_optimist_history output/silver/mi-historico
+```
+
+Los parámetros opcionales `--gps-percentile 0.95` y `--gps-return-ratio 0.1`
+controlan la selección de candidatos y el criterio de regreso. Superar el
+percentil por sí solo no modifica una observación. Se generan `telemetry.csv.gz` (posiciones
+conservadas y columnas derivadas), `excluded.csv.gz` (originales excluidos con
+motivo) y `report.json` (conteos por barco/regata, parámetros y hashes).
+No se entrenan modelos ni se calculan ganancias tácticas.

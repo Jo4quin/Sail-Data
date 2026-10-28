@@ -74,7 +74,9 @@ def prepare_trajectory(records, *, exclusion_gap_ms=72_000_000, max_gap_ms=10_00
 
 
 def flag_fleet_speeds(records, *, delta_fraction=0.5, minimum_boats=3):
-    """Compare original speeds at the same race/route/leg/time; never impute.
+    """Legacy experiment, no longer used by the active pipeline.
+
+    Compare original speeds at the same race/route/leg/time; never impute.
 
     Requires a reliable route_id and zero-based leg_index (origin control's
     sequence). Missing/invalid leg assignment is explicitly not evaluated.
