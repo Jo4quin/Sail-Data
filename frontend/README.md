@@ -4,6 +4,11 @@ Interfaz local para revisar regatas. Todo este trabajo está dentro de `frontend
 El procesamiento usa una copia exacta del código de Joaco; no cambia su rama ni
 sus módulos.
 
+Para preparar la entrega, empezar por el [plan de pasos y criterios de cierre](docs/PLAN_ENTREGA_2.md).
+El [SRD](docs/SRD_ENTREGA_2.md) y los [contratos de datos](docs/CONTRATOS_DATOS.md)
+están escritos como borradores para revisar con Joaco. Las decisiones se registran
+en [ADRs de integración](docs/adr/README.md). Esto todavía no acredita cierre de E2.
+
 **Estado al 29/10/2026:** conectado a dos regatas reales del histórico TracTrac:
 Race 6 (68 barcos) y Junior R9 (56 barcos). La página abre los datos reales por
 defecto, con boyas, ganancias descriptivas, momentos y un eje de viento experimental. Las otras 98 regatas todavía no están preparadas para esta POC.
@@ -151,6 +156,11 @@ Antes de hacer commit, la lista debe contener solo código, tests, documentació
 que ya se habían agregado al staging: en ese caso hay que desmarcarlos sin
 borrarlos del disco. En GitHub Desktop, seleccionar únicamente los archivos del
 front. Este avance aún no se ha commiteado ni enviado al remoto por el asistente.
+
+Julia publicó el avance inicial en `feat/frontend-poc` (`7f15ea5`). La corrección
+de formato y la documentación de arquitectura del 29/10 son cambios posteriores
+locales: requieren otro commit/push para actualizar el PR. El chequeo local de
+Ruff 0.17.3 pasa; la ejecución remota del nuevo commit aún no fue verificada.
 
 - [Contrato, procedencia y límites](docs/INTEGRACION_DATOS.md).
 - [Auditoría y pendientes de Entrega 2](docs/ENTREGA_2_AUDITORIA.md).

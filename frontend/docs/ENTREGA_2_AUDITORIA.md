@@ -3,6 +3,14 @@
 Fecha de revisión: 28/10/2026. Este documento es un diagnóstico y una propuesta
 de orden de trabajo; no modifica el PRD aprobado ni acredita tareas pendientes.
 
+**Estado vigente:** ver [PLAN_ENTREGA_2.md](PLAN_ENTREGA_2.md). Después de publicar
+`7f15ea5` se prepararon un [SRD](SRD_ENTREGA_2.md), contratos y ADRs para revisión
+conjunta, y se corrigió localmente el formato que fallaba en Ruff. La rama actual
+solo contiene el bloque inicial de `sail_data/`; el pipeline GPS de `c5cf97c`
+usado por el front todavía debe integrarse. No confundir los 56 tests de esta
+rama con la suite de ese snapshot posterior. Los hallazgos históricos de abajo
+no acreditan cambios remotos ni cierre de entrega.
+
 ## Actualización del 29/10/2026: análisis descriptivo y controles
 
 El front ahora muestra ganancias/pérdidas calculadas sobre las dos regatas,

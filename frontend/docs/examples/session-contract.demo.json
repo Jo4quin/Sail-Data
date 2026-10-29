@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "races": [{
+    "id": "demo-contract-race",
+    "name": "Ejemplo sintético de contrato",
+    "event": "No es una regata real",
+    "date": "2026-01-01",
+    "className": "Ejemplo",
+    "startUtc": "2026-01-01T12:00:00Z",
+    "raceStartUtc": "2026-01-01T12:00:30Z",
+    "source": {"kind": "demo", "label": "Fixture sintético de documentación"},
+    "boats": [{
+      "id": "demo-boat-a", "name": "Barco A", "sail": "DEMO-A",
+      "points": [
+        {"t": 0, "x": 0, "y": 0, "speedKnots": 0, "courseDeg": null, "leg": null, "gainM": null},
+        {"t": 5, "x": 1, "y": 2, "speedKnots": null, "courseDeg": 27, "leg": null, "gainM": null}
+      ]
+    }, {
+      "id": "demo-boat-b", "name": "Barco B", "sail": "DEMO-B",
+      "points": [
+        {"t": 5, "x": 2, "y": 1, "speedKnots": 0, "courseDeg": null, "leg": null, "gainM": null}
+      ]
+    }],
+    "controls": [], "windEstimates": [], "marks": [], "wind": null
+  }]
+}
