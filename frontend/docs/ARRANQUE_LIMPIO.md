@@ -2,7 +2,7 @@
 
 Referencia comprobada el 29/10/2026: frontend `64d9e2a` y pipeline GPS
 `c5cf97cd9ee46fd5b7e0d2a5c66d3d36184b8a39`. Es una integración provisional.
-Para la entrega final se debe integrar la versión acordada de Joaco a la rama
+Para la entrega final se debe integrar la versión acordada del procesamiento a la rama
 principal y actualizar este procedimiento al SHA de entrega.
 
 ## 1. Obtener código y herramientas
@@ -36,7 +36,7 @@ git fetch origin feat/preprocesamiento-datos
 ```
 
 No requiere cambiar de rama ni mezclar cambios. Si el hash todavía no existe,
-detener la conexión y acordar el commit disponible con Joaco. No reemplazarlo
+detener la conexión y verificar con el equipo la versión disponible. No reemplazarlo
 automáticamente por una rama móvil: podría producir un esquema incompatible.
 Este paso transitorio demuestra por qué la integración de código aún es necesaria.
 
@@ -66,11 +66,12 @@ No hace falta descomprimir los `.gz`.
 **Pendiente del equipo:** definir ubicación compartida, permisos y mecanismo de
 obtención para quien corrige, según las condiciones de uso de los datos. Este
 documento no contiene un enlace de descarga autorizado y no reemplaza ese paso.
-El ensayo de abajo leyó el dataset ya disponible en la Mac; no probó descarga.
+El ensayo registrado en [evidencia](EVIDENCIA_POC.md) utilizó un paquete local;
+no acredita descarga del dataset.
 
 ## 3. Preparar sesión real
 
-Desde `Sail-Data/frontend`, reemplazar la ruta de ejemplo por la carpeta obtenida.
+Desde la raíz `Sail-Data`, reemplazar la ruta de ejemplo por la carpeta obtenida.
 Las comillas permiten nombres de carpetas con espacios.
 
 macOS/Linux:
@@ -135,23 +136,10 @@ Las pruebas de navegador usan el puerto 5174; evitar otra aplicación en ese
 puerto. El comando `test:browser:real` falla si la sesión no está preparada.
 El verde de `test:browser:ci` excluye el caso real de forma explícita.
 
-## Evidencia del ensayo del 29/10/2026
+## Resultado verificado
 
-| Comprobación | Resultado observado |
-| --- | --- |
-| Clon de solo `feat/frontend-poc`, commit `64d9e2a` | Sin `.local/`, sin dependencias y sin pipeline `c5cf97c` |
-| Obtención separada del pipeline | Fetch desde la copia local del repo al clon temporal; no se verificó acceso remoto nuevo |
-| Fuente de datos | Paquete existente, solo lectura; distribución entre computadoras pendiente |
-| Pipeline completo + adaptador | 12,82 s según `connection.json`; una medición, no benchmark ni límite garantizado |
-| Entrada / retenidos / visualizados | 173.619 / 137.636 / 83.014 posiciones |
-| Regatas / barcos | 2 / 124 |
-| Sesión generada | 22.834.077 bytes |
-| SHA-256 de sesión | `ed52d1af4dcfe58387d28832281cf16849bafb382e187c0fa6eaa8ec08738997` |
-| Comparación con sesión anterior | Idéntica byte a byte; no se reutilizó la silver anterior |
-| Verificador de fuentes | 83.014 posiciones y 10.494 referencias de controles coinciden; hashes intactos |
-| Navegador contra sesión regenerada | Prueba `@real` aprobada en Chrome |
-| Tres checks de GitHub en `64d9e2a` | Aprobados según confirmación de Julia; no lectura directa de logs por el asistente |
-
-Es una **copia limpia en la misma Mac**, no una segunda computadora ni un ensayo
-Windows/Linux. No mide RAM máxima ni valida viento/predictor. El siguiente ensayo
-debe hacerlo el otro integrante con el procedimiento y acceso al dataset acordados.
+El [registro de evidencia](EVIDENCIA_POC.md) documenta versiones, tiempos, hashes,
+volumen y pruebas del ensayo desde cero. La sesión resultó idéntica byte a byte
+al regenerarla desde bronze en un clon limpio de la misma computadora.
+La ejecución en una segunda computadora y la distribución del paquete de datos
+siguen siendo límites de la reproducibilidad acreditada.

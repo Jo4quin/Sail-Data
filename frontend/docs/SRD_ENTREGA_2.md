@@ -1,9 +1,8 @@
 # SRD — Sail-Data, Entrega 2
 
-Versión de trabajo: 29/10/2026. **Borrador para revisión conjunta**, describe la
-integración existente y distingue las propuestas pendientes. Ubicado en
-`frontend/docs/` para respetar la separación del trabajo de Julia y Joaco;
-su alcance es el sistema, no solamente las pantallas.
+Versión documental: 29/10/2026. Describe el sistema implementado para la POC,
+sus interfaces y su evolución prevista. Las versiones evaluadas y los resultados
+se encuentran en [evidencia técnica](EVIDENCIA_POC.md).
 
 ## 1. Objetivo y alcance
 
@@ -32,7 +31,7 @@ independiente. La consolidación del pipeline definitivo está pendiente.
 ```mermaid
 flowchart LR
   subgraph Local[Computadora de trabajo]
-    A[Bronze: CSV y GZ externos] --> B[Pipeline Python de Joaco]
+    A[Bronze: CSV y GZ externos] --> B[Pipeline Python de procesamiento]
     B --> C[Silver y report.json]
     C --> D[Adaptador export_silver.py]
     A -->|Metadatos y controles| D
@@ -46,14 +45,14 @@ flowchart LR
 El diagrama describe **el flujo actual**, no el flujo predictivo completo prometido.
 La ingesta remota no se ejecuta al abrir la web: comienza en un paquete descargado.
 `connect_data.py` obtiene el código exacto de Git y orquesta pipeline + exportación.
-No hace checkout ni modifica bronze o los módulos fuente de Joaco.
+El procesamiento conserva bronze y ejecuta una copia del código versionado.
 
 | Módulo | Responsabilidad | Estado |
 | --- | --- | --- |
-| Diagnóstico, limpieza y piernas (`sail_data/`) | Calidad, continuidad, referencias y asignación de piernas | En esta rama hay diagnóstico/limpieza/piernas; pipeline/GPS están en snapshot `c5cf97c` |
+| Diagnóstico, limpieza y piernas (`sail_data/`) | Calidad, continuidad, referencias y asignación de piernas | Diagnóstico/limpieza/piernas integrados; pipeline/GPS disponibles en snapshot `c5cf97c` |
 | Pipeline GPS de `c5cf97c` | Producir `silver-partial-2-gps` e informe verificable | Ejecutado localmente para dos casos, pendiente integración de rama |
 | Adaptador Python | Mapear IDs/unidades/tiempos, muestrear para pantalla, comprobar hashes | Implementado en `frontend/scripts/` |
-| Analítica descriptiva provisional | Ganancias, candidatos GPS, eje experimental y geometría de controles | No sustituye el trabajo analítico definitivo de Joaco |
+| Analítica descriptiva provisional | Ganancias, candidatos GPS, eje experimental y geometría de controles | Indicadores experimentales; definición implementada en INTEGRACION_DATOS.md |
 | Servidor local Node | Servir estáticos y una sesión persistida, solo lectura | Implementado; sin autenticación y solo loopback |
 | Dominio y UI JavaScript | Validación, reloj, filtros, selección, representación y exportación | Implementado; no decide calidad científica de los indicadores |
 | Viento validado y predicción | Componentes independientes según PRD | Pendientes; no existen endpoints de predicción |
@@ -66,13 +65,13 @@ No hace checkout ni modifica bronze o los módulos fuente de Joaco.
 | JavaScript ES modules, HTML, CSS, SVG | Replay y gráficos locales sin dependencia runtime; React podría ayudar a una interfaz mayor, no se necesita para este caso reducido | Estado/UI deben mantenerse modulares y testeados |
 | Node ≥22.16, probado con 24.15 | Servidor de desarrollo y build con biblioteca estándar | Servidor local, no solución de producción |
 | CSV/GZ + JSON | Interoperabilidad con el pipeline actual, inspección y hashes; SQLite/PostgreSQL son alternativas para consultas y concurrencia futuras | Sin transacciones entre todos los archivos ni consultas multiusuario |
-| Pytest, unittest, Node test, Playwright y Ruff | Pruebas por capa y navegador; CI compartido | Tres checks aprobados en `64d9e2a`, según confirmación de Julia; datos reales se prueban aparte |
+| Pytest, unittest, Node test, Playwright y Ruff | Pruebas por capa y navegador; CI compartido | CI para calidad, backend y frontend; pruebas con datos reales separadas |
 
 Las decisiones y alternativas estructurales se desarrollan en [ADRs](adr/README.md).
 
 ## 4. Modelo de datos y persistencia
 
-Modelo lógico independiente de que Joaco cambie el motor de almacenamiento:
+El modelo lógico es independiente del motor de almacenamiento:
 
 ```mermaid
 erDiagram
@@ -96,8 +95,9 @@ erDiagram
 | Ganancia descriptiva | `(race_id, competitor_id, gainAt)` | Ventana de 60 s, pierna, ganancia en metros, tamaño de cohorte |
 | Eje experimental | `(race_id, leg, t)` | Eje módulo 180°, dispersión, muestras, barcos y abstención |
 
-Estas son claves lógicas, no restricciones SQL ya desplegadas. Los nombres y
-unicidad de las tablas finales de Joaco deben confirmarse contra su contrato.
+Estas son claves lógicas. La persistencia actual utiliza archivos; no hay
+restricciones SQL desplegadas. Cualquier cambio de esquema debe preservar o
+versionar las relaciones especificadas en el contrato.
 La unión de geometría usa `positioned_item_id`: `control_id` en posiciones puede
 reflejar el último uso de un elemento compartido por largada y llegada.
 
@@ -117,8 +117,8 @@ son locales e ignorados por Git; el repositorio por sí solo no los distribuye.
 ## 5. Interfaces y errores
 
 El [contrato de datos](CONTRATOS_DATOS.md) define productor/consumidor, entrada
-silver, salida JSON v1, unidades, ausencias, límites y evolución. No se inventa
-una API de base de datos que Joaco todavía no haya implementado.
+silver, salida JSON v1, unidades, ausencias, límites y evolución. La interfaz
+consume la sesión publicada y no accede directamente al almacenamiento de origen.
 
 La ruta actual `GET /api/session` devuelve toda la sesión; no pagina ni procesa
 regatas por demanda. Un 404 por falta de sesión presenta recuperación; un error
@@ -150,8 +150,8 @@ un JSON en el navegador no lo persiste en el servidor.
 | Trazabilidad | 100% de posiciones exportadas cotejables contra silver; hashes de entrada intactos | Verificador de conexión; ejecutar sobre artefacto final |
 | Reproducibilidad | Misma entrada/código/parámetros → misma sesión; comparar hash excluyendo manifiesto con duración/rutas de ejecución | Sesión idéntica al regenerar desde bronze en clon limpio de `64d9e2a`; falta segunda computadora y distribución de datos |
 | Honestidad de resultados | Cero reemplazos silenciosos de datos faltantes por demo; eje no presentado como dirección validada | Tests de carga, contrato y navegador |
-| Interoperabilidad | Unidades y reloj compartido; todos los casos acordados aceptados por `validateSession` | Contrato y tests, pendientes de ratificar con Joaco |
-| Capacidad local | Sesión ≤32 MiB y ≤300.000 posiciones; conectar solo una/dos regatas en la POC | Límites implementados; tiempo/RAM del procesamiento a registrar |
+| Interoperabilidad | Unidades y reloj compartido; todos los casos acordados aceptados por `validateSession` | Contrato v1 y tests; compatibilidad pendiente con el procesamiento definitivo |
+| Capacidad local | Sesión ≤32 MiB y ≤300.000 posiciones; conectar solo una/dos regatas en la POC | Límites implementados; una medición de tiempo en evidencia, RAM máxima no medida |
 | Experiencia | Replay, selección y contexto funcionando en escritorio; ancho 390 px sin desborde | Suite navegador local; no equivale a validación con entrenadores |
 | Separación | Cambiar procesamiento no requiere cambiar vistas si conserva el contrato | Adaptador separado; pendiente integrar resultado definitivo |
 
@@ -160,11 +160,10 @@ no resultados medidos. Véase [VALIDACION_POC.md](VALIDACION_POC.md).
 
 ## 8. Automatización, operación y camino a cloud
 
-Hoy: CLI para conexión, pruebas y build; GitHub Actions para Ruff/Pytest backend,
-con ambos checks aprobados en la captura de `dc8671e`. Se incorporó después un
-job Frontend con contrato, adaptador, build y navegador sobre demo explícita,
-aprobado en `64d9e2a` según confirmación de Julia. La prueba `@real` no corre allí:
-requiere el dataset autorizado y se exige con `npm run test:browser:real`.
+La integración continua ejecuta Ruff, Pytest y un job Frontend con contrato,
+adaptador, build y navegador sobre demo explícita. Las ejecuciones se referencian
+por commit en [evidencia técnica](EVIDENCIA_POC.md). La prueba `@real` requiere el
+dataset autorizado y se ejecuta mediante `npm run test:browser:real`.
 Errores de CLI terminan con código distinto de cero. `report.json` y
 `connection.json` permiten diagnóstico. Todavía no hay despliegue automático,
 observabilidad operativa completa, servicio multiusuario ni entrenamiento/serving.
@@ -188,10 +187,14 @@ los casos, separar sesiones por regata y agregar índices/caché antes de adopta
 servicios distribuidos. No se eligió proveedor cloud ni se necesita hosting pago
 permanente para corregir el trabajo.
 
-## 9. Decisiones pendientes y aceptación
+## 9. Límites de la versión
 
-Joaco debe ratificar el esquema productivo, definición de indicadores y fuente de
-datos accesible. El equipo debe resolver viento/predictor con evidencia y revisar
-consistencia PRD↔SRD↔ADRs↔código. El documento se considera listo para entregar
-cuando describe el SHA final, los contratos se prueban en ese SHA y el ensayo
-limpio funciona. Ver [plan de cierre](PLAN_ENTREGA_2.md).
+La POC acredita el flujo de GPS hasta visualización en dos regatas. La integración
+del pipeline GPS al commit final, el acceso compartido al dataset y la ejecución
+en otra computadora todavía no están completados. El almacenamiento interno y
+el análisis definitivo deben mantener o versionar el contrato de sesión.
+
+La dirección del viento, la clasificación confirmada de maniobras y el predictor
+requieren la evaluación descrita en el protocolo. El SRD de E3 ampliará el diseño
+ML, el despliegue y la operación. El [índice documental](README.md) relaciona estos
+límites con el alcance aprobado y los requisitos de presentación.

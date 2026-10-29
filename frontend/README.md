@@ -1,70 +1,37 @@
-# Sail-Data · Frontend
+# Sail-Data · POC de análisis de regatas
 
-Interfaz local para revisar regatas. El código, pruebas y documentación del front
-están dentro de `frontend/`; su job de CI está en `.github/workflows/ci.yml`.
-El procesamiento usa una copia exacta del código de Joaco; no cambia su rama ni
-sus módulos.
+La interfaz permite seleccionar regata y barco, reproducir telemetría GPS,
+comparar participantes y consultar controles y resultados descriptivos. La
+versión evaluada utiliza Race 6 y Junior R9: dos regatas Optimist con 124 barcos.
 
-Para preparar la entrega, empezar por el [plan de pasos y criterios de cierre](docs/PLAN_ENTREGA_2.md).
-El [SRD](docs/SRD_ENTREGA_2.md) y los [contratos de datos](docs/CONTRATOS_DATOS.md)
-están escritos como borradores para revisar con Joaco. Las decisiones se registran
-en [ADRs de integración](docs/adr/README.md). Esto todavía no acredita cierre de E2.
+La documentación técnica está en el [índice de Entrega 2](docs/README.md): SRD,
+contratos, definiciones analíticas, validación, evidencia y ADRs.
 
-**Estado al 29/10/2026:** conectado a dos regatas reales del histórico TracTrac:
-Race 6 (68 barcos) y Junior R9 (56 barcos). La página abre los datos reales por
-defecto, con boyas, ganancias descriptivas, momentos y un eje de viento experimental. Las otras 98 regatas todavía no están preparadas para esta POC.
+## Requisitos y ejecución
 
-## Abrir en esta computadora
+Requiere Git, Node.js ≥22.16 y el paquete de datos externo
+`tractrac_raw_optimist_history`. Para la conexión se recomienda Python 3.12;
+la versión evaluada también se ejecutó con 3.11.2. El pipeline utilizado es
+`c5cf97cd9ee46fd5b7e0d2a5c66d3d36184b8a39` y debe existir en la copia de Git.
 
-Los datos de esas dos regatas ya están preparados en `.local/`:
+Desde la raíz del repositorio, en macOS/Linux:
 
 ```bash
-cd /Users/juliapantin/Documents/GitHub/Sail-Data/frontend
+cd frontend
+python3 scripts/connect_data.py --dataset "/ruta/al/tractrac_raw_optimist_history" --max-races 2 --backend-ref c5cf97cd9ee46fd5b7e0d2a5c66d3d36184b8a39
 npm run dev
 ```
 
-Abrí **http://127.0.0.1:5173**. Si tenías el servidor iniciado antes de agregar
-la conexión, detenelo con Ctrl+C y volvé a ejecutar `npm run dev`. Recargá la
-página. En **Regatas** podés elegir cualquiera de las dos.
+Reemplazar la ruta por la carpeta del dataset. Si `.local/session.json` ya está
+preparada, basta con `npm run dev`. Abrir **http://127.0.0.1:5173** y seleccionar
+la regata desde la biblioteca. No se necesitan paquetes npm para iniciar el servidor.
 
-Requiere Node.js 22.16 o posterior; probado con 24.15. No hace falta instalar
-paquetes para abrir la interfaz. El servidor escucha solo en esta computadora.
+La [guía de ejecución](docs/ARRANQUE_LIMPIO.md) incluye clonación, obtención del
+snapshot, instrucciones PowerShell y recuperación ante dependencias faltantes.
+El dataset no se descarga al clonar. Su ubicación compartida y condiciones de
+acceso deben definirse para la distribución de la entrega.
 
-## Preparar los datos desde otra copia del proyecto
-
-Ver [el procedimiento completo y el registro del ensayo limpio](docs/ARRANQUE_LIMPIO.md),
-con comandos para macOS/Linux y PowerShell, dependencia del commit GPS y límites
-de la verificación. La distribución del dataset sigue pendiente de acuerdo.
-
-El README de Joaco especifica que el dataset se distribuye **por separado de
-Git**. Clonar el repo no descarga los CSV. Hay que conseguir el paquete completo
-`tractrac_raw_optimist_history`; la ubicación compartida sigue pendiente de
-acordar con el equipo. En esta Mac está en
-`/Users/juliapantin/Downloads/tp_soft_poc/extras/dataset/tractrac_raw_optimist_history`.
-No es el paquete anterior de ocho regatas.
-
-Desde `frontend/`, con Python 3.12 recomendado por el backend (esta integración
-también se ejecutó correctamente con 3.11.2):
-
-```bash
-npm run connect -- --dataset /ruta/al/tractrac_raw_optimist_history --max-races 2 --backend-ref c5cf97cd9ee46fd5b7e0d2a5c66d3d36184b8a39
-npm run dev
-```
-
-El commit debe existir en la copia local de Git. El comando toma sus módulos
-`sail_data/`, ejecuta su pipeline y exporta una sesión para la web. No hace
-checkout, merge, descarga de datos ni cambios al dataset original. Sin
-`--backend-ref`, usa la referencia local `origin/feat/preprocesamiento-datos`.
-Sin `--max-races`, prepara una regata. Para esta POC usar una o dos: el archivo
-para el navegador está limitado a 32 MiB y 300.000 posiciones.
-
-Si ya existe una salida silver completa, se puede reutilizar sin reprocesar:
-
-```bash
-npm run connect -- --dataset /ruta/al/dataset --silver /ruta/a/la/silver
-```
-
-## Qué es real y qué falta
+## Funcionalidad y alcance
 
 | Disponible | Alcance |
 | --- | --- |
@@ -102,97 +69,58 @@ error y opciones de recuperación; nunca se cambia silenciosamente a la demo.
 ## Organización y persistencia
 
 ```text
-src/                 pantallas, gráficos, validación y carga de sesión
-scripts/             servidor local, build y adaptador al pipeline
-.local/              snapshot del backend, silver, sesión y registro de conexión
-                     (generado, ignorado por Git)
-docs/                auditoría de entrega y contrato de integración
+src/                 interfaz, gráficos, validación y carga de sesión
+scripts/             servidor, build, adaptador y análisis provisional
+.local/              snapshot, silver, sesión y registro de conexión (ignorado)
+docs/                diseño, contratos, métodos, evidencia y guía de ejecución
 tests/               pruebas de datos, contrato y navegador
 ```
 
-`GET /api/session` entrega `.local/session.json`. `.local/connection.json`
-registra los archivos usados, el commit y los hashes. Los directorios privados no
-se sirven como archivos estáticos. El navegador puede importar otro JSON de
-sesión; esa importación dura hasta recargar la página.
+`GET /api/session` entrega la sesión persistida. `connection.json` registra la
+procedencia. La importación manual de JSON permanece en memoria hasta recargar.
 
 ```bash
 npm run build
 npm run preview
 ```
 
-El build deja los archivos estáticos en `dist/`; excluye los datos y el backend.
-`preview` usa el mismo servidor local y lee la sesión de `.local/`. Copiar solo
-`dist/` a un hosting no conecta los datos: esta entrega todavía no es un despliegue
-cloud ni una API de producción.
+El build genera `dist/` y excluye datos/backend. El servidor escucha en loopback.
+Copiar solamente `dist/` a un hosting no implementa la conexión a datos. La
+arquitectura y su evolución a cloud se describen en el [SRD](docs/SRD_ENTREGA_2.md).
 
-## Verificación
+## Pruebas y evidencia
+
+Desde `frontend/`, en macOS/Linux:
 
 ```bash
+npm ci
+npx playwright install chrome
 npm test
 npm run test:data
-python3 scripts/verify_connection.py
-npm ci
-npm run test:browser
+npm run test:browser:ci
+npm run build
 ```
 
-Las pruebas de navegador usan Chrome instalado y el puerto 5174, separado de tu
-sesión en 5173. Sin datos preparados, la prueba de integración real se omite y se
-informa como tal. Para comprobar la entrega real sin permitir esa omisión:
+Con las dos regatas preparadas, verificar además:
 
 ```bash
 python3 scripts/verify_connection.py
 npm run test:browser:real
 ```
 
-El último comando falla si falta `.local/session.json`; no prepara ni descarga
-datos automáticamente. Requiere las dos regatas enriquecidas de la POC actual.
+Las pruebas usan Chrome y el puerto 5174. `test:browser:real` falla si falta la
+sesión. El workflow incluye calidad, tests del backend y un job Frontend;
+`test:browser:ci` excluye explícitamente la prueba con dataset externo.
 
-El workflow compartido ahora incluye un job **Frontend**: instala con `npm ci`,
-ejecuta los 6 tests JavaScript y 11 Python, construye el sitio y prueba con Chrome
-la demo explícita, recuperación ante falta de sesión y acceso de lectura. Usa
-`npm run test:browser:ci`, que excluye explícitamente la prueba `@real` porque
-el dataset no está en Git. El resumen del job declara esa limitación.
+Los resultados, versiones, hashes y enlaces a CI están en
+[EVIDENCIA_POC.md](docs/EVIDENCIA_POC.md). Los tests funcionales no acreditan
+precisión del viento ni desempeño predictivo.
 
-La prueba real se ejecuta por separado en el entorno con datos autorizados. Un
-CI verde no acredita validación del viento ni integración real. Julia confirmó
-que los tres checks remotos pasaron en `64d9e2a`; el asistente no pudo consultar
-sus logs directamente con el conector disponible.
+## Datos generados
 
-## Guardar el avance en Git
-
-La rama de trabajo es `feat/frontend-poc`. El pipeline GPS se sigue tomando del
-commit `c5cf97c` indicado arriba; todavía debe integrarse la versión definitiva
-de Joaco. Para cambios habituales de documentación e interfaz, preparar solo
-`frontend/`. Si se cambia el workflow, seleccionarlo también de forma explícita.
-
-Desde la raíz del repo, revisar y preparar **solo** esta carpeta:
-
-```bash
-git status --short
-git add frontend/
-git diff --cached --stat
-```
-
-Antes de hacer commit, la lista debe contener solo código, tests, documentación,
-`package.json` y `package-lock.json` del front. No incluir `artifacts/`, `.local/`,
-`dist/`, `node_modules/` ni resultados de pruebas. `.gitignore` no retira archivos
-que ya se habían agregado al staging: en ese caso hay que desmarcarlos sin
-borrarlos del disco. En GitHub Desktop, seleccionar únicamente los archivos del
-front. El asistente no realizó commits ni pushes; los publicados fueron hechos
-por Julia.
-
-El cambio de automatización de `.github/workflows/ci.yml` ya está incluido en
-`64d9e2a`; no hace falta seleccionarlo si no aparece modificado. Mantener excluidos
-`artifacts/` y datos generados.
-
-Julia publicó el avance inicial (`7f15ea5`), la documentación y corrección de
-formato (`dc8671e`) y el job de frontend (`64d9e2a`) en `feat/frontend-poc`.
-La guía de arranque limpio es documentación local posterior. La aprobación
-del PR y su integración siguen pendientes.
-
-- [Contrato, procedencia y límites](docs/INTEGRACION_DATOS.md).
-- [Auditoría y pendientes de Entrega 2](docs/ENTREGA_2_AUDITORIA.md).
-- [Prompt reutilizable de revisión](docs/PROMPT_REVISION_ENTREGA_2.md).
+`.local/`, `node_modules/`, `dist/` y resultados de pruebas quedan fuera de Git.
+La sesión está limitada a 32 MiB y 300.000 posiciones. No se incluye el dataset
+completo ni los artefactos de experimentos anteriores en la distribución del código.
 
 Referencias de interacción: [SailViewer](https://ib-sailing.com/sailviewer/) y
 [Vakaros RaceSense Player](https://www.vakaros.com/blogs/news/introducing-the-new-racesense-player-view-racing-differently).

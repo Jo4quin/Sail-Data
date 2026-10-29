@@ -1,14 +1,14 @@
 # Contratos entre procesamiento y frontend
 
-Versión: sesión v1, 29/10/2026. Describe la interfaz **existente**; acuerdo con
-Joaco pendiente. Un contrato especifica qué entrega una parte y qué espera la
-otra. No obliga a que la base de datos use los mismos nombres internamente.
+Versión: sesión v1, 29/10/2026. Especifica las interfaces de la POC implementada,
+sus unidades, restricciones y reglas de compatibilidad. El esquema interno del
+almacenamiento puede evolucionar mediante el adaptador.
 
 ## C1. Pipeline → adaptador
 
 Productor: pipeline GPS `c5cf97c`. Consumidor: `scripts/export_silver.py`.
-La rama actual todavía no incluye ese pipeline; no confundir la ejecución del
-snapshot con la integración de su código al commit de entrega.
+La versión ejecutada se obtiene como snapshot de Git. Su incorporación al commit
+final de entrega es una dependencia de integración descrita en el SRD.
 
 | Entrada | Obligación |
 | --- | --- |
@@ -81,8 +81,8 @@ Por eso una importación aceptada **no acredita trazabilidad**: hay que ejecutar
 - `race.analysis.version = gps-descriptive-1`: identifica las definiciones
   provisionales descritas en [integración](INTEGRACION_DATOS.md).
 - Los momentos no llegan como una tabla oficial: `findMoments` selecciona
-  extremos de ganancia y candidatos de giro de los puntos. Si Joaco entrega
-  eventos oficiales habrá que definir ID, tipo, intervalo, evidencia y versión.
+  extremos de ganancia y candidatos de giro de los puntos. Una futura interfaz
+  de eventos confirmados deberá definir ID, tipo, intervalo, evidencia y versión.
 - `marks` y `wind` son legado de demo; para datos reales se usan controles
   temporales y `windEstimates`. No introducir una dirección real en `wind`.
 
@@ -119,7 +119,7 @@ la rechaza en parseo/validación. El servidor no revalida los cálculos al servi
 No hay POST de carga, endpoint de procesamiento, autenticación, paginación ni
 contrato REST público. Importar un archivo es una acción local en memoria.
 
-## Compatibilidad y acuerdo pendiente
+## Compatibilidad y evolución
 
 Mantener IDs, unidades, semántica de tiempo y nulls. Cambios aditivos opcionales
 pueden conservar v1 si los consumidores los toleran; cambios de significado,
@@ -128,6 +128,6 @@ Cambiar la definición de ganancia requiere versión de análisis y pruebas, aun
 el JSON tenga la misma forma. No usar una ganancia de otra definición bajo la
 etiqueta actual de 60 s/mediana.
 
-Revisión conjunta: confirmar C1 y definición de indicadores; conservar C2 como
-frontera o documentar su sustitución; decidir si C3 basta para la POC. La base de
-datos interna de Joaco queda detrás de esta frontera, sin acceso desde la UI.
+La integración de una nueva versión del procesamiento requiere comprobar C1,
+la definición de indicadores y la salida C2 con las pruebas del consumidor.
+El almacenamiento interno permanece detrás del adaptador, sin acceso desde la UI.

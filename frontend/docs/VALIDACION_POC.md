@@ -15,7 +15,7 @@ de vela ni requisitos numéricos impuestos por la consigna.
 
 ## 2. Preparar los casos
 
-Joaco y Julia seleccionan regatas Optimist con recorrido identificable, suficientes
+Se seleccionan regatas Optimist con recorrido identificable, suficientes
 barcos y cobertura GPS. Registrar dataset/commit, IDs, intervalos, controles,
 reglas de exclusión y motivos de descarte. Race 6 y Junior R9 son demostraciones
 actuales; no asumir que alcanzan para validar científicamente o entrenar/probar.
@@ -65,7 +65,7 @@ marca fija, avance de cada barco, mediana de cohorte y diferencia. Meta técnica
 independiente acordado. Esto valida implementación, no utilidad táctica ni ranking.
 
 Los tests numéricos pequeños ya cubren ganancias conocidas, ceros y abstenciones.
-Falta revisión sobre ejemplos reales y acuerdo de definición con Joaco.
+La evaluación sobre ejemplos reales y la revisión de dominio no están completadas.
 
 Un giro GPS candidato no acredita virada/trasluchada. Para etiquetar maniobras,
 definir un conjunto anotado y regla de coincidencia temporal antes de medir precisión
@@ -74,8 +74,9 @@ costos. No cerrar ese punto solamente porque aparecen candidatos en la interfaz.
 
 ## 5. Primera prueba predictiva
 
-Responsable analítico: Joaco, con revisión de ambos. La consigna permite posponer el
-diseño ML detallado del SRD a E3; el roadmap propio incluye primera versión en E2.
+El roadmap aprobado incluye una primera versión en E2. El diseño ML detallado
+del SRD corresponde a E3; esta sección define únicamente el protocolo de la
+prueba inicial.
 
 - Acordar objetivo y horizonte (propuesta inicial: ganancia relativa en próximos
   60 s, con definición estable y población comparable).
@@ -116,16 +117,14 @@ duración de proceso, tamaño de sesión, tests ejecutados/omitidos y capturas d
 recorrido/control, ganancia con evidencia, abstención, comparación y contexto.
 La prueba de navegador real debe ejecutarse, no quedar como `skipped`.
 
-Plantilla de acta (completar solo con mediciones):
+## 8. Estado de la evaluación
 
-| Campo | Valor |
-| --- | --- |
-| Commit final integrado / dataset y hashes | Pendiente |
-| Evaluador y computadora distinta de preparación | Pendiente |
-| Instalación y comandos reproducidos | Pendiente |
-| Regatas, barcos, puntos; controles y resultados revisados | Pendiente |
-| Viento: referencia, error, cobertura, abstención | Pendiente |
-| Predictor: baseline, con/sin viento, split y métricas | Pendiente |
-| Checks CI y pruebas reales no omitidas | Pendiente |
-| Incidencias, limitaciones y decisión del equipo | Pendiente |
-| URL video 5–12 min / SHA de main / acceso docente | Pendiente |
+Las verificaciones funcionales y de trazabilidad están documentadas en
+[EVIDENCIA_POC.md](EVIDENCIA_POC.md). No se dispone todavía de una referencia de
+viento seleccionada, métricas de error angular ni resultados del predictor.
+Los umbrales propuestos requieren justificación de dominio antes de su adopción.
+
+El informe de evaluación deberá identificar regatas e intervalos, referencia,
+parámetros, exclusiones, métricas por regata y agregadas, cobertura, abstenciones
+y resultados negativos. El resultado se interpretará según las contingencias
+de la sección 6 y el alcance aprobado.

@@ -27,8 +27,8 @@ prueba real con datos autorizados como evidencia separada.
 
 ## Consecuencias
 
-La demo no depende de hosting ni costos. La ruta personal de Julia no puede ser
-el mecanismo de distribución de entrega: hace falta un ensayo en otra copia.
+La demo se ejecuta sin hosting pago. La distribución de datos requiere una
+ubicación accesible al equipo evaluador y una prueba en otra computadora.
 La implementación actual no cumple por sí sola readiness cloud. Se deben
 parametrizar rutas/host, empaquetar, automatizar despliegue y prueba de salud,
 implementar controles de acceso antes de exposición y verificar recuperación.

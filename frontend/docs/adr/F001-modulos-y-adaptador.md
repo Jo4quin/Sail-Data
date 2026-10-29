@@ -1,12 +1,12 @@
 # F001 — Separar procesamiento y visualización mediante un adaptador
 
-Fecha: 29/10/2026. Estado: adoptado en la integración provisional; pendiente de
-ratificación conjunta como arquitectura de entrega.
+Fecha: 29/10/2026. Estado: adoptado para la integración local de la POC.
 
 ## Contexto
 
-El PRD elige monolito modular. Joaco trabaja en datos y Julia en frontend. El
-esquema silver evoluciona y las vistas requieren metros/nudos/tiempo de replay.
+El PRD elige monolito modular. El procesamiento y la visualización evolucionan
+por separado; el esquema silver y las vistas utilizan representaciones distintas
+de unidades y tiempo.
 El procesamiento no debe ejecutarse al mover el reloj del navegador.
 
 ## Alternativas
@@ -26,10 +26,10 @@ procesamiento. El adaptador convierte esquema/unidades y selecciona muestras.
 El cliente valida el contrato y representa los resultados. El proceso Node sirve
 archivos y la sesión, sin implementar una segunda base de datos.
 
-`analytics.py` existe como experimento provisional para pantallas, no como dueño
-definitivo de las reglas de negocio. Joaco y Julia deben revisar su sustitución
-por resultados del módulo analítico acordado. El snapshot fijo es una transición,
-no una estrategia permanente para esconder código fuera del commit entregado.
+`analytics.py` implementa indicadores descriptivos experimentales. Su
+consolidación en el módulo analítico definitivo debe conservar o versionar el
+contrato. La ejecución mediante snapshot fijo permite reproducir la integración
+actual; el pipeline requerido debe incorporarse al código de entrega.
 
 ## Consecuencias
 
