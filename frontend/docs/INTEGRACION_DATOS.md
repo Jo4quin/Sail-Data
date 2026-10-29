@@ -182,9 +182,12 @@ ceros, ausencias, reloj compartido, muestreo, cortes y archivos inconsistentes.
 La prueba de Chrome abre el caso real, reproduce, compara, cambia de regata y
 revisa el ancho móvil; otra comprueba la recuperación ante falta de datos.
 
-Los tests del backend de Joaco y el CI remoto no se ejecutaron como parte de
-esta integración. Su integración con los checks del front sigue en el cierre de
-Entrega 2. El funcionamiento de estas pantallas no valida el estimador de viento.
+En la revisión posterior pasaron 56 tests del backend de la rama de Julia y los
+dos checks de GitHub para `dc8671e` (confirmados por captura). Eso no ejecuta la
+suite del snapshot posterior GPS. Ahora se incorporó el job Frontend al workflow,
+pendiente de la primera ejecución remota. `test:browser:ci` excluye `@real`;
+`test:browser:real` falla sin sesión preparada y verifica el replay real cuando
+está disponible. El funcionamiento de estas pantallas no valida el viento.
 
 Resultado local: 6 pruebas JavaScript, 11 del adaptador/análisis Python y 3 de
 Chrome aprobadas; build correcto. Se cotejaron las 83.014 posiciones contra silver y

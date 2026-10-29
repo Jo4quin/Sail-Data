@@ -1,6 +1,7 @@
 # Entrega 2: pasos y condiciones de cierre
 
-Estado: 29/10/2026. Base revisada: `7f15ea5` en `feat/frontend-poc`.
+Estado: 29/10/2026. Base actual: `dc8671e` en `feat/frontend-poc`;
+automatización del frontend preparada como cambio local posterior.
 Este es el tablero vigente; la auditoría anterior conserva el historial.
 Una tarea se cierra con evidencia, no por tener escrito el documento.
 
@@ -25,12 +26,12 @@ flowchart TD
 
 | Paso | Trabajo concreto | Responsable propuesto | Estado y condición de cierre |
 | --- | --- | --- | --- |
-| 0 | Corregir el chequeo de calidad del PR | Julia | **Corregido localmente**: Ruff 0.17.3 pasa después de formatear seis archivos Python del front, sin cambiar su AST. Falta commit/push de la corrección y confirmar el check del nuevo SHA en GitHub. La aprobación de otro integrante sigue pendiente. |
+| 0 | Corregir el chequeo de calidad del PR | Julia | **Cerrado para `dc8671e`**: la captura compartida por Julia muestra los dos checks aprobados. La aprobación de otro integrante sigue pendiente. Los cambios siguientes requieren su propia ejecución de CI. |
 | 1 | Arquitectura, stack, persistencia, interfaces y ADRs | Julia propone; ambos revisan | **Borrador listo**: [SRD](SRD_ENTREGA_2.md), [contratos](CONTRATOS_DATOS.md) y [ADRs](adr/README.md). Cerrar cuando Joaco confirme límites, unidades, formato y responsabilidades. |
 | 2 | Fijar código y datos que otro integrante pueda ejecutar | Joaco; Julia prueba | **Pendiente**: el pipeline usado es `c5cf97c`, todavía fuera de la historia de esta rama; aquí no existe `sail_data/pipeline.py`. Integrar la versión elegida por Joaco mediante su PR, comprobar que el comando documentado existe en el commit de entrega y definir acceso al dataset/versionado/hashes. |
 | 3 | Demostrar el tramo analítico y resolver el riesgo principal | Joaco + revisión de dominio conjunta | **Pendiente**: ganancias y giros del front son provisionales; eje ambiguo no valida viento. Ejecutar el [protocolo propuesto](VALIDACION_POC.md). Primer predictor o tratamiento explícito del resultado negativo/cambio de alcance, según PRD y cátedra. |
 | 4 | Consumir resultados acordados en la web | Julia | **Parcial**: dos regatas reales conectadas con controles y replay. Sustituir/adaptar el cálculo provisional al resultado acordado, conservar procedencia y demostrar selección → tramo → resultado/contexto. No duplicar el backend definitivo. |
-| 5 | Incorporar comprobaciones del front a CI | Ambos | **Pendiente remoto**: CI actual solo ejecuta `tests/` del backend. Hay [job propuesto](ci/frontend-job.yml), todavía no instalado. Requerir tests de contrato/datos, build y navegador; registrar por separado si la integración real se omite por falta de dataset. |
+| 5 | Incorporar comprobaciones del front a CI | Ambos | **Implementado localmente, pendiente remoto**: job Frontend en [workflow compartido](../../.github/workflows/ci.yml), con contrato/datos, build y navegador sin dataset. `test:browser:ci` excluye `@real` explícitamente; `test:browser:real` exige sesión local. Subir y comprobar el tercer check. La evidencia real sigue siendo separada. |
 | 6 | Ensayar instalación limpia y documentación final | Ambos, intercambiando computadora | **Pendiente**: seguir README sin `.local/` previa ni rutas de Julia; obtener datos por el mecanismo acordado, conectar, verificar y abrir. Registrar versiones, tiempos, tamaño, comandos y fallos. |
 | 7 | Cerrar entrega | Ambos | **Pendiente**: revisar SRD/ADRs/README, CI del SHA final, revisión del PR, integrar a `main`, video público de 5–12 min y enlace al commit exacto; acceso docente al repo privado y video. Publicar una rama no cierra este paso. |
 
@@ -68,9 +69,28 @@ de datos, microservicios ni hosting pago solo para aumentar complejidad.
    Acordar umbrales antes de evaluar; sin referencia, la validación no está cerrada.
 5. ¿Cómo consigue el subconjunto quien corrige, respetando las condiciones de uso?
 
+Julia confirmó que Joaco todavía está definiendo sus salidas. El contrato del front
+queda como propuesta adaptable, no como imposición sobre su almacenamiento.
 No se envió este listado a Joaco ni se modificó su rama. El reparto es una propuesta.
 
 ## Registro de esta revisión
+
+### Avance posterior al commit `dc8671e`
+
+- Captura del PR: dos checks aprobados en `dc8671e`; revisión humana pendiente.
+- Se activa el job Frontend en `.github/workflows/ci.yml`; se elimina la plantilla
+  duplicada de `docs/ci/`. Es el único cambio de código/configuración fuera del front.
+- Se agrega una prueba funcional de demo que no depende de `.local/` y un comando
+  real que falla si falta la sesión. No se presenta el fixture como dato real.
+- La ejecución en Ubuntu/Python 3.12 de GitHub queda pendiente del próximo push.
+- Verificación local de este cambio: en una copia temporal sin `.local/`,
+  `node_modules/` ni `dist/` previos, `npm ci` instaló el lockfile; pasaron 6 tests
+  JavaScript, 11 Python, build y 3 pruebas de navegador de CI (ninguna omitida).
+  El comando real sin dataset terminó con código 1 y mensaje de recuperación.
+  En la copia con datos, la prueba `@real` pasó. Se verificaron Ruff, YAML del
+  workflow y enlaces locales. Entorno macOS, no se simula haber probado Ubuntu.
+
+### Evidencia anterior a esta activación
 
 - Rama publicada por Julia: `feat/frontend-poc`, commit `7f15ea5`.
 - Ruff 0.17.3: lint y formato pasan localmente después de la corrección.

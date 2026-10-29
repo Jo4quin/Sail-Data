@@ -10,7 +10,9 @@
     "build": "node scripts/build.mjs",
     "preview": "node scripts/serve.mjs --dist",
     "test": "node --test tests/*.test.mjs",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "test:browser:ci": "playwright test --grep-invert @real",
+    "test:browser:real": "node scripts/test-real.mjs"
   },
   "devDependencies": { "@playwright/test": "^1.56.1" }
 }

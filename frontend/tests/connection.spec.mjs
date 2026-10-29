@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 const path=new URL('../.local/session.json',import.meta.url);
 const real=existsSync(path)?JSON.parse(readFileSync(path,'utf8')):null;
 
-test('connected real replay, comparison, library and mobile layout',async({page})=>{
+test('@real connected real replay, comparison, library and mobile layout',async({page})=>{
   test.skip(!real,'Run npm run connect first to verify the real dataset.');
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('/');
@@ -50,6 +50,31 @@ test('connected real replay, comparison, library and mobile layout',async({page}
   await page.getByRole('button',{name:'Mostrar selección de barcos'}).click();
   await page.locator('.boat-main').nth(3).click();
   await expect(page.locator('.boat-main').nth(3)).toHaveAttribute('aria-pressed','true');
+  expect(errors).toEqual([]);
+});
+
+test('explicit synthetic demo supports replay, comparison and race selection',async({page})=>{
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  // CI can exercise the product without a local dataset or a fake real-data API.
+  await page.route('**/api/session',route=>route.abort());
+  await page.goto('/?demo=1');
+  await expect(page.locator('#source-pill')).toHaveText('Demo interactiva');
+  await expect(page.locator('#course-map svg')).toBeVisible();
+  const before=await page.locator('#time-current').textContent();
+  await page.locator('#play-button').click();
+  await expect(page.locator('#time-current')).not.toHaveText(before);
+  await page.locator('#play-button').click();
+  await page.getByRole('tab',{name:'Comparación',exact:true}).click();
+  await expect(page.locator('.comparison-boat')).toHaveCount(3);
+  await page.getByRole('button',{name:'Mis regatas',exact:true}).click();
+  const cards=page.locator('[data-race]');
+  expect(await cards.count()).toBeGreaterThan(1);
+  await cards.last().click();
+  await expect(page.locator('#source-pill')).toHaveText('Demo interactiva');
+  await expect(page.locator('#course-map svg')).toBeVisible();
+  await page.setViewportSize({width:390,height:844});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   expect(errors).toEqual([]);
 });
 

@@ -126,14 +126,31 @@ cloud ni una API de producción.
 npm test
 npm run test:data
 python3 scripts/verify_connection.py
-npm install
+npm ci
 npm run test:browser
 ```
 
 Las pruebas de navegador usan Chrome instalado y el puerto 5174, separado de tu
 sesión en 5173. Sin datos preparados, la prueba de integración real se omite y se
-informa como tal. Resultado local: 6 pruebas JavaScript, 11 Python y 3 de Chrome aprobadas; build
-correcto. Las pruebas locales no están incorporadas aún al CI compartido.
+informa como tal. Para comprobar la entrega real sin permitir esa omisión:
+
+```bash
+python3 scripts/verify_connection.py
+npm run test:browser:real
+```
+
+El último comando falla si falta `.local/session.json`; no prepara ni descarga
+datos automáticamente. Requiere las dos regatas enriquecidas de la POC actual.
+
+El workflow compartido ahora incluye un job **Frontend**: instala con `npm ci`,
+ejecuta los 6 tests JavaScript y 11 Python, construye el sitio y prueba con Chrome
+la demo explícita, recuperación ante falta de sesión y acceso de lectura. Usa
+`npm run test:browser:ci`, que excluye explícitamente la prueba `@real` porque
+el dataset no está en Git. El resumen del job declara esa limitación.
+
+La prueba real se ejecuta por separado en el entorno con datos autorizados. Un
+CI verde no acredita validación del viento ni integración real. La ejecución
+remota del nuevo job queda pendiente de subir este cambio y revisar su resultado.
 
 ## Guardar el avance en Git
 
@@ -156,6 +173,11 @@ Antes de hacer commit, la lista debe contener solo código, tests, documentació
 que ya se habían agregado al staging: en ese caso hay que desmarcarlos sin
 borrarlos del disco. En GitHub Desktop, seleccionar únicamente los archivos del
 front. Este avance aún no se ha commiteado ni enviado al remoto por el asistente.
+
+**Cambio de automatización posterior:** también se modifica
+`.github/workflows/ci.yml` para ejecutar las pruebas del frontend. En este commit
+seleccionar `frontend/` y ese archivo del workflow; seguir excluyendo `artifacts/`
+y datos generados. El código del backend no cambia.
 
 Julia publicó el avance inicial en `feat/frontend-poc` (`7f15ea5`). La corrección
 de formato y la documentación de arquitectura del 29/10 son cambios posteriores

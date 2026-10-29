@@ -66,7 +66,7 @@ No hace checkout ni modifica bronze o los módulos fuente de Joaco.
 | JavaScript ES modules, HTML, CSS, SVG | Replay y gráficos locales sin dependencia runtime; React podría ayudar a una interfaz mayor, no se necesita para este caso reducido | Estado/UI deben mantenerse modulares y testeados |
 | Node ≥22.16, probado con 24.15 | Servidor de desarrollo y build con biblioteca estándar | Servidor local, no solución de producción |
 | CSV/GZ + JSON | Interoperabilidad con el pipeline actual, inspección y hashes; SQLite/PostgreSQL son alternativas para consultas y concurrencia futuras | Sin transacciones entre todos los archivos ni consultas multiusuario |
-| Pytest, unittest, Node test, Playwright y Ruff | Pruebas por capa y navegador; CI compartido existente | CI todavía no ejecuta automáticamente las suites del front |
+| Pytest, unittest, Node test, Playwright y Ruff | Pruebas por capa y navegador; CI compartido | Job Frontend incorporado localmente; falta verificar su primera ejecución remota |
 
 Las decisiones y alternativas estructurales se desarrollan en [ADRs](adr/README.md).
 
@@ -160,7 +160,11 @@ no resultados medidos. Véase [VALIDACION_POC.md](VALIDACION_POC.md).
 
 ## 8. Automatización, operación y camino a cloud
 
-Hoy: CLI para conexión, pruebas y build; GitHub Actions para Ruff/Pytest backend.
+Hoy: CLI para conexión, pruebas y build; GitHub Actions para Ruff/Pytest backend,
+con ambos checks aprobados en la captura de `dc8671e`. Se incorporó después un
+job Frontend con contrato, adaptador, build y navegador sobre demo explícita,
+pendiente de publicar/verificar remotamente. La prueba `@real` no corre allí:
+requiere el dataset autorizado y se exige con `npm run test:browser:real`.
 Errores de CLI terminan con código distinto de cero. `report.json` y
 `connection.json` permiten diagnóstico. Todavía no hay despliegue automático,
 observabilidad operativa completa, servicio multiusuario ni entrenamiento/serving.
