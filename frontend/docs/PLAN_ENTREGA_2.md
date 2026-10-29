@@ -1,7 +1,7 @@
 # Entrega 2: pasos y condiciones de cierre
 
-Estado: 29/10/2026. Base actual: `dc8671e` en `feat/frontend-poc`;
-automatización del frontend preparada como cambio local posterior.
+Estado: 29/10/2026. Base actual: `64d9e2a` en `feat/frontend-poc`;
+tres checks aprobados según confirmación de Julia. Ensayo limpio documentado abajo.
 Este es el tablero vigente; la auditoría anterior conserva el historial.
 Una tarea se cierra con evidencia, no por tener escrito el documento.
 
@@ -31,8 +31,8 @@ flowchart TD
 | 2 | Fijar código y datos que otro integrante pueda ejecutar | Joaco; Julia prueba | **Pendiente**: el pipeline usado es `c5cf97c`, todavía fuera de la historia de esta rama; aquí no existe `sail_data/pipeline.py`. Integrar la versión elegida por Joaco mediante su PR, comprobar que el comando documentado existe en el commit de entrega y definir acceso al dataset/versionado/hashes. |
 | 3 | Demostrar el tramo analítico y resolver el riesgo principal | Joaco + revisión de dominio conjunta | **Pendiente**: ganancias y giros del front son provisionales; eje ambiguo no valida viento. Ejecutar el [protocolo propuesto](VALIDACION_POC.md). Primer predictor o tratamiento explícito del resultado negativo/cambio de alcance, según PRD y cátedra. |
 | 4 | Consumir resultados acordados en la web | Julia | **Parcial**: dos regatas reales conectadas con controles y replay. Sustituir/adaptar el cálculo provisional al resultado acordado, conservar procedencia y demostrar selección → tramo → resultado/contexto. No duplicar el backend definitivo. |
-| 5 | Incorporar comprobaciones del front a CI | Ambos | **Implementado localmente, pendiente remoto**: job Frontend en [workflow compartido](../../.github/workflows/ci.yml), con contrato/datos, build y navegador sin dataset. `test:browser:ci` excluye `@real` explícitamente; `test:browser:real` exige sesión local. Subir y comprobar el tercer check. La evidencia real sigue siendo separada. |
-| 6 | Ensayar instalación limpia y documentación final | Ambos, intercambiando computadora | **Pendiente**: seguir README sin `.local/` previa ni rutas de Julia; obtener datos por el mecanismo acordado, conectar, verificar y abrir. Registrar versiones, tiempos, tamaño, comandos y fallos. |
+| 5 | Incorporar comprobaciones del front a CI | Ambos | **CI del frontend operativo en `64d9e2a`**, según confirmación de Julia de los tres checks verdes. [Workflow](../../.github/workflows/ci.yml): contrato/datos, build y navegador sin dataset. `@real` se comprueba aparte. Al integrar nuevas salidas del backend, actualizar las pruebas y volver a verificar el commit final. |
+| 6 | Ensayar instalación limpia y documentación final | Ambos, intercambiando computadora | **Parcial**: [clon limpio en la misma Mac](ARRANQUE_LIMPIO.md) regeneró la sesión desde bronze, con igualdad byte a byte y prueba real aprobada. Falta obtener datos por el mecanismo compartido y repetir en la computadora del otro integrante. |
 | 7 | Cerrar entrega | Ambos | **Pendiente**: revisar SRD/ADRs/README, CI del SHA final, revisión del PR, integrar a `main`, video público de 5–12 min y enlace al commit exacto; acceso docente al repo privado y video. Publicar una rama no cierra este paso. |
 
 ## Qué pide cada fuente
@@ -75,6 +75,16 @@ No se envió este listado a Joaco ni se modificó su rama. El reparto es una pro
 
 ## Registro de esta revisión
 
+### Ensayo desde cero en `64d9e2a`
+
+- Julia confirmó que los tres checks pasaron en GitHub.
+- Un clon de una sola rama no contiene el snapshot GPS requerido. Se obtuvo por
+  fetch desde la copia local, sin cambiar la rama ni código de Joaco.
+- Se regeneraron silver y sesión a partir de bronze; 12,82 s de proceso y sesión
+  idéntica byte a byte a la anterior. Verificación completa de fuentes y prueba
+  de Chrome real aprobadas. [Procedimiento y límites](ARRANQUE_LIMPIO.md).
+- La distribución del dataset y el ensayo en otra computadora siguen pendientes.
+
 ### Avance posterior al commit `dc8671e`
 
 - Captura del PR: dos checks aprobados en `dc8671e`; revisión humana pendiente.
@@ -82,7 +92,8 @@ No se envió este listado a Joaco ni se modificó su rama. El reparto es una pro
   duplicada de `docs/ci/`. Es el único cambio de código/configuración fuera del front.
 - Se agrega una prueba funcional de demo que no depende de `.local/` y un comando
   real que falla si falta la sesión. No se presenta el fixture como dato real.
-- La ejecución en Ubuntu/Python 3.12 de GitHub queda pendiente del próximo push.
+- Al preparar ese cambio faltaba la ejecución remota. Quedó confirmada por Julia
+  en `64d9e2a`, como registra la actualización anterior.
 - Verificación local de este cambio: en una copia temporal sin `.local/`,
   `node_modules/` ni `dist/` previos, `npm ci` instaló el lockfile; pasaron 6 tests
   JavaScript, 11 Python, build y 3 pruebas de navegador de CI (ninguna omitida).

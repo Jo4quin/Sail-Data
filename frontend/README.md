@@ -1,6 +1,7 @@
 # Sail-Data · Frontend
 
-Interfaz local para revisar regatas. Todo este trabajo está dentro de `frontend/`.
+Interfaz local para revisar regatas. El código, pruebas y documentación del front
+están dentro de `frontend/`; su job de CI está en `.github/workflows/ci.yml`.
 El procesamiento usa una copia exacta del código de Joaco; no cambia su rama ni
 sus módulos.
 
@@ -30,6 +31,10 @@ Requiere Node.js 22.16 o posterior; probado con 24.15. No hace falta instalar
 paquetes para abrir la interfaz. El servidor escucha solo en esta computadora.
 
 ## Preparar los datos desde otra copia del proyecto
+
+Ver [el procedimiento completo y el registro del ensayo limpio](docs/ARRANQUE_LIMPIO.md),
+con comandos para macOS/Linux y PowerShell, dependencia del commit GPS y límites
+de la verificación. La distribución del dataset sigue pendiente de acuerdo.
 
 El README de Joaco especifica que el dataset se distribuye **por separado de
 Git**. Clonar el repo no descarga los CSV. Hay que conseguir el paquete completo
@@ -149,15 +154,16 @@ la demo explícita, recuperación ante falta de sesión y acceso de lectura. Usa
 el dataset no está en Git. El resumen del job declara esa limitación.
 
 La prueba real se ejecuta por separado en el entorno con datos autorizados. Un
-CI verde no acredita validación del viento ni integración real. La ejecución
-remota del nuevo job queda pendiente de subir este cambio y revisar su resultado.
+CI verde no acredita validación del viento ni integración real. Julia confirmó
+que los tres checks remotos pasaron en `64d9e2a`; el asistente no pudo consultar
+sus logs directamente con el conector disponible.
 
 ## Guardar el avance en Git
 
-Los cambios de esta integración están dentro de `frontend/`. El pull actualizó
-la rama de trabajo a `6180b7a`; el pipeline GPS se sigue tomando del commit
-`c5cf97c` indicado arriba. La recuperación del front tras el cambio de rama no
-modificó los módulos del backend.
+La rama de trabajo es `feat/frontend-poc`. El pipeline GPS se sigue tomando del
+commit `c5cf97c` indicado arriba; todavía debe integrarse la versión definitiva
+de Joaco. Para cambios habituales de documentación e interfaz, preparar solo
+`frontend/`. Si se cambia el workflow, seleccionarlo también de forma explícita.
 
 Desde la raíz del repo, revisar y preparar **solo** esta carpeta:
 
@@ -172,17 +178,17 @@ Antes de hacer commit, la lista debe contener solo código, tests, documentació
 `dist/`, `node_modules/` ni resultados de pruebas. `.gitignore` no retira archivos
 que ya se habían agregado al staging: en ese caso hay que desmarcarlos sin
 borrarlos del disco. En GitHub Desktop, seleccionar únicamente los archivos del
-front. Este avance aún no se ha commiteado ni enviado al remoto por el asistente.
+front. El asistente no realizó commits ni pushes; los publicados fueron hechos
+por Julia.
 
-**Cambio de automatización posterior:** también se modifica
-`.github/workflows/ci.yml` para ejecutar las pruebas del frontend. En este commit
-seleccionar `frontend/` y ese archivo del workflow; seguir excluyendo `artifacts/`
-y datos generados. El código del backend no cambia.
+El cambio de automatización de `.github/workflows/ci.yml` ya está incluido en
+`64d9e2a`; no hace falta seleccionarlo si no aparece modificado. Mantener excluidos
+`artifacts/` y datos generados.
 
-Julia publicó el avance inicial en `feat/frontend-poc` (`7f15ea5`). La corrección
-de formato y la documentación de arquitectura del 29/10 son cambios posteriores
-locales: requieren otro commit/push para actualizar el PR. El chequeo local de
-Ruff 0.17.3 pasa; la ejecución remota del nuevo commit aún no fue verificada.
+Julia publicó el avance inicial (`7f15ea5`), la documentación y corrección de
+formato (`dc8671e`) y el job de frontend (`64d9e2a`) en `feat/frontend-poc`.
+La guía de arranque limpio es documentación local posterior. La aprobación
+del PR y su integración siguen pendientes.
 
 - [Contrato, procedencia y límites](docs/INTEGRACION_DATOS.md).
 - [Auditoría y pendientes de Entrega 2](docs/ENTREGA_2_AUDITORIA.md).

@@ -184,10 +184,16 @@ revisa el ancho móvil; otra comprueba la recuperación ante falta de datos.
 
 En la revisión posterior pasaron 56 tests del backend de la rama de Julia y los
 dos checks de GitHub para `dc8671e` (confirmados por captura). Eso no ejecuta la
-suite del snapshot posterior GPS. Ahora se incorporó el job Frontend al workflow,
-pendiente de la primera ejecución remota. `test:browser:ci` excluye `@real`;
+suite del snapshot posterior GPS. El job Frontend se incorporó al workflow y Julia
+confirmó los tres checks aprobados en `64d9e2a`. `test:browser:ci` excluye `@real`;
 `test:browser:real` falla sin sesión preparada y verifica el replay real cuando
 está disponible. El funcionamiento de estas pantallas no valida el viento.
+
+Después se repitió el pipeline completo desde bronze en un clon temporal limpio
+de `64d9e2a`, obteniendo una sesión idéntica byte a byte. Pasaron el cotejo completo
+de fuentes y la prueba real de Chrome. Ver [procedimiento y evidencia](ARRANQUE_LIMPIO.md).
+Se usaron el mismo dataset y la misma Mac; falta la distribución compartida y la
+reproducción por el otro integrante.
 
 Resultado local: 6 pruebas JavaScript, 11 del adaptador/análisis Python y 3 de
 Chrome aprobadas; build correcto. Se cotejaron las 83.014 posiciones contra silver y

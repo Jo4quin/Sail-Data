@@ -66,7 +66,7 @@ No hace checkout ni modifica bronze o los módulos fuente de Joaco.
 | JavaScript ES modules, HTML, CSS, SVG | Replay y gráficos locales sin dependencia runtime; React podría ayudar a una interfaz mayor, no se necesita para este caso reducido | Estado/UI deben mantenerse modulares y testeados |
 | Node ≥22.16, probado con 24.15 | Servidor de desarrollo y build con biblioteca estándar | Servidor local, no solución de producción |
 | CSV/GZ + JSON | Interoperabilidad con el pipeline actual, inspección y hashes; SQLite/PostgreSQL son alternativas para consultas y concurrencia futuras | Sin transacciones entre todos los archivos ni consultas multiusuario |
-| Pytest, unittest, Node test, Playwright y Ruff | Pruebas por capa y navegador; CI compartido | Job Frontend incorporado localmente; falta verificar su primera ejecución remota |
+| Pytest, unittest, Node test, Playwright y Ruff | Pruebas por capa y navegador; CI compartido | Tres checks aprobados en `64d9e2a`, según confirmación de Julia; datos reales se prueban aparte |
 
 Las decisiones y alternativas estructurales se desarrollan en [ADRs](adr/README.md).
 
@@ -148,7 +148,7 @@ un JSON en el navegador no lo persiste en el servidor.
 | Requisito | Criterio para esta POC | Evidencia/estado |
 | --- | --- | --- |
 | Trazabilidad | 100% de posiciones exportadas cotejables contra silver; hashes de entrada intactos | Verificador de conexión; ejecutar sobre artefacto final |
-| Reproducibilidad | Misma entrada/código/parámetros → misma sesión; comparar hash excluyendo manifiesto con duración/rutas de ejecución | Protocolo del ensayo limpio, pendiente repetir |
+| Reproducibilidad | Misma entrada/código/parámetros → misma sesión; comparar hash excluyendo manifiesto con duración/rutas de ejecución | Sesión idéntica al regenerar desde bronze en clon limpio de `64d9e2a`; falta segunda computadora y distribución de datos |
 | Honestidad de resultados | Cero reemplazos silenciosos de datos faltantes por demo; eje no presentado como dirección validada | Tests de carga, contrato y navegador |
 | Interoperabilidad | Unidades y reloj compartido; todos los casos acordados aceptados por `validateSession` | Contrato y tests, pendientes de ratificar con Joaco |
 | Capacidad local | Sesión ≤32 MiB y ≤300.000 posiciones; conectar solo una/dos regatas en la POC | Límites implementados; tiempo/RAM del procesamiento a registrar |
@@ -163,7 +163,7 @@ no resultados medidos. Véase [VALIDACION_POC.md](VALIDACION_POC.md).
 Hoy: CLI para conexión, pruebas y build; GitHub Actions para Ruff/Pytest backend,
 con ambos checks aprobados en la captura de `dc8671e`. Se incorporó después un
 job Frontend con contrato, adaptador, build y navegador sobre demo explícita,
-pendiente de publicar/verificar remotamente. La prueba `@real` no corre allí:
+aprobado en `64d9e2a` según confirmación de Julia. La prueba `@real` no corre allí:
 requiere el dataset autorizado y se exige con `npm run test:browser:real`.
 Errores de CLI terminan con código distinto de cero. `report.json` y
 `connection.json` permiten diagnóstico. Todavía no hay despliegue automático,
