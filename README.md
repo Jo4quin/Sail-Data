@@ -5,7 +5,9 @@ Proyecto de análisis táctico de regatas a partir de telemetría GPS.
 ## Dataset
 
 La fuente actual es el historial público de replays de **TracTrac**, con una
-muestra histórica de 100 regatas de Optimist. Los datos se obtuvieron mediante
+muestra histórica de 100 regatas de Optimist, de las cuales **99 siguen activas**
+tras la exclusión individual documentada en [dataset](docs/dataset.md#versión-activa-y-exclusión-manual).
+Los datos se obtuvieron mediante
 extracción automatizada del catálogo y descarga y decodificación de los archivos
 que consume el visor; no mediante un export oficial ni scraping de imágenes.
 
@@ -52,7 +54,7 @@ Primero ejecutar un subconjunto de **regatas completas**, en el orden del archiv
 .\.venv\Scripts\python.exe -m sail_data.diagnostics output/dataset/tractrac_raw_optimist_history output/diagnostics/mi-subconjunto --max-races 2
 ```
 
-Luego, para las 100 regatas:
+Luego, para las 99 regatas activas:
 
 ```powershell
 .\.venv\Scripts\python.exe -m sail_data.diagnostics output/dataset/tractrac_raw_optimist_history output/diagnostics/mi-historico
