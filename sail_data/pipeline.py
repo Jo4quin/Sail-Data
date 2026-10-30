@@ -16,8 +16,25 @@ from sail_data.cleaning import (
     prepare_trajectory,
     reconstruct_speeds,
 )
+from sail_data.control_estimation import (
+    estimate_control_references,
+    qualify_control_references,
+    sample_control_passages,
+)
+from sail_data.course_geometry import (
+    GEOMETRY_FIELDS,
+    add_course_features,
+    build_control_tracks,
+    resolve_control_identities,
+)
 from sail_data.gps import GPS_FIELDS, review_gps
 from sail_data.legs import assign_legs
+from sail_data.normalization import (
+    KMH_PER_KNOT,
+    KMH_PER_MPS,
+    NORMALIZED_FIELDS,
+    normalize_units,
+)
 
 ADDED_FIELDS = (
     "source_record",
@@ -45,17 +62,41 @@ ADDED_FIELDS = (
     "speed_quality",
     "speed_reference_records",
     "speed_uses_future_data",
+    *NORMALIZED_FIELDS,
+    *GEOMETRY_FIELDS,
 )
 
 
 def process_race(
-    records, race, route, passings, *, gps_percentile=0.95, gps_return_ratio=0.1
+    records,
+    race,
+    route,
+    passings,
+    *,
+    gps_percentile=0.95,
+    gps_return_ratio=0.1,
+    control_positions=(),
+    max_control_age_ms=10000,
+    control_reference_radius_m=20.0,
 ):
     """Apply temporal rules, declared-start crop, legs, comparison and speed repair.
 
     Return retained rows, excluded source rows with reasons, and counts per boat.
     This is retrospective preprocessing, not a complete navigation feature set.
     """
+    route = list(route)
+    qualify_control_references([], max_radius_m=control_reference_radius_m)
+    control_positions, identity_counts = resolve_control_identities(
+        control_positions, route
+    )
+    control_tracks = build_control_tracks(control_positions, race["race_id"])
+    control_tracks["counts"].update(
+        {"identity:" + k: v for k, v in identity_counts.items()}
+    )
+    # Validate geometry configuration even when this race has no retained rows.
+    add_course_features(
+        [], route, control_tracks, max_control_age_ms=max_control_age_ms
+    )
     groups, visits = defaultdict(list), defaultdict(list)
     for row in records:
         if row["race_id"] != race["race_id"]:
@@ -122,7 +163,7 @@ def process_race(
     grouped = defaultdict(list)
     for row in candidates:
         grouped[row["competitor_id"]].append(row)
-    retained = []
+    candidates.clear()
     for boat, rows in grouped.items():
         reviewed = review_gps(
             rows, percentile=gps_percentile, return_ratio=gps_return_ratio
@@ -142,8 +183,57 @@ def process_race(
                     speed_reference_records=references,
                     speed_uses_future_data=True,
                 )
+        cleaned = normalize_units(cleaned)
+        grouped[boat] = cleaned
+    estimation_boats = {
+        boat for boat, rows in grouped.items() if rows and not rows[0]["leg_errors"]
+    }
+    samples = (
+        sample_control_passages(
+            (row for boat in sorted(estimation_boats) for row in grouped[boat]),
+            route,
+            (passing for boat in sorted(estimation_boats) for passing in visits[boat]),
+        )
+        if estimation_boats
+        else []
+    )
+    references = qualify_control_references(
+        estimate_control_references(samples), max_radius_m=control_reference_radius_m
+    )
+    retained = []
+    for boat in list(grouped):
+        cleaned = grouped.pop(boat)
+        cleaned = add_course_features(
+            cleaned,
+            route,
+            control_tracks,
+            max_control_age_ms=max_control_age_ms,
+            control_references=references,
+        )
         summary = summaries[boat]
         for row in cleaned:
+            summary["geometry:" + row["geometry_status"]] += 1
+            summary["geometry_estimated_rows"] += row[
+                "geometry_uses_estimated_controls"
+            ]
+            for side in ("origin", "destination"):
+                status = row["geometry_" + side + "_status"]
+                if status:
+                    summary["geometry_" + side + ":" + status] += 1
+                    summary[
+                        "geometry_"
+                        + side
+                        + "_source:"
+                        + row["geometry_" + side + "_source"]
+                    ] += 1
+                    summary[
+                        "geometry_"
+                        + side
+                        + "_decision:"
+                        + row["geometry_" + side + "_decision"]
+                    ] += 1
+            summary["normalization_rows"] += 1
+            summary["course:" + row["course_normalization_status"]] += 1
             summary["retained_rows"] += 1
             summary["leg:" + row["leg_status"]] += 1
             summary["gps_review:" + row["gps_review_status"]] += 1
@@ -169,6 +259,11 @@ def process_race(
         {
             "race_id": race["race_id"],
             "counts": dict(totals),
+            "control_positions": control_tracks["counts"],
+            "control_references": references,
+            "control_reference_selection_counts": dict(
+                Counter(r["selection_status"] for r in references)
+            ),
             "boats": [
                 {"competitor_id": boat, "counts": dict(counts)}
                 for boat, counts in summaries.items()
@@ -177,8 +272,48 @@ def process_race(
     )
 
 
+def _read_control_blocks(path, race_order):
+    """Read one control race at a time in metadata order, preserving CSV refs."""
+    previous_rank = -1
+    with gzip.open(path, "rt", encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream)
+        required = {
+            "race_id",
+            "positioned_item_id",
+            "timestamp_unix_ms",
+            "latitude",
+            "longitude",
+        }
+        headers = reader.fieldnames
+        if (
+            not headers
+            or len(set(headers)) != len(headers)
+            or not required <= set(headers)
+        ):
+            raise ValueError("Invalid control positions schema")
+        for race_id, block in groupby(
+            enumerate(reader, 2), key=lambda item: item[1]["race_id"]
+        ):
+            if race_id not in race_order or race_order[race_id] <= previous_rank:
+                raise ValueError("Control race blocks must follow races.csv order")
+            previous_rank = race_order[race_id]
+            records = []
+            for index, row in block:
+                if None in row or any(value is None for value in row.values()):
+                    raise ValueError(f"Malformed control CSV record {index}")
+                records.append({**row, "source_record": index})
+            yield race_id, records
+
+
 def run_pipeline(
-    source, output, *, max_races=None, gps_percentile=0.95, gps_return_ratio=0.1
+    source,
+    output,
+    *,
+    max_races=None,
+    gps_percentile=0.95,
+    gps_return_ratio=0.1,
+    max_control_age_ms=10000,
+    control_reference_radius_m=20.0,
 ):
     """Read contiguous race blocks, write partial silver and full exclusion ledger."""
     source, output = Path(source).resolve(), Path(output).resolve()
@@ -188,11 +323,16 @@ def run_pipeline(
         raise ValueError("max_races must be a positive integer")
     # Validate detector parameters even if the dataset has no retained rows.
     review_gps([], percentile=gps_percentile, return_ratio=gps_return_ratio)
+    qualify_control_references([], max_radius_m=control_reference_radius_m)
+    add_course_features(
+        [], [], build_control_tracks([], ""), max_control_age_ms=max_control_age_ms
+    )
     names = (
         "telemetry.csv.gz",
         "races.csv",
         "routes.csv",
         "control_passings.csv",
+        "control_positions.csv.gz",
         "manifest.json",
     )
     hashes = {}
@@ -209,6 +349,7 @@ def run_pipeline(
     races = {r["race_id"]: r for r in metadata["races.csv"]}
     if len(races) != len(metadata["races.csv"]):
         raise ValueError("Duplicate race metadata keys")
+    race_order = {race_id: index for index, race_id in enumerate(races)}
     routes, passings = defaultdict(list), defaultdict(list)
     for row in metadata["routes.csv"]:
         if row["race_id"] not in races:
@@ -221,7 +362,7 @@ def run_pipeline(
         passings[row["race_id"]].append(row)
     output.mkdir(parents=True, exist_ok=False)
     report = {
-        "schema_version": "silver-partial-2-gps",
+        "schema_version": "silver-partial-6-estimated-marks",
         "processing_mode": "retrospective",
         "source_sha256": hashes,
         "source_manifest": json.loads(
@@ -231,7 +372,15 @@ def run_pipeline(
             name: hashlib.sha256(
                 Path(__file__).with_name(name).read_bytes()
             ).hexdigest()
-            for name in ("pipeline.py", "cleaning.py", "legs.py", "gps.py")
+            for name in (
+                "pipeline.py",
+                "cleaning.py",
+                "legs.py",
+                "gps.py",
+                "normalization.py",
+                "course_geometry.py",
+                "control_estimation.py",
+            )
         },
         "parameters": {
             "max_races": max_races,
@@ -244,12 +393,35 @@ def run_pipeline(
             "max_gap_ms": 10000,
             "exclusion_gap_ms": 72000000,
             "prestart_ms": 30000,
+            "kmh_per_mps": KMH_PER_MPS,
+            "kmh_per_knot": KMH_PER_KNOT,
+            "course_modulus_deg": 360,
+            "max_control_age_ms": max_control_age_ms,
+            "control_time_selection": "latest_at_or_before",
+            "control_identity_policy": "direct_item_or_control_with_endpoint_index",
+            "control_reference_radius_m": control_reference_radius_m,
+            "control_reference_min_boats": 5,
+            "control_reference_discrepancy_multiplier": 3,
+            "control_reference_policy": "point_only_unavailable_or_disagrees",
+            "control_reference_temporal_check": "first_last_half_median_distance",
+            "geometry_projection": "spherical_azimuthal_equidistant",
+            "geometry_anchor": "first_origin_item",
+            "geometry_multi_item_reference": "projected_midpoint",
+            "geometry_cross_positive": "left_towards_destination",
         },
         "totals": Counter(),
+        "control_positions_totals": Counter(),
+        "control_reference_selection_totals": Counter(),
         "races": [],
     }
     seen, writers = set(), {}
     with ExitStack() as stack:
+        control_blocks = _read_control_blocks(
+            source / "control_positions.csv.gz", race_order
+        )
+        stack.callback(control_blocks.close)
+        current_controls = next(control_blocks, None)
+        previous_race_rank = -1
         streams = {}
         for name in ("telemetry.csv.gz", "excluded.csv.gz"):
             raw = stack.enter_context((output / (name + ".partial")).open("wb"))
@@ -301,6 +473,19 @@ def run_pipeline(
             seen.add(race_id)
             if race_id not in races:
                 raise ValueError("Telemetry refers to unknown race")
+            if race_order[race_id] <= previous_race_rank:
+                raise ValueError("Telemetry race blocks must follow races.csv order")
+            previous_race_rank = race_order[race_id]
+            while (
+                current_controls
+                and race_order[current_controls[0]] < previous_race_rank
+            ):
+                current_controls = next(control_blocks, None)
+            control_rows = (
+                current_controls[1]
+                if current_controls and current_controls[0] == race_id
+                else []
+            )
             rows = []
             for index, row in records:
                 if None in row or any(value is None for value in row.values()):
@@ -313,6 +498,9 @@ def run_pipeline(
                 passings[race_id],
                 gps_percentile=gps_percentile,
                 gps_return_ratio=gps_return_ratio,
+                control_positions=control_rows,
+                max_control_age_ms=max_control_age_ms,
+                control_reference_radius_m=control_reference_radius_m,
             )
             for name, table in (
                 ("telemetry.csv.gz", kept),
@@ -327,10 +515,18 @@ def run_pipeline(
                     )
             report["races"].append(summary)
             report["totals"].update(summary["counts"])
+            report["control_positions_totals"].update(summary["control_positions"])
+            report["control_reference_selection_totals"].update(
+                summary["control_reference_selection_counts"]
+            )
             print(
                 f"Processed {len(seen)} races; {summary['counts']['input_rows']} rows",
                 flush=True,
             )
+        if max_races is None:
+            # Check trailing control blocks too, including duplicate race blocks.
+            for _ in control_blocks:
+                pass
     for name, expected in hashes.items():
         with (source / name).open("rb") as stream:
             if hashlib.file_digest(stream, "sha256").hexdigest() != expected:
@@ -360,6 +556,8 @@ if __name__ == "__main__":
     parser.add_argument("--max-races", type=int)
     parser.add_argument("--gps-percentile", type=float, default=0.95)
     parser.add_argument("--gps-return-ratio", type=float, default=0.1)
+    parser.add_argument("--max-control-age-ms", type=int, default=10000)
+    parser.add_argument("--control-reference-radius-m", type=float, default=20.0)
     args = parser.parse_args()
     result = run_pipeline(
         args.source,
@@ -367,5 +565,7 @@ if __name__ == "__main__":
         max_races=args.max_races,
         gps_percentile=args.gps_percentile,
         gps_return_ratio=args.gps_return_ratio,
+        max_control_age_ms=args.max_control_age_ms,
+        control_reference_radius_m=args.control_reference_radius_m,
     )
     print(json.dumps(result["totals"], sort_keys=True))

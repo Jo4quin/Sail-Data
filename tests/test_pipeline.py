@@ -5,6 +5,7 @@ from copy import deepcopy
 
 import pytest
 
+from sail_data.control_review import run_control_review
 from sail_data.pipeline import process_race, run_pipeline
 
 
@@ -22,6 +23,7 @@ def race_inputs():
             route_id="route",
             sequence=str(i),
             control_id=c,
+            positioned_item_ids=c,
             source_record=i + 2,
         )
         for i, c in enumerate(["start", "mark", "finish"])
@@ -116,11 +118,22 @@ def bronze(tmp_path):
     source = tmp_path / "bronze"
     source.mkdir()
     rows, race, route, visits = race_inputs()
+    positions = [
+        dict(
+            race_id="r",
+            positioned_item_id=c,
+            timestamp_unix_ms="0",
+            latitude="0",
+            longitude=str(i * 0.01),
+        )
+        for i, c in enumerate(["start", "mark", "finish"])
+    ]
     for name, data in [
         ("telemetry.csv.gz", rows),
         ("races.csv", [race]),
         ("routes.csv", route),
         ("control_passings.csv", visits),
+        ("control_positions.csv.gz", positions),
     ]:
         data = [{k: v for k, v in row.items() if k != "source_record"} for row in data]
         opener = gzip.open if name.endswith(".gz") else open
@@ -147,7 +160,78 @@ def test_pipeline_outputs_are_reproducible_and_sources_unchanged(bronze, tmp_pat
     assert len(rows) == 12
     assert json.loads(rows[-2]["leg_passing_source_records"]) == [9, 10]
     assert rows[-2]["speed_kmh_clean"] == "10.0"
+    assert float(rows[-2]["speed_mps"]) == pytest.approx(10 / 3.6)
+    assert rows[-2]["timestamp_utc_normalized"] == "1970-01-01T00:00:01.000Z"
+    assert rows[-2]["course_normalization_status"] == "missing"
+    assert report["schema_version"] == "silver-partial-6-estimated-marks"
+    assert "normalization.py" in report["code_sha256"]
+    assert report["totals"]["normalization_rows"] == 12
+    assert report["totals"]["geometry:available"] == 6
+    assert report["control_positions_totals"]["input_rows"] == 3
+    assert "control_positions.csv.gz" in report["source_sha256"]
+    assert "course_geometry.py" in report["code_sha256"]
+    assert rows[-2]["geometry_status"] == "available"
+    assert json.loads(rows[-2]["geometry_origin_source_records"]) == [3]
     assert not list(first.glob("*.partial"))
+
+
+def test_empty_control_table_preserves_telemetry_with_missing_geometry(
+    bronze, tmp_path
+):
+    path = bronze / "control_positions.csv.gz"
+    with gzip.open(path, "rt", encoding="utf-8-sig") as stream:
+        header = stream.readline()
+    with gzip.open(path, "wt", encoding="utf-8") as stream:
+        stream.write(header)
+    report = run_pipeline(bronze, tmp_path / "no-controls")
+    assert report["totals"]["retained_rows"] == 12
+    assert report["totals"]["geometry:unavailable_control_geometry"] == 6
+
+
+@pytest.mark.parametrize("control_race", ["r", "second"])
+def test_missing_control_race_does_not_borrow_another_races_positions(
+    bronze, tmp_path, control_race
+):
+    for name in (
+        "races.csv",
+        "routes.csv",
+        "control_passings.csv",
+        "telemetry.csv.gz",
+        "control_positions.csv.gz",
+    ):
+        opener = gzip.open if name.endswith(".gz") else open
+        with opener(bronze / name, "rt", encoding="utf-8-sig", newline="") as stream:
+            reader = csv.DictReader(stream)
+            headers, rows = reader.fieldnames, list(reader)
+        if name == "control_positions.csv.gz":
+            rows = [{**row, "race_id": control_race} for row in rows]
+        else:
+            rows += [{**row, "race_id": "second"} for row in rows]
+        with opener(bronze / name, "wt", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=headers)
+            writer.writeheader()
+            writer.writerows(rows)
+    report = run_pipeline(bronze, tmp_path / "two-races")
+    assert report["totals"]["retained_rows"] == 24
+    for race in report["races"]:
+        status = (
+            "available"
+            if race["race_id"] == control_race
+            else "unavailable_control_geometry"
+        )
+        assert race["counts"]["geometry:" + status] == 6
+
+
+def test_unordered_trailing_control_block_fails_before_publishing_report(
+    bronze, tmp_path
+):
+    path = bronze / "control_positions.csv.gz"
+    with gzip.open(path, "at", encoding="utf-8") as stream:
+        stream.write("unknown,mark,0,0,0\n")
+    output = tmp_path / "invalid-controls"
+    with pytest.raises(ValueError, match="Control race blocks"):
+        run_pipeline(bronze, output)
+    assert not (output / "report.json").exists()
 
 
 def test_pipeline_refuses_overwrites_and_writes_inside_bronze(bronze, tmp_path):
@@ -173,3 +257,30 @@ def test_missing_start_still_writes_a_readable_empty_silver_table(bronze, tmp_pa
         reader = csv.DictReader(stream)
         assert "leg_index" in reader.fieldnames
         assert list(reader) == []
+
+
+def test_control_review_reuses_verified_silver_and_is_reproducible(bronze, tmp_path):
+    silver = tmp_path / "silver"
+    run_pipeline(bronze, silver)
+    a, b = tmp_path / "review-a", tmp_path / "review-b"
+    first = run_control_review(bronze, silver, a, min_boats=3)
+    assert run_control_review(bronze, silver, b, min_boats=3) == first
+    assert (a / "report.json").read_bytes() == (b / "report.json").read_bytes()
+    assert first["totals"]["available"] == 9
+    assert len(first["races"][0]["estimates"]) == 3
+    assert all(
+        e["status"] == "candidate_for_review" for e in first["races"][0]["estimates"]
+    )
+
+
+def test_control_review_rejects_different_metadata_or_writing_into_source(
+    bronze, tmp_path
+):
+    silver = tmp_path / "silver"
+    run_pipeline(bronze, silver)
+    with pytest.raises(ValueError, match="outside"):
+        run_control_review(bronze, silver, silver / "review")
+    with (bronze / "routes.csv").open("a", encoding="utf-8") as stream:
+        stream.write("\n")
+    with pytest.raises(ValueError, match="does not match"):
+        run_control_review(bronze, silver, tmp_path / "review")

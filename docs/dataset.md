@@ -67,6 +67,13 @@ La clave esperada de la telemetría es
 `boats.csv` mediante `(race_id, competitor_id)`; `competitor_id` no debe suponerse
 único entre regatas.
 
+Corrección de interpretación detectada el 28/10/2026: en `control_positions.csv.gz`,
+el campo histórico `positioned_item_id` puede contener el UUID del elemento o el
+del control. En este último caso `decoder_aux_value` distingue el extremo 0/1.
+Silver resuelve esa identidad contra el recorrido conservando los campos crudos;
+ver [evidencias y reglas](buoy_review.md). La clave de posiciones de controles no
+debe deducirse solo del nombre histórico de esa columna.
+
 Los timestamps incluyen UTC y milisegundos Unix. Las coordenadas son latitud y
 longitud WGS84 en grados decimales. `speed_kmh` conserva la velocidad en km/h y
 `course_over_ground_deg` conserva el rumbo original, que puede tener signo.

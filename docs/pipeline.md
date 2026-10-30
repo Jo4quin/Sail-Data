@@ -1,6 +1,6 @@
 # Procesamiento integrado: silver parcial
 
-Fecha: 2026-10-28. Versión activa de esquema: `silver-partial-2-gps`.
+Actualizado: 2026-10-29. Versión activa de esquema: `silver-partial-6-estimated-marks`.
 La sección de ejecución de `step03` al final conserva los resultados históricos
 de `silver-partial-1`, que usaba la regla de flota; no describe la limpieza actual.
 
@@ -48,6 +48,22 @@ existente ni se permiten salidas dentro de bronze.
    reconstruida. Esos intervalos usan `speed_quality=gps_recomputed`.
    Las velocidades originales altas sin ese patrón se conservan. Para velocidades
    faltantes o inválidas siguen vigentes los apoyos temporales hasta 10 segundos.
+9. Agregar unidades y formatos uniformes, conservando originales y calidad:
+   UTC con milisegundos, velocidad tratada y GPS en m/s y nudos, intervalos en
+   segundos y rumbo reportado módulo 360. Ver [normalización](normalization.md).
+10. Estimar referencias por control/visita con los pasos válidos de la flota ya
+    limpiada; calificar soporte, dispersión y estabilidad temporal. Resolver los
+    controles de cada pierna mediante posiciones de sus elementos
+    en el tiempo; agregar avance, separación lateral y distancias en metros y
+    proporciones. Ver [geometría de cancha](course_geometry.md). Se incorpora
+    `control_positions.csv.gz` como entrada obligatoria, con hash y referencias.
+    Ambas tablas de posiciones deben seguir el orden de regatas en `races.csv`;
+    bloques ausentes de controles producen flags y no eliminan filas de barcos.
+    Antes de indexar, se resuelven las identidades directas de elementos y las
+    históricas de control más índice de extremo; ver [diagnóstico de boyas](buoy_review.md).
+    Para marcas puntuales, usar una referencia elegible si el reporte falta o
+    discrepa claramente; conservar los extremos de líneas/puertas y registrar
+    geometría reportada/utilizada por separado. Ver [reglas de selección](estimated_marks.md).
 
 Los duplicados de telemetría y timestamps ilegibles aún causan un error explícito;
 no hay una resolución automática de conflictos en esta versión. En el histórico
@@ -119,10 +135,11 @@ conceptos diferentes; una velocidad nula no elimina por sí sola toda la posici�
 
 Esta es una primera salida integrada, no el módulo completo de feature engineering.
 Ya se derivan distancias, velocidades y rumbos GPS, y se reconstruyen saltos
-aislados bajo una regla explícita. Faltan normalizaciones restantes, cambios de
-velocidad/rumbo, reconstrucción de otros patrones de ruido o faltantes de posición,
-y definir geometría/distancia/progreso
-de controles. Tampoco se agregaron rankings, ganancias, maniobras ni modelos.
+aislados bajo una regla explícita. También están implementadas unidades uniformes
+y geometría/distancia/progreso relativos a la pierna. Faltan cambios de velocidad/rumbo,
+reconstrucción de otros patrones de ruido o faltantes de posición y revisión de
+inconsistencias en las posiciones/referencias de controles. Tampoco se agregaron
+rankings, ganancias, maniobras ni modelos.
 El número de vela/clase visible y la cobertura temporal real de prelargada por
 barco todavía requieren integración. No se modificaron ni reutilizaron recursos
 del repositorio anterior.

@@ -85,3 +85,30 @@ percentil por sí solo no modifica una observación. Se generan `telemetry.csv.g
 conservadas y columnas derivadas), `excluded.csv.gz` (originales excluidos con
 motivo) y `report.json` (conteos por barco/regata, parámetros y hashes).
 No se entrenan modelos ni se calculan ganancias tácticas.
+
+El pipeline también agrega UTC uniforme, velocidades en m/s y nudos, e intervalos
+en segundos y rumbos entre 0° y 360°, conservando originales y motivos de calidad.
+Consultar [normalización y próximos pasos para comparar canchas](docs/normalization.md)
+para ver las columnas y distinguir conversión de unidades de features relativas
+a cada pierna. El esquema actual es `silver-partial-6-estimated-marks`.
+
+También calcula [avance, separación lateral y distancia al control](docs/course_geometry.md)
+en metros y en proporción a la longitud de la pierna. Usa las posiciones de boyas
+de `control_positions.csv.gz`, con punto medio para líneas/puertas. El parámetro
+`--max-control-age-ms 10000` limita la antigüedad de esas posiciones. Los motivos
+de geometría faltante y sus referencias aparecen en la tabla y el informe.
+
+El pipeline resuelve también los mensajes históricos que identifican un control
+y su extremo 0/1. Para contrastar las boyas con los barcos y obtener aproximaciones
+separadas, consultar [revisión y estimación de boyas](docs/buoy_review.md):
+
+```powershell
+.\.venv\Scripts\python.exe -m sail_data.control_review output/dataset/tractrac_raw_optimist_history output/silver/mi-subconjunto output/diagnostics/mi-revision-boyas
+```
+
+Ese comando de revisión muestra zonas de paso, dispersión, cambios de rumbo y
+referencias por separado. El pipeline integrado ya aplica
+[referencias elegibles a marcas puntuales](docs/estimated_marks.md) cuando falta
+una posición utilizable o discrepa claramente de los pasos. Conserva la geometría
+reportada y los extremos de líneas/puertas. `--control-reference-radius-m 20`
+configura el límite experimental de dispersión y estabilidad de las referencias.
