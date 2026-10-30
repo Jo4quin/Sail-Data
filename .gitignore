@@ -1,0 +1,9 @@
+/.venv/
+/output/
+/tmp/
+/.tmp-*/
+/TPIntegrador-Software/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/

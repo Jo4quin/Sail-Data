@@ -1,0 +1,220 @@
+import { demoSession } from './demo.js';
+import { escapeHtml as h, finite, number, signed, clock, sampleAt, mean, findMoments, validateSession, csvSummary, windAt } from './domain.js';
+import { icon } from './icons.js';
+import { mapSvg, chartSvg } from './visuals.js';
+import { loadConnectedSession } from './session.js';
+
+const state = { races:[], raceId:null, boatId:null, selected:[], time:0, playing:false, speed:8, view:'analysis', leg:'all', colorMode:'boat', chartMetric:'speed', zoom:1, showFleet:true, boatSearch:'', raceSearch:'' };
+const $ = selector => document.querySelector(selector);
+const race = () => state.races.find(r=>r.id===state.raceId);
+const boat = () => race().boats.find(b=>b.id===state.boatId);
+const current = () => sampleAt(boat(),state.time);
+const dateLabel = date => { const d=new Date(`${date}T12:00:00Z`); return Number.isNaN(d.getTime()) ? 'Fecha no informada' : new Intl.DateTimeFormat('es-AR',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(d); };
+const btn = (action, name, label, extra='') => `<button class="icon-button" data-action="${action}" aria-label="${label}" title="${label}" ${extra}>${icon(name)}</button>`;
+
+function shell() {
+  $('#app').innerHTML = `<aside class="rail" aria-label="Navegación principal">
+    <button class="brand-mark" data-action="analysis" aria-label="Sail-Data, ir al análisis">${icon('sail',30)}</button>
+    <span class="rail-divider"></span>
+    <nav><button class="rail-button" data-action="library" aria-label="Mis regatas" title="Mis regatas">${icon('grid')}<span>Regatas</span></button><button class="rail-button" data-action="analysis" aria-label="Analizar regata" title="Analizar regata">${icon('map')}<span>Analizar</span></button><button class="rail-button" data-action="compare" aria-label="Comparar barcos" title="Comparar barcos">${icon('compare')}<span>Comparar</span></button></nav>
+    <div class="rail-bottom"><button class="rail-button" data-action="help" aria-label="Cómo usar Sail-Data" title="Cómo usar Sail-Data">${icon('info')}</button><div class="avatar" title="Espacio local">SD</div></div>
+  </aside>
+  <aside class="sidebar" id="sidebar" aria-label="Regata y barcos"><div class="sidebar-brand">sail<span>data</span><span class="beta-label">POC</span></div><div id="race-switch"></div><div class="sidebar-section-label">EN ESTA REGATA <span id="fleet-count"></span></div><label class="search-field">${icon('search',16)}<input id="boat-search" placeholder="Buscar barco o navegante" aria-label="Buscar barco o navegante" autocomplete="off" /></label><div class="boat-list" id="boat-list"></div><div class="selection-hint">${icon('compare',15)}<span>Seleccioná hasta 3 barcos para comparar.</span></div><div class="sidebar-bottom"><div class="source-dot"></div><div id="sidebar-source"></div><button class="icon-button" data-action="source" aria-label="Ver procedencia de los datos">${icon('info',16)}</button></div></aside>
+  <div class="workspace"><header class="topbar"><div class="breadcrumb">${btn('sidebar','menu','Mostrar selección de barcos','data-mobile="true"')}<span>Espacio de análisis</span>${icon('chevron',13)}<strong id="breadcrumb-current">Regata 04</strong></div><div class="topbar-actions"><button class="demo-pill" id="source-pill" data-action="source"></button><button class="button button-small" data-action="import">${icon('upload',16)}<span>Cargar regata</span></button></div></header><main id="main" tabindex="-1"></main><footer class="workspace-footer"><span>Sail-Data <span class="footer-dot">·</span> Del recorrido a la decisión.</span><span>Análisis posterior a la regata</span></footer></div>`;
+  $('#boat-search').addEventListener('input', event=>{state.boatSearch=event.target.value;renderBoats();});
+  render();
+}
+
+function setView(view) { state.view=view; state.playing=false; document.body.classList.remove('sidebar-open'); render(); }
+function render() {
+  const r=race();
+  document.querySelectorAll('.rail-button[data-action]').forEach(b=>{ const active=b.dataset.action===state.view; b.classList.toggle('active',active); if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current'); });
+  $('#race-switch').innerHTML=`<div class="eyebrow">REGATAS · ${state.races.length} DISPONIBLES</div><button class="race-select" data-action="library" aria-label="Cambiar regata"><span class="race-symbol">${icon('flag',18)}</span><span><strong>${h(r.name)}</strong><small>${h(r.className)} · ${dateLabel(r.date)}</small></span>${icon('down',16)}</button>`;
+  $('#fleet-count').textContent=r.boats.length;
+  $('#breadcrumb-current').textContent=state.view==='library'?'Mis regatas':r.name;
+  $('#source-pill').innerHTML=`<span class="status-dot"></span>${r.source.kind==='demo'?'Demo interactiva':'Datos reales'}`;
+  $('#sidebar-source').innerHTML=`<strong>${r.source.kind==='demo'?'Datos de demostración':'Telemetría real'}</strong><small>${r.source.kind==='demo'?'Escenario y valores simulados':'Procesamiento local · retrospectivo'}</small>`;
+  renderBoats();
+  if(state.view==='library') {renderLibrary();return;}
+  $('#main').innerHTML=`<section class="page-heading"><div><div class="eyebrow"><span class="tiny-line"></span> ${h(r.event)}</div><h1>${h(r.name)}<span class="title-divider">/</span><span class="title-class">${h(r.className)}</span></h1><div class="page-meta"><span>${icon('pin',14)}${h(r.location)}</span><span>${icon('clock',14)}${clock(r.duration)} de registro GPS</span><span>${icon('sail',14)}${r.boats.length} barcos</span></div></div><button class="button" data-action="export">${icon('download',16)}<span>Exportar resumen</span></button></section>
+  <div class="view-bar"><div class="view-tabs" role="tablist" aria-label="Vista de análisis"><button role="tab" aria-selected="${state.view==='analysis'}" data-action="analysis" class="${state.view==='analysis'?'active':''}">${icon('map',16)}Recorrido</button><button role="tab" aria-selected="${state.view==='compare'}" data-action="compare" class="${state.view==='compare'?'active':''}">${icon('compare',16)}Comparación</button><button role="tab" aria-selected="${state.view==='quality'}" data-action="quality" class="${state.view==='quality'?'active':''}">${icon('shield',16)}Calidad de datos</button></div><button class="view-note text-button" data-action="chart">${icon('chart',14)} Ver gráfico</button></div>
+  <div class="metrics-row" id="metrics"></div>
+  <div id="view-content"></div>
+  <section class="timeline-card timeline-overview" aria-label="Controles de reproducción"><div class="timeline-top"><div class="play-buttons">${btn('restart','back','Volver al inicio')}<button class="play-button" data-action="play" id="play-button" aria-label="Reproducir">${icon('play',19)}</button><button class="speed-button" data-action="speed" aria-label="Cambiar velocidad de reproducción">${state.speed}×</button></div><div class="time-display"><strong id="time-current">${clock(state.time)}</strong><span>/ <span id="time-end">${clock(r.duration)}</span></span></div><div id="leg-indicator" class="leg-indicator"></div><span class="keyboard-hint"><kbd>espacio</kbd> para reproducir</span></div><label class="sr-only" for="timeline">Tiempo de la sesión, en segundos</label><input id="timeline" class="timeline" type="range" min="0" max="${r.duration}" step="1" value="${state.time}"/><div class="timeline-labels"><span id="range-start">00:00</span><span id="session-clock">Tiempo de registro GPS</span><span id="range-end">${clock(r.duration)}</span></div></section>
+  <section class="chart-card" id="chart-section" tabindex="-1"><div class="chart-header"><div><h2>Evolución durante la sesión</h2><div class="chart-legend" id="chart-legend"></div></div><div class="segmented"><button data-metric="speed" class="${state.chartMetric==='speed'?'active':''}" aria-pressed="${state.chartMetric==='speed'}">Velocidad <span>kn</span></button><button data-metric="gain" class="${state.chartMetric==='gain'?'active':''}" aria-pressed="${state.chartMetric==='gain'}">Ganancia <span>m</span></button></div></div><div id="speed-chart"></div></section>`;
+  $('#view-content').before($('.timeline-card'));
+  if(state.view==='analysis')renderAnalysis();
+  if(state.view==='compare')renderComparison();
+  if(state.view==='quality')renderQuality();
+  $('#timeline').addEventListener('input',event=>{state.playing=false;setTime(Number(event.target.value));});
+  updateTimeBounds();updateDynamic();
+}
+
+function renderBoats() {
+  const needle=state.boatSearch.toLocaleLowerCase();
+  const visible=race().boats.filter(b=>`${b.name} ${b.sail}`.toLocaleLowerCase().includes(needle));
+  $('#boat-list').innerHTML=visible.length?visible.map(b=>`<div class="boat-row ${b.id===state.boatId?'focused':''}"><button class="boat-main" data-boat="${h(b.id)}" title="${h(b.name)} · ${h(b.sail)}" aria-pressed="${b.id===state.boatId}"><span class="boat-icon" style="--boat-color:${b.color}">${icon('sail',18)}</span><span class="boat-text"><strong>${h(b.name)}</strong><small>${h(b.sail||'Sin número de vela')}</small></span></button><div class="boat-extra"><span class="boat-speed" data-speed-for="${h(b.id)}">${number(sampleAt(b,state.time)?.speedKnots)}</span><label class="compare-check" style="--boat-color:${b.color}"><input type="checkbox" data-select="${h(b.id)}" ${state.selected.includes(b.id)?'checked':''} aria-label="Comparar ${h(b.name)}"/><span>${icon('check',10)}</span></label></div></div>`).join(''):'<div class="empty-list">No encontramos ese barco.</div>';
+}
+
+function renderAnalysis() {
+  const legs=[...new Set(boat().points.map(p=>p.leg).filter(finite))].sort((a,b)=>a-b);
+  $('#view-content').innerHTML=`<div class="analysis-grid"><section class="map-card" id="map-card"><div class="map-toolbar"><div class="leg-tabs" role="group" aria-label="Filtrar por pierna">${legs.length?`<button data-leg="confirmed" class="${state.leg==='confirmed'?'active':''}" aria-pressed="${state.leg==='confirmed'}">Piernas confirmadas</button>`:''}<button data-leg="all" class="${state.leg==='all'?'active':''}" aria-pressed="${state.leg==='all'}">Todo el GPS</button>${legs.map(l=>`<button data-leg="${l}" class="${state.leg===String(l)?'active':''}" aria-pressed="${state.leg===String(l)}">P${l+1}</button>`).join('')}</div>${btn('fit','expand','Ajustar recorrido a la vista')}</div><div class="map-area"><div id="course-map"></div><div class="map-floating"><span class="live-dot"></span><span id="map-focused-boat"></span><span class="floating-divider"></span><span id="map-boat-speed"></span></div><div class="zoom-control">${btn('zoom-in','plus','Acercar recorrido')}${btn('zoom-out','minus','Alejar recorrido')}</div></div><div class="map-bottom"><div class="map-legend">${state.colorMode==='gain'&&boat().points.some(p=>finite(p.gainM))?'<span>Ganancia · últimos 60 s</span><i class="legend-gradient"></i><span>Pierde</span><span>Gana</span>':'<span>Por barco · punteado: recorrido completo</span>'}</div><label class="fleet-toggle"><input id="fleet-toggle" type="checkbox" ${state.showFleet?'checked':''}/><span>Ver flota</span></label><button class="text-button" data-action="color">${icon('layers',15)}<span id="color-mode">${state.colorMode==='gain'?'Por ganancia':'Por barco'}</span></button></div></section>
+  <aside class="inspector"><section class="moments-card"><div class="section-heading"><div><span class="eyebrow">EL DEBRIEF</span><h2>Momentos clave</h2></div>${icon('chart',20)}</div><p class="card-description">Ganancias, pérdidas y cambios de rumbo observados.</p><div id="moments-list"></div><div class="moments-footer">Seleccioná un momento. Los giros GPS son candidatos, no maniobras confirmadas.</div></section><section class="wind-card" id="wind-card"></section></aside></div>`;
+  $('#fleet-toggle').addEventListener('change',event=>{state.showFleet=event.target.checked;updateMap();});
+  renderMoments();
+}
+
+function renderMoments() {
+  const moments=findMoments(boat());
+  $('#moments-list').innerHTML=moments.length?moments.slice(0,4).map(m=>`<button class="moment ${m.type}" data-time="${m.t}"><span class="moment-icon">${icon(m.type,18)}</span><span class="moment-text"><strong>${m.title}</strong><small>${clock(m.t)} ${finite(m.leg)?`· Pierna ${m.leg+1}`:''}</small></span><span class="moment-value">${m.type==='turn'?(finite(m.turnAngleDeg)?`${number(m.turnAngleDeg,0)}<small>°</small>`:icon('chevron',16)):`${signed(m.gainM)}<small>m</small>`}</span></button>`).join(''):`<div class="empty-moments">${icon('flag',24)}<strong>Todavía no hay momentos calculados</strong><p>Podés explorar el GPS y la velocidad. Los eventos aparecerán cuando estén disponibles.</p></div>`;
+}
+
+function renderComparison() {
+  $('#view-content').innerHTML=`<section class="comparison-card"><div class="comparison-intro"><div><span class="eyebrow">LADO A LADO</span><h2>Distintos recorridos. El mismo instante.</h2><p>Compará hasta tres barcos seleccionándolos en la flota.</p></div><span class="subtle-badge">${state.selected.length} / 3 barcos</span></div><div id="comparison-grid" class="comparison-grid"></div><div class="comparison-note">${icon('info',16)} Las diferencias observadas describen el recorrido. No prueban el efecto de una decisión táctica.</div></section>`;
+}
+
+function renderQuality() {
+  const b=boat(),r=race(),valid=b.points.filter(p=>finite(p.speedKnots)).length;
+  const repaired=b.points.filter(p=>p.quality.includes('interpolated')||p.quality.includes('recomputed')).length;
+  $('#view-content').innerHTML=`<section class="quality-card"><div><span class="eyebrow">DATOS CON CONTEXTO</span><h2>Conocé lo que estás mirando.</h2><p>Disponibilidad y procedencia de las observaciones de ${h(b.name)}.</p></div><div class="quality-grid"><div><span>Posiciones cargadas</span><strong>${b.points.length.toLocaleString('es-AR')}</strong></div><div><span>Velocidad disponible</span><strong>${number(100*valid/b.points.length,0)}<small>%</small></strong></div><div><span>Posiciones reconstruidas*</span><strong>${repaired}</strong></div></div><div class="quality-details"><div><span>Fuente</span><strong>${h(r.source.label)}</strong></div><div><span>Tipo de análisis</span><strong>${r.source.kind==='demo'?'Demostración sintética':'Retrospectivo'}</strong></div><div><span>Ganancia relativa</span><strong>${b.points.some(p=>finite(p.gainM))?(r.source.kind==='demo'?'Ilustrativa · no es un resultado real':'Acercamiento relativo · últimos 60 s'):'Pendiente de cálculo'}</strong></div><div><span>Viento</span><strong>${r.source.kind==='demo'?'Eje ilustrativo · dirección no validada':r.windEstimates.some(w=>finite(w.axisDeg))?'Eje GPS experimental · sentido sin validar':'Sin señal suficiente para un eje GPS'}</strong></div><div><span>Predicción táctica</span><strong>No disponible</strong></div></div><p class="footnote">* Según las marcas de calidad del archivo. Una observación conservada no garantiza que esté validada. Los huecos mayores a 10 s y los cambios de segmento no se conectan en el recorrido. Los conteos y estadísticas corresponden a las muestras cargadas para visualizar.</p></section>`;
+}
+
+function renderLibrary() {
+  $('#main').innerHTML=`<section class="page-heading library-heading"><div><div class="eyebrow"><span class="tiny-line"></span> TU ESPACIO EN EL AGUA</div><h1>Cada regata tiene algo que contar.</h1><p>${race().source.kind==='local'?`${state.races.length} regatas preparadas${race().source.datasetRaceCount?` de un histórico de ${race().source.datasetRaceCount}`:''}. El resto todavía no está cargado en esta POC.`:'Elegí una sesión de demostración.'}</p></div><button class="button button-primary" data-action="import">${icon('plus',17)}Cargar regata</button></section><div class="library-bar"><h2>Mis regatas <span class="count-badge">${state.races.length}</span></h2><label class="search-field library-search">${icon('search',17)}<input id="race-search" aria-label="Buscar regatas" placeholder="Buscar por regata, evento o clase" value="${h(state.raceSearch)}"/></label></div><div id="race-cards" class="race-cards"></div><div class="library-callout"><span class="callout-icon">${icon('sail',28)}</span><div><h3>La próxima conversación empieza acá.</h3><p>Recorridos, velocidad y contexto, juntos para un debrief más claro.</p></div><button class="text-button" data-action="help">Conocer el espacio ${icon('arrow',18)}</button></div>`;
+  $('#race-search').addEventListener('input',e=>{state.raceSearch=e.target.value;renderRaceCards();});renderRaceCards();
+}
+
+function renderRaceCards() {
+  const filtered=state.races.filter(r=>`${r.name} ${r.event} ${r.className}`.toLocaleLowerCase().includes(state.raceSearch.toLocaleLowerCase()));
+  $('#race-cards').innerHTML=filtered.length?filtered.map(r=>`<article class="race-card"><div class="race-thumbnail">${mapSvg(r,{...state,time:r.duration,selected:r.boats.slice(0,3).map(b=>b.id),boatId:r.boats[0].id,leg:'all',showFleet:false,zoom:1},true)}<span class="thumbnail-badge">${r.source.kind==='demo'?'DEMOSTRACIÓN':'DATOS REALES'}</span></div><div class="race-card-body"><span class="eyebrow">${dateLabel(r.date)} · ${h(r.className)}</span><h3>${h(r.name)}</h3><p>${h(r.event)}</p><div class="race-card-meta"><span>${icon('sail',15)}${r.boats.length} barcos</span><span>${icon('clock',15)}${clock(r.duration)}</span></div><button class="open-race" data-race="${h(r.id)}">Abrir análisis ${icon('arrow',17)}</button></div></article>`).join(''):'<div class="library-empty">No hay regatas que coincidan con tu búsqueda.</div>';
+}
+
+function timeBounds() {
+  const pts=boat().points.filter(p=>state.leg==='all'||(state.leg==='confirmed'?finite(p.leg):p.leg===Number(state.leg)));
+  return pts.length?[pts[0].t,pts.at(-1).t]:[0,race().duration];
+}
+function updateTimeBounds() {
+  const [min,max]=timeBounds(),slider=$('#timeline');if(!slider)return;
+  slider.min=min;slider.max=max;state.time=Math.min(max,Math.max(min,state.time));
+  $('#range-start').textContent=clock(min);$('#range-end').textContent=clock(max);$('#time-end').textContent=clock(max);
+}
+function setTime(time) {const [min,max]=timeBounds();state.time=Math.min(max,Math.max(min,time));updateDynamic();}
+function updateMap() { if($('#course-map'))$('#course-map').innerHTML=mapSvg(race(),state); }
+
+function renderWind(r,p) {
+  const w=windAt(r,state.time,p?.leg),demo=r.source.kind==='demo'&&r.wind;
+  const axis=demo?r.wind.axisDeg:w?.axisDeg;
+  const available=finite(axis);
+  $('#wind-card').innerHTML=`<div class="wind-card-heading">${icon('wind',18)}<strong>Viento · eje inferido</strong><span class="subtle-badge">${demo?'Demo':available?'Experimental':'Sin señal'}</span></div>${available?`<div class="wind-content"><div class="wind-compass"><span>N</span><div style="transform:rotate(${axis}deg)">↕</div></div><div><strong>${number(axis,0)}° <span>↔</span> ${number((axis+180)%360,0)}°</strong><small>${demo?'Eje ilustrativo':`${w.boatCount} barcos · últimos 120 s`}</small></div></div>${!demo?`<p>Dispersión de rumbos: ${number(w.spreadDeg,1)}°. No es un intervalo de confianza.</p>`:''}<p class="wind-limitation">Sentido e intensidad del viento sin validar. Los dos sentidos del eje son posibles.</p>`:`<p class="wind-unavailable">${h(w?.reason??(finite(p?.leg)?'No hay rumbos suficientes para este instante.':'Elegí un instante dentro de una pierna confirmada.'))}</p><p>La estimación se abstiene si no encuentra dos grupos de rumbos estables. No completa el viento con valores ficticios.</p>`}`;
+}
+
+function updateDynamic() {
+  if(!race()||state.view==='library')return;
+  const r=race(),b=boat(),p=current();
+  const metrics=[{label:'Velocidad actual',value:number(p?.speedKnots),unit:'kn',foot:'Sobre el fondo',icon:'chart'},{label:'Ganancia · últimos 60 s',value:signed(p?.gainM),unit:finite(p?.gainM)?'m':'',foot:finite(p?.gainM)?(r.source.kind==='demo'?'Valor ilustrativo':`Frente a la mediana · ${p.gainPeers??'—'} barcos`):'Sin dato para esta ventana',icon:'gain',tone:finite(p?.gainM)?(p.gainM>=0?'positive':'negative'):''},{label:'Rumbo GPS',value:number(p?.courseDeg,0),unit:finite(p?.courseDeg)?'°':'',foot:'Respecto del norte',icon:'wind'},{label:'Pierna actual',value:finite(p?.leg)?String(p.leg+1).padStart(2,'0'):'—',unit:'',foot:finite(p?.leg)?'Dentro del recorrido':'Fuera de piernas confirmadas',icon:'flag'}];
+  $('#metrics').innerHTML=metrics.map(m=>`<div class="metric"><div class="metric-label">${m.label}${icon(m.icon,16)}</div><div class="metric-value ${m.tone||''}">${m.value}<span>${m.unit}</span></div><div class="metric-foot">${m.foot}</div></div>`).join('');
+  const utc=Date.parse(r.startUtc);$('#session-clock').textContent=Number.isFinite(utc)?`${new Date(utc+state.time*1000).toISOString().slice(11,19)} UTC · tiempo de sesión`:'Tiempo de sesión';
+  $('#time-current').textContent=clock(state.time);$('#timeline').value=state.time;
+  const [min,max]=timeBounds();$('#timeline').style.setProperty('--progress',`${100*(state.time-min)/Math.max(max-min,1)}%`);
+  $('#timeline').setAttribute('aria-valuetext',clock(state.time));
+  $('#play-button').innerHTML=icon(state.playing?'pause':'play',19);$('#play-button').setAttribute('aria-label',state.playing?'Pausar':'Reproducir');
+  $('#leg-indicator').textContent=finite(p?.leg)?`Pierna ${p.leg+1}`:'Fuera de piernas confirmadas';
+  $('#chart-legend').innerHTML=r.boats.filter(x=>state.selected.includes(x.id)).map(x=>`<span><i style="background:${x.color}"></i>${h(x.name)}</span>`).join('');
+  $('#speed-chart').innerHTML=chartSvg(r,state.selected,state.time,state.chartMetric,state.leg);
+  document.querySelectorAll('[data-speed-for]').forEach(el=>{const x=r.boats.find(a=>a.id===el.dataset.speedFor);el.textContent=number(sampleAt(x,state.time)?.speedKnots);});
+  if(state.view==='analysis') {
+    updateMap();$('#map-focused-boat').textContent=b.sail||b.name;$('#map-boat-speed').textContent=`${number(p?.speedKnots)} kn`;
+    renderWind(r,p);
+    document.querySelectorAll('.moment').forEach(el=>el.classList.toggle('current',Math.abs(Number(el.dataset.time)-state.time)<10));
+  }
+  if(state.view==='compare') {
+    $('#comparison-grid').innerHTML=r.boats.filter(x=>state.selected.includes(x.id)).map(x=>{
+      const s=sampleAt(x,state.time),speeds=x.points.filter(z=>state.leg==='all'||(state.leg==='confirmed'?finite(z.leg):z.leg===Number(state.leg))).map(z=>z.speedKnots).filter(finite);
+      return `<article class="comparison-boat" style="--boat-color:${x.color}"><div class="comparison-boat-header"><span class="boat-icon">${icon('sail',24)}</span><strong>${h(x.name)}</strong><small>${h(x.sail)}</small></div><div class="compare-main-value">${number(s?.speedKnots)}<span>kn ahora</span></div><dl><div><dt>Media de muestras del tramo</dt><dd>${number(mean(speeds))} kn</dd></div><div><dt>Máxima de muestras del tramo</dt><dd>${number(speeds.length?Math.max(...speeds):null)} kn</dd></div><div><dt>Ganancia · últimos 60 s</dt><dd class="${finite(s?.gainM)?(s.gainM>=0?'positive':'negative'):''}">${signed(s?.gainM)}${finite(s?.gainM)?' m':''}</dd></div><div><dt>Rumbo GPS</dt><dd>${number(s?.courseDeg,0)}${finite(s?.courseDeg)?'°':''}</dd></div><div><dt>Pierna</dt><dd>${finite(s?.leg)?s.leg+1:'Sin dato'}</dd></div></dl></article>`;
+    }).join('')+(state.selected.length<3?`<div class="comparison-add">${icon('plus',26)}<strong>Sumá otro punto de vista</strong><p>Marcá otro barco en la lista de la izquierda.</p><button class="button" data-action="sidebar">Ver flota</button></div>`:'');
+  }
+}
+
+function selectBoat(id) {
+  if(!race().boats.some(b=>b.id===id))return;
+  state.boatId=id;if(!state.selected.includes(id))state.selected=[id,...state.selected].slice(0,3);
+  if(state.leg!=='all'&&!boat().points.some(p=>state.leg==='confirmed'?finite(p.leg):p.leg===Number(state.leg)))state.leg='all';
+  state.playing=false;render();
+}
+function openRace(id) {
+  if(!state.races.some(r=>r.id===id))return;
+  state.raceId=id;state.boatId=race().boats[0].id;state.selected=race().boats.slice(0,3).map(b=>b.id);state.time=Math.min(210,race().duration);state.leg=race().source.kind==='local'&&boat().points.some(p=>finite(p.leg))?'confirmed':'all';state.zoom=1;state.boatSearch='';state.chartMetric='speed';state.colorMode=boat().points.some(p=>finite(p.gainM))?'gain':'boat';state.playing=false;state.view='analysis';document.body.classList.remove('sidebar-open');shell();
+}
+function useSession(session) { state.races=session.races;openRace(session.races[0].id); }
+let connectionAttempt=0;
+async function connectSession() {
+  const attempt=++connectionAttempt;
+  state.playing=false;state.races=[];state.raceId=null;
+  $('#app').innerHTML=`<main id="main" class="connection-screen" aria-live="polite"><span class="eyebrow">SAIL-DATA</span><h1>Abriendo tus regatas.</h1><p>Cargando las posiciones y velocidades del procesamiento local…</p></main>`;
+  try {const session=await loadConnectedSession();if(attempt===connectionAttempt)useSession(session);}
+  catch(error) {if(attempt!==connectionAttempt)return;$('#app').innerHTML=`<main id="main" class="connection-screen"><span class="eyebrow">SAIL-DATA</span><h1>Conectemos tus regatas.</h1><p role="alert">${h(error.message)}</p><p>También podés cargar un archivo de sesión JSON ya preparado.</p><div class="connection-actions"><button class="button button-primary" data-action="retry">Volver a intentar</button><button class="button" data-action="import">Cargar archivo JSON</button><button class="text-button" data-action="demo">Explorar demo sintética</button></div></main>`;}
+}
+let toastTimer;
+function toast(message) {$('#toast').textContent=message;$('#toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('visible'),4500);}
+function download(name,content,type) {const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function showDialog(kind) {
+  state.playing=false;updateDynamic();const r=race();
+  const content=kind==='source'?`<span class="eyebrow">PROCEDENCIA</span><h2 id="dialog-title">${r.source.kind==='demo'?'Una demo para pensar el producto.':'Del GPS real a tu pantalla.'}</h2><p>${r.source.kind==='demo'?'Los nombres, recorridos, velocidades, ganancias y eje de viento de esta sesión son sintéticos. Sirven para explorar cómo funcionaría el análisis; no son resultados del proyecto.':`Fuente: ${h(r.source.label)}. Recorrido y velocidades provienen del archivo procesado. Los campos ausentes permanecen vacíos. ${r.source.samplingSeconds?`Para visualizar se conserva una observación por intervalo de ${r.source.samplingSeconds} s, además de los cambios de pierna y segmento. No se interpolan posiciones.`:''}`}</p>${r.analysis?`<p>${h(r.analysis.description)} Se usan ventanas sin cambios de pierna ni huecos y al menos tres barcos. El eje del viento es experimental y ambiguo en 180°; los giros GPS no confirman viradas o trasluchadas.</p>`:''}<p>El replay y las ganancias observadas corresponden a una revisión posterior a la regata. No son recomendaciones en tiempo real.</p>${r.source.kind==='local'?`<p>La sesión se sirve desde tu computadora. El tiempo cero corresponde a la primera observación conservada de la regata; no necesariamente a la largada.</p>${r.source.backendCommit?`<p>Procesamiento: <code>${h(r.source.schema)}</code><br>Commit: <code>${h(r.source.backendCommit.slice(0,12))}</code></p>`:''}`:''}`:
+  kind==='import'?`<span class="eyebrow">UNA NUEVA SESIÓN</span><h2 id="dialog-title">Traé tu regata al análisis.</h2><p>Cargá un archivo JSON de Sail-Data. Podrás explorar el recorrido, reproducirlo y comparar tus barcos.</p><div class="import-zone">${icon('upload',30)}<strong>Archivo de sesión .json</strong><span>Hasta 32 MiB · se abre solo en este navegador</span><button class="button button-primary" data-action="choose-file">Seleccionar archivo</button></div><p class="dialog-note">La sesión real se carga automáticamente al abrir la página. Para agregar otras regatas, generá un JSON con el adaptador del proyecto. El ejemplo de abajo es sintético.</p><button class="text-button" data-action="example">Descargar un JSON de ejemplo ${icon('download',16)}</button>`:
+  `<span class="eyebrow">BIENVENIDA A SAIL-DATA</span><h2 id="dialog-title">Una regata. Más de una perspectiva.</h2><ol class="help-steps"><li><strong>Elegí tu barco.</strong><span>La lista de la izquierda centra el análisis. Marcá hasta tres para compararlos.</span></li><li><strong>Volvé a ese instante.</strong><span>Reproducí la sesión, mové la línea de tiempo o abrí uno de los momentos clave.</span></li><li><strong>Conectá recorrido y velocidad.</strong><span>El mapa, las métricas y el gráfico comparten el mismo reloj.</span></li></ol><p>Cada barco tiene un color. Si hay ganancias calculadas, podés colorear el recorrido por ganancia o pérdida. Un dato ausente aparece como «—»; nunca se reemplaza por cero.</p><div class="shortcut-row"><kbd>espacio</kbd> reproducir / pausar <kbd>←</kbd><kbd>→</kbd> mover 5 segundos</div>`;
+  $('#info-dialog').innerHTML=`<button class="dialog-close icon-button" data-action="close-dialog" aria-label="Cerrar ventana">${icon('close')}</button>${content}`;$('#info-dialog').showModal();
+}
+
+document.addEventListener('click',event=>{
+  const target=event.target.closest('[data-action],[data-boat],[data-race],[data-time],[data-leg],[data-metric],[data-chart]');if(!target)return;
+  if(target.dataset.boat){selectBoat(target.dataset.boat);return;}
+  if(target.dataset.race){openRace(target.dataset.race);return;}
+  if(target.dataset.time){state.leg='all';state.playing=false;render();setTime(Number(target.dataset.time));return;}
+  if(target.dataset.leg){state.leg=target.dataset.leg;state.playing=false;state.time=timeBounds()[0];render();return;}
+  if(target.dataset.metric){state.chartMetric=target.dataset.metric;render();return;}
+  if(target.dataset.chart){const rect=target.getBoundingClientRect();state.playing=false;setTime(Number(target.dataset.start)+((((event.clientX-rect.left)/rect.width)*900-34)/(900-48))*(Number(target.dataset.end)-Number(target.dataset.start)));return;}
+  const action=target.dataset.action;
+  if(action==='retry'){connectSession();return;}
+  if(action==='demo'){connectionAttempt++;useSession(demoSession);return;}
+  if(['analysis','library','compare','quality'].includes(action)){setView(action);return;}
+  if(action==='play'){if(state.time>=timeBounds()[1])state.time=timeBounds()[0];state.playing=!state.playing;updateDynamic();}
+  if(action==='restart'){state.playing=false;setTime(timeBounds()[0]);}
+  if(action==='speed'){state.speed=({1:4,4:8,8:16,16:1})[state.speed];target.textContent=`${state.speed}×`;}
+  if(action==='zoom-in'){state.zoom=Math.min(2.5,state.zoom+.25);updateMap();}
+  if(action==='zoom-out'){state.zoom=Math.max(.5,state.zoom-.25);updateMap();}
+  if(action==='fit'){state.zoom=1;updateMap();}
+  if(action==='color'){if(!boat().points.some(p=>finite(p.gainM))){toast('Todavía no hay ganancias calculadas para colorear el recorrido.');return;}state.colorMode=state.colorMode==='gain'?'boat':'gain';render();}
+  if(action==='chart'){$('#chart-section').scrollIntoView({behavior:'smooth',block:'center'});$('#chart-section').focus({preventScroll:true});}
+  if(action==='sidebar'){document.body.classList.toggle('sidebar-open');$('#boat-search').focus();}
+  if(['help','source','import'].includes(action))showDialog(action);
+  if(action==='close-dialog')$('#info-dialog').close();
+  if(action==='choose-file')$('#file-input').click();
+  if(action==='example')download('sail-data-demo.json',JSON.stringify(demoSession),'application/json');
+  if(action==='export'){download(`sail-data-${race().id.replace(/[^a-z0-9-]/gi,'')}-resumen.csv`,csvSummary(race(),state.selected),'text/csv;charset=utf-8');toast('Resumen exportado para los barcos seleccionados.');}
+});
+document.addEventListener('change',event=>{
+  const id=event.target.dataset.select;if(!id)return;
+  if(event.target.checked){if(state.selected.length>=3){event.target.checked=false;toast('Podés comparar hasta 3 barcos. Desmarcá uno para sumar otro.');return;}state.selected.push(id);}
+  else {if(state.selected.length===1){event.target.checked=true;toast('Mantené al menos un barco seleccionado.');return;}state.selected=state.selected.filter(x=>x!==id);if(state.boatId===id)state.boatId=state.selected[0];}
+  render();
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Enter'&&event.target.matches('.map-boat')){selectBoat(event.target.dataset.boat);return;}
+  if(!race()||$('#info-dialog').open||event.target.closest('input,select,textarea,button')||state.view==='library')return;
+  if(event.code==='Space'){event.preventDefault();state.playing=!state.playing;updateDynamic();}
+  if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();state.playing=false;setTime(state.time+(event.key==='ArrowRight'?5:-5));}
+});
+$('#file-input').addEventListener('change',async event=>{
+  const file=event.target.files[0];if(!file)return;
+  try {
+    if(file.size>32*1024*1024)throw new Error('El archivo supera 32 MiB. Exportá un subconjunto de la regata.');
+    const session=validateSession(JSON.parse(await file.text()));
+    const ids=new Set(session.races.map(r=>r.id));state.races=[...state.races.filter(r=>r.source.kind===session.races[0].source.kind&&!ids.has(r.id)),...session.races];connectionAttempt++;
+    $('#info-dialog').close();openRace(session.races[0].id);toast(`${session.races.length} regata${session.races.length>1?'s':''} cargada${session.races.length>1?'s':''}.`);
+  } catch(error) {toast(error instanceof SyntaxError?'El archivo no contiene un JSON válido.':error.message);}
+  event.target.value='';
+});
+let lastFrame=0,accumulated=0;
+function tick(now) { const elapsed=lastFrame?Math.min(250,now-lastFrame):0;lastFrame=now;if(state.playing&&state.view!=='library'){accumulated+=elapsed;if(accumulated>=150){const next=state.time+accumulated/1000*state.speed;accumulated=0;if(next>=timeBounds()[1])state.playing=false;setTime(next);}}else accumulated=0;requestAnimationFrame(tick); }
+if(new URLSearchParams(location.search).get('demo')==='1')useSession(demoSession);else connectSession();
+requestAnimationFrame(tick);
