@@ -2,6 +2,14 @@
 
 Proyecto de análisis táctico de regatas a partir de telemetría GPS.
 
+## Frontend e integración local
+
+Esta rama reúne el frontend de la POC y el procesamiento actual. El adaptador
+acepta las silver `silver-partial-2-gps` y `silver-partial-6-estimated-marks`.
+Consultar [la guía de integración](frontend/docs/INTEGRACION_SILVER_ACTUAL.md)
+para conectar un subconjunto, reutilizar una silver y distinguir las métricas
+provisionales del front de los módulos nuevos todavía pendientes de exportar.
+
 ## Dataset
 
 La fuente actual es el historial público de replays de **TracTrac**, con una

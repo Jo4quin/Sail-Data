@@ -49,3 +49,54 @@ jobs:
 
       - name: Ejecutar pruebas
         run: python -m pytest
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias del frontend
+        run: npm ci
+
+      - name: Probar contrato y lógica del navegador
+        run: npm test
+
+      - name: Probar adaptador y análisis provisional
+        run: npm run test:data
+
+      - name: Construir frontend
+        run: npm run build
+
+      - name: Instalar navegador de pruebas
+        run: npx playwright install --with-deps chrome
+
+      - name: Probar interfaz sin dataset privado
+        run: npm run test:browser:ci
+
+      - name: Registrar alcance de las pruebas
+        if: always()
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          ### Frontend
+          Este job comprueba contrato, adaptador, build, interfaz sintética y manejo de errores.
+          No descarga el dataset ni ejecuta la prueba marcada @real.
+          La evidencia con regatas reales se obtiene por separado con:
+          `python3 scripts/verify_connection.py` y `npm run test:browser:real`.
+          Un resultado verde aquí no valida el viento ni el predictor.
+          EOF
