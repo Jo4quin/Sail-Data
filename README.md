@@ -5,7 +5,9 @@ Proyecto de análisis táctico de regatas a partir de telemetría GPS.
 ## Dataset
 
 La fuente actual es el historial público de replays de **TracTrac**, con una
-muestra histórica de 100 regatas de Optimist. Los datos se obtuvieron mediante
+muestra histórica de 100 regatas de Optimist, de las cuales **99 siguen activas**
+tras la exclusión individual documentada en [dataset](docs/dataset.md#versión-activa-y-exclusión-manual).
+Los datos se obtuvieron mediante
 extracción automatizada del catálogo y descarga y decodificación de los archivos
 que consume el visor; no mediante un export oficial ni scraping de imágenes.
 
@@ -17,16 +19,19 @@ para conocer su cobertura, tablas, unidades, limitaciones y comandos de extracci
 
 ## Procesamiento: primer bloque de diagnóstico
 
-El código nuevo está en `sail_data/`. Este primer bloque **diagnostica**, sin
-limpiar ni producir todavía silver o features. Usa solamente la biblioteca
-estándar de Python 3.12 o posterior. No depende del repositorio anterior.
+El código nuevo está en `sail_data/` y usa solamente la biblioteca estándar de
+Python 3.12 o posterior. No depende del repositorio anterior. El comando de
+diagnóstico conserva su función de inspección, sin modificar la fuente.
 
 El siguiente bloque ya incorpora tres funciones de limpieza en
 [`sail_data/cleaning.py`](sail_data/cleaning.py): preparación temporal,
-detección de velocidades por pierna y reconstrucción acotada de velocidades.
-Consultar [sus reglas, uso y resultados](docs/cleaning.md). Todavía no hay una
-ejecución completa de silver: el detector requiere primero asignar piernas
-confiables a la telemetría. El comando siguiente sigue siendo solo diagnóstico.
+reconstrucción acotada de velocidades y el experimento anterior de comparación
+por pierna. La limpieza activa ahora usa la [revisión de saltos GPS](docs/gps.md),
+independiente de la velocidad de la flota.
+Consultar [sus reglas, uso y resultados](docs/cleaning.md). La integración con
+asignación de piernas ya está disponible en `sail_data.pipeline`; produce una
+**silver parcial**, con alcance y limitaciones en [procesamiento](docs/pipeline.md).
+Los comandos de diagnóstico siguientes siguen siendo solo de inspección.
 
 Instalación y verificaciones en PowerShell, desde la raíz:
 
@@ -35,7 +40,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pytest
 .\.venv\Scripts\python.exe -m ruff check sail_data tests
-.\.venv\Scripts\python.exe -m ruff format --check sail_data tests
+.\.venv\Scripts\python.exe -m ruff format --check sail_data tests docs README.md
 ```
 
 Si `python` apunta al alias de Windows Store, usar un intérprete instalado
@@ -49,7 +54,7 @@ Primero ejecutar un subconjunto de **regatas completas**, en el orden del archiv
 .\.venv\Scripts\python.exe -m sail_data.diagnostics output/dataset/tractrac_raw_optimist_history output/diagnostics/mi-subconjunto --max-races 2
 ```
 
-Luego, para las 100 regatas:
+Luego, para las 99 regatas activas:
 
 ```powershell
 .\.venv\Scripts\python.exe -m sail_data.diagnostics output/dataset/tractrac_raw_optimist_history output/diagnostics/mi-historico
@@ -66,3 +71,78 @@ Las reglas y limitaciones están en [diagnóstico inicial](docs/diagnostics.md);
 la decisión de procesamiento está en [ADR 0001](docs/adr/0001-diagnostico-inmutable.md).
 CI ejecuta pytest y Ruff con las versiones de `requirements-dev.txt`. Los datos,
 informes regenerables, entornos y cachés están excluidos de Git.
+
+## Ejecutar el procesamiento integrado
+
+Primero un subconjunto y luego el histórico, siempre con carpetas nuevas:
+
+```powershell
+.\.venv\Scripts\python.exe -m sail_data.pipeline output/dataset/tractrac_raw_optimist_history output/silver/mi-subconjunto --max-races 2
+.\.venv\Scripts\python.exe -m sail_data.pipeline output/dataset/tractrac_raw_optimist_history output/silver/mi-historico
+```
+
+Los parámetros opcionales `--gps-percentile 0.95` y `--gps-return-ratio 0.1`
+controlan la selección de candidatos y el criterio de regreso. Superar el
+percentil por sí solo no modifica una observación. Se generan `telemetry.csv.gz` (posiciones
+conservadas y columnas derivadas), `excluded.csv.gz` (originales excluidos con
+motivo) y `report.json` (conteos por barco/regata, parámetros y hashes).
+No se entrenan modelos ni se calculan ganancias tácticas.
+
+El pipeline también agrega UTC uniforme, velocidades en m/s y nudos, e intervalos
+en segundos y rumbos entre 0° y 360°, conservando originales y motivos de calidad.
+Consultar [normalización y próximos pasos para comparar canchas](docs/normalization.md)
+para ver las columnas y distinguir conversión de unidades de features relativas
+a cada pierna. El esquema actual es `silver-partial-6-estimated-marks`.
+
+También calcula [avance, separación lateral y distancia al control](docs/course_geometry.md)
+en metros y en proporción a la longitud de la pierna. Usa las posiciones de boyas
+de `control_positions.csv.gz`, con punto medio para líneas/puertas. El parámetro
+`--max-control-age-ms 10000` limita la antigüedad de esas posiciones. Los motivos
+de geometría faltante y sus referencias aparecen en la tabla y el informe.
+
+El pipeline resuelve también los mensajes históricos que identifican un control
+y su extremo 0/1. Para contrastar las boyas con los barcos y obtener aproximaciones
+separadas, consultar [revisión y estimación de boyas](docs/buoy_review.md):
+
+```powershell
+.\.venv\Scripts\python.exe -m sail_data.control_review output/dataset/tractrac_raw_optimist_history output/silver/mi-subconjunto output/diagnostics/mi-revision-boyas
+```
+
+Ese comando de revisión muestra zonas de paso, dispersión, cambios de rumbo y
+referencias por separado. El pipeline integrado ya aplica
+[referencias elegibles a marcas puntuales](docs/estimated_marks.md) cuando falta
+una posición utilizable o discrepa claramente de los pasos. Conserva la geometría
+reportada y los extremos de líneas/puertas. `--control-reference-radius-m 20`
+configura el límite experimental de dispersión y estabilidad de las referencias.
+
+## Puestos explícitos por pierna
+
+`sail_data.ranking.rank_leg_snapshot` calcula puestos estimados y brechas sobre
+barcos de una misma flota, pierna e instante. Recibe explícitamente `upwind`,
+`reach` o `downwind`; en ceñida también necesita la dirección del viento.
+Ver [reglas, columnas y ejemplo de uso](docs/ranking.md).
+
+Para estimar esa dirección desde los rumbos GPS y calcular los puestos en una
+sola llamada, usar `sail_data.ranking.rank_upwind_snapshot`. Devuelve las filas
+ordenadas y un informe con las dos bordadas, apoyos, parámetros y motivos de
+indisponibilidad. Ver [estimación por bisectriz y ensayo real](docs/wind.md).
+
+Estos módulos todavía no agregan columnas a la silver ni clasifican los tipos
+de tramo automáticamente. La integración y la sincronización temporal de barcos
+quedan para el siguiente bloque. CI ejecuta los tests con su configuración existente.
+
+## Ganancia relativa entre instantes
+
+`sail_data.relative_gain.relative_gain_between_snapshots` compara dos instantes
+de la misma flota y pierna. Recibe el tamaño de esa flota en la regata y calcula
+N como el 20 % de sus rivales, con mínimo 8 (ambos configurables), limitado solo
+a los rivales existentes. Selecciona N por cercanía en avance al inicio y conserva
+sus identidades, la geometría y el viento inicial durante el intervalo.
+Devuelve metros ganados (mediana frente a esos rivales), puestos ganados dentro
+del grupo fijo y evidencia por comparación. Un rival faltante deja el label nulo
+con su motivo; no se lo reemplaza automáticamente.
+
+Consultar [reglas, uso y piloto real](docs/relative_gain.md). Usa las dependencias
+existentes; se verifica con `python -m pytest tests/test_relative_gain.py`.
+Los resultados son labels retrospectivos y no deben usarse como entradas del
+modelo. Este bloque tampoco cambia la silver ni exporta el histórico completo.
