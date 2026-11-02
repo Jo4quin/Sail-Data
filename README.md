@@ -130,3 +130,19 @@ indisponibilidad. Ver [estimación por bisectriz y ensayo real](docs/wind.md).
 Estos módulos todavía no agregan columnas a la silver ni clasifican los tipos
 de tramo automáticamente. La integración y la sincronización temporal de barcos
 quedan para el siguiente bloque. CI ejecuta los tests con su configuración existente.
+
+## Ganancia relativa entre instantes
+
+`sail_data.relative_gain.relative_gain_between_snapshots` compara dos instantes
+de la misma flota y pierna. Recibe el tamaño de esa flota en la regata y calcula
+N como el 20 % de sus rivales, con mínimo 8 (ambos configurables), limitado solo
+a los rivales existentes. Selecciona N por cercanía en avance al inicio y conserva
+sus identidades, la geometría y el viento inicial durante el intervalo.
+Devuelve metros ganados (mediana frente a esos rivales), puestos ganados dentro
+del grupo fijo y evidencia por comparación. Un rival faltante deja el label nulo
+con su motivo; no se lo reemplaza automáticamente.
+
+Consultar [reglas, uso y piloto real](docs/relative_gain.md). Usa las dependencias
+existentes; se verifica con `python -m pytest tests/test_relative_gain.py`.
+Los resultados son labels retrospectivos y no deben usarse como entradas del
+modelo. Este bloque tampoco cambia la silver ni exporta el histórico completo.

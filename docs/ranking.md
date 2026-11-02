@@ -89,8 +89,10 @@ interpolan ni se reutilizan registros anteriores. Esto puede reducir mucho
 la cantidad observable cuando los trackers tienen relojes de muestreo distintos.
 
 La estimación del viento por bisectriz está disponible en `rank_upwind_snapshot`.
-No se implementan aún clasificación automática de tramos, puesto global entre
-piernas o llegadas, ni targets futuros. La geometría
+No se implementan aún clasificación automática de tramos ni puesto global entre
+piernas o llegadas. Los labels entre dos instantes están disponibles por separado
+en [ganancia relativa](relative_gain.md), con rivales y referencia inicial fijos.
+La geometría
 `available` indica que se puede calcular, no que se validó físicamente; se
 conservan todos los flags y referencias existentes. El viento recibido tampoco
 es una medición certificada. Las fuentes retrospectivas conservan esa limitación
