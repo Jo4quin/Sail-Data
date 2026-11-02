@@ -40,7 +40,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pytest
 .\.venv\Scripts\python.exe -m ruff check sail_data tests
-.\.venv\Scripts\python.exe -m ruff format --check sail_data tests
+.\.venv\Scripts\python.exe -m ruff format --check sail_data tests docs README.md
 ```
 
 Si `python` apunta al alias de Windows Store, usar un intérprete instalado

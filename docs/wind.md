@@ -72,8 +72,8 @@ es utilizable: son criterios diferentes.
 from sail_data.ranking import rank_upwind_snapshot
 
 result = rank_upwind_snapshot(snapshot, comparison_group="flota-seleccionada")
-wind = result["wind"]       # dirección estimada, soporte y motivos
-ranked = result["rows"]     # puestos y brechas usando esa dirección
+wind = result["wind"]  # dirección estimada, soporte y motivos
+ranked = result["rows"]  # puestos y brechas usando esa dirección
 ```
 
 Además de las entradas de [puestos](ranking.md), los registros deben conservar

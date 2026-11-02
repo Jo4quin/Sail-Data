@@ -92,7 +92,7 @@ labels = relative_gain_between_snapshots(
     final,
     comparison_group=grupo,
     leg_type="upwind",
-    fleet_size=68,         # Del padrón de esta flota/regata, no len(inicio).
+    fleet_size=68,  # Del padrón de esta flota/regata, no len(inicio).
     neighbor_fraction=0.2,
     min_neighbors=8,
     wind_from_deg=viento["wind_from_deg"],
