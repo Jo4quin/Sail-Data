@@ -114,3 +114,19 @@ referencias por separado. El pipeline integrado ya aplica
 una posición utilizable o discrepa claramente de los pasos. Conserva la geometría
 reportada y los extremos de líneas/puertas. `--control-reference-radius-m 20`
 configura el límite experimental de dispersión y estabilidad de las referencias.
+
+## Puestos explícitos por pierna
+
+`sail_data.ranking.rank_leg_snapshot` calcula puestos estimados y brechas sobre
+barcos de una misma flota, pierna e instante. Recibe explícitamente `upwind`,
+`reach` o `downwind`; en ceñida también necesita la dirección del viento.
+Ver [reglas, columnas y ejemplo de uso](docs/ranking.md).
+
+Para estimar esa dirección desde los rumbos GPS y calcular los puestos en una
+sola llamada, usar `sail_data.ranking.rank_upwind_snapshot`. Devuelve las filas
+ordenadas y un informe con las dos bordadas, apoyos, parámetros y motivos de
+indisponibilidad. Ver [estimación por bisectriz y ensayo real](docs/wind.md).
+
+Estos módulos todavía no agregan columnas a la silver ni clasifican los tipos
+de tramo automáticamente. La integración y la sincronización temporal de barcos
+quedan para el siguiente bloque. CI ejecuta los tests con su configuración existente.
