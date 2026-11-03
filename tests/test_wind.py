@@ -3,7 +3,7 @@ from copy import deepcopy
 import pytest
 
 from sail_data.ranking import rank_leg_snapshot, rank_upwind_snapshot
-from sail_data.wind import estimate_upwind_wind
+from sail_data.wind import estimate_upwind_wind, update_upwind_wind
 
 
 def samples(headings):
@@ -176,15 +176,196 @@ def test_upwind_ranking_consumes_estimated_wind_and_returns_shared_provenance():
     assert all(r["rank_wind_support_boats"] == 6 for r in result["rows"])
 
 
-def test_wrapper_does_not_rank_without_two_tacks_and_handles_no_geometry():
+def test_wrapper_uses_provisional_axis_without_two_tacks_and_handles_no_geometry():
     rows = samples([315] * 6)
     result = rank_upwind_snapshot(rows, comparison_group="fleet")
-    assert all(r["leg_rank"] is None for r in result["rows"])
-    assert result["wind"]["status"] == "insufficient_tack_support"
+    assert all(r["leg_rank"] is not None for r in result["rows"])
+    assert result["wind"]["source"] == "course_axis"
+    assert result["wind"]["wind_from_deg"] == 0
+    assert result["wind"]["snapshot_status"] == "insufficient_tack_support"
     for row in rows:
         row["geometry_status"] = "unavailable_control_geometry"
     result = rank_upwind_snapshot(rows, comparison_group="fleet")
     assert result["wind"]["status"] == "missing_upwind_axis"
     assert result["wind"]["snapshot_boats"] == 6
-    assert result["wind"]["input_boats"] == 0
+    assert result["wind"]["input_boats"] == 6
     assert all(r["rank_status"] == "unavailable_geometry" for r in result["rows"])
+
+
+def update(headings, timestamp, previous=None, axis=150, **kwargs):
+    rows = samples(headings)
+    for row in rows:
+        row["timestamp_ms"] = timestamp
+    return update_upwind_wind(
+        rows,
+        comparison_group="fleet",
+        upwind_axis_deg=axis,
+        previous_state=previous,
+        **kwargs,
+    )
+
+
+def test_temporal_sequence_axis_bisector_single_tack_and_recalibration():
+    initial = update([110], 1000)
+    assert initial["wind_from_deg"] == 150
+    assert initial["source"] == "course_axis"
+    assert initial["state"]["calibration"] is None
+    assert initial["used_boats"] == 0
+    both = update([110, 190], 2000, initial["state"])
+    assert both["wind_from_deg"] == 150
+    assert both["source"] == "estimated_tack_bisector"
+    assert both["used_boats"] == 2  # One boat per tack suffices.
+    assert both["state"]["calibration"]["tack_offsets_deg"] == {
+        "left_of_axis": -40,
+        "right_of_axis": 40,
+    }
+    before = deepcopy(both)
+    single = update([90], 62000, both["state"])
+    assert both == before
+    assert single["wind_from_deg"] == 130
+    assert single["source"] == "single_tack_offset"
+    assert single["used_boats"] == 1
+    assert single["calibration_age_s"] == 60
+    assert single["wind_age_s"] == 0
+    assert single["state"]["calibration"] == both["state"]["calibration"]
+    both_again = update([80, 180], 63000, single["state"])
+    assert both_again["source"] == "estimated_tack_bisector"
+    assert both_again["wind_from_deg"] == 130
+    assert both_again["calibration_age_s"] == 0
+    assert both_again["state"]["calibration"]["tack_offsets_deg"]["left_of_axis"] == -50
+    assert update([70], 64000, both_again["state"])["wind_from_deg"] == 120
+
+
+def test_right_tack_update_and_switch_to_other_tack_use_signed_calibration():
+    both = update([110, 190], 1000)
+    right = update([170], 2000, both["state"])
+    assert right["wind_from_deg"] == 130
+    left = update([80], 3000, right["state"])
+    assert left["wind_from_deg"] == 120
+
+
+def test_tracking_across_north_and_gradual_shifts_past_original_axis():
+    state = update([310, 30], 1000, axis=350)["state"]
+    assert state["wind_from_deg"] == 350
+    for timestamp, course, expected in [
+        (2000, 330, 10),
+        (3000, 350, 30),
+        (4000, 10, 50),
+    ]:
+        result = update([course], timestamp, state, axis=350)
+        assert result["wind_from_deg"] == expected
+        assert result["source"] == "single_tack_offset"
+        state = result["state"]
+
+
+def test_single_tack_uses_representative_not_one_boat_and_is_order_independent():
+    state = update([110, 190], 1000)["state"]
+    rows = samples([89, 90, 91, 40])
+    options = dict(comparison_group="fleet", upwind_axis_deg=150, previous_state=state)
+    result = update_upwind_wind(rows, **options)
+    assert result["wind_from_deg"] == 130
+    assert result["used_boats"] == 3
+    assert result == update_upwind_wind(rows[::-1], **options)
+
+
+def test_initial_single_tack_does_not_learn_offsets_from_provisional_axis():
+    first = update([110], 1000)
+    second = update([90], 2000, first["state"])
+    assert second["source"] == "course_axis"
+    assert second["wind_from_deg"] == 150
+    assert second["state"]["calibration"] is None
+
+
+def test_missing_or_ambiguous_courses_hold_previous_without_claiming_new_evidence():
+    both = update([110, 190], 1000)
+    for headings in ([None], [float("nan")], [145, 155]):
+        held = update(headings, 6000, both["state"])
+        assert held["source"] == "held_previous"
+        assert held["wind_from_deg"] == 150
+        assert held["used_boats"] == 0
+        assert held["wind_age_s"] == 5
+        assert held["calibration_age_s"] == 5
+    again = update([None], 10000, held["state"])
+    assert again["wind_age_s"] == 9
+    assert update([90], 11000, again["state"])["wind_from_deg"] == 130
+
+
+def test_tracker_keeps_gps_quality_checks():
+    state = update([110, 190], 1000)["state"]
+    rows = samples([90])
+    rows[0].update(timestamp_ms=2000, gps_uses_reconstructed_positions=True)
+    result = update_upwind_wind(
+        rows, comparison_group="fleet", upwind_axis_deg=150, previous_state=state
+    )
+    assert result["source"] == "held_previous"
+    assert result["excluded_counts"] == {"reconstructed_or_unknown_positions": 1}
+
+
+def test_no_axis_is_unavailable_before_calibration_but_not_required_after_it():
+    assert update([110], 1000, axis=None)["wind_from_deg"] is None
+    state = update([110, 190], 1000)["state"]
+    assert update([90], 2000, state, axis=None)["wind_from_deg"] == 130
+
+
+@pytest.mark.parametrize("timestamp", [1000, 999])
+def test_temporal_wind_rejects_same_or_earlier_timestamp(timestamp):
+    state = update([110, 190], 1000)["state"]
+    with pytest.raises(ValueError, match="earlier time"):
+        update([90], timestamp, state)
+
+
+@pytest.mark.parametrize(
+    "field,value", [("race_id", "other"), ("route_id", "other"), ("leg_index", 1)]
+)
+def test_temporal_wind_does_not_leak_between_races_or_legs(field, value):
+    state = update([110, 190], 1000)["state"]
+    rows = samples([90])
+    rows[0].update(timestamp_ms=2000)
+    rows[0][field] = value
+    with pytest.raises(ValueError, match="same fleet/leg"):
+        update_upwind_wind(
+            rows, comparison_group="fleet", upwind_axis_deg=150, previous_state=state
+        )
+
+
+def test_temporal_wind_rejects_mixed_fleets_and_invalid_state_or_axis():
+    rows = samples([90])
+    state = update([110, 190], 1000)["state"]
+    with pytest.raises(ValueError, match="same fleet/leg"):
+        update_upwind_wind(
+            rows, comparison_group="other", upwind_axis_deg=150, previous_state=state
+        )
+    for bad in ({}, {"timestamp_ms": 1000, "wind_from_deg": float("nan")}, False):
+        with pytest.raises(ValueError, match="Invalid previous"):
+            update([90], 2000, bad)
+    with pytest.raises(ValueError, match="finite bearing"):
+        update([90], 2000, state, axis=float("nan"))
+
+
+def test_empty_snapshot_does_not_advance_state_and_observations_are_not_mutated():
+    assert update([], 1000)["state"] is None
+    state = update([110, 190], 1000)["state"]
+    with pytest.raises(ValueError, match="nonempty snapshot"):
+        update([], 2000, state)
+    rows = samples([90])
+    before = deepcopy(rows)
+    update_upwind_wind(
+        rows, comparison_group="fleet", upwind_axis_deg=150, previous_state=state
+    )
+    assert rows == before
+
+
+def test_ranking_wrapper_passes_temporal_wind_to_actual_ranks():
+    first = rank_upwind_snapshot(samples([320, 60]), comparison_group="fleet")
+    rows = samples([300])
+    rows[0]["timestamp_ms"] = 11000
+    next_result = rank_upwind_snapshot(
+        rows, comparison_group="fleet", previous_wind_state=first["wind"]["state"]
+    )
+    assert next_result["wind"]["wind_from_deg"] == 350
+    assert next_result["rows"][0]["rank_wind_source"] == "single_tack_offset"
+    assert next_result["rows"][0]["rank_wind_from_deg"] == 350
+    expected = rank_leg_snapshot(
+        rows, comparison_group="fleet", leg_type="upwind", wind_from_deg=350
+    )
+    assert next_result["rows"][0]["rank_score_m"] == expected[0]["rank_score_m"]
