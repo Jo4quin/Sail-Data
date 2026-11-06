@@ -110,6 +110,15 @@ def estimate_upwind_wind(
             "source_record": row.get("source_record"),
             "gps_position_reference_records": row.get("gps_position_reference_records"),
         }
+        if "sync_kinematic_source_records" in row:
+            reference.update(
+                sync_kinematic_source_records=row["sync_kinematic_source_records"],
+                sync_kinematics_uses_future_data=row[
+                    "sync_kinematics_uses_future_data"
+                ],
+                sync_position_status=row["sync_position_status"],
+                sync_kinematics_available_at_ms=row["sync_kinematics_available_at_ms"],
+            )
         if reason:
             result["excluded"].append({**reference, "reason": reason})
         else:

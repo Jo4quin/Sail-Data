@@ -27,6 +27,7 @@ from sail_data.course_geometry import (
     build_control_tracks,
     resolve_control_identities,
 )
+from sail_data.fleet_ranking import rank_fleet_snapshot
 from sail_data.gps import GPS_FIELDS, review_gps
 from sail_data.legs import assign_legs
 from sail_data.normalization import (
@@ -35,6 +36,7 @@ from sail_data.normalization import (
     NORMALIZED_FIELDS,
     normalize_units,
 )
+from sail_data.synchronization import synchronize_positions
 
 ADDED_FIELDS = (
     "source_record",
@@ -65,6 +67,76 @@ ADDED_FIELDS = (
     *NORMALIZED_FIELDS,
     *GEOMETRY_FIELDS,
 )
+
+
+def synchronize_fleet(
+    records,
+    route,
+    control_tracks,
+    *,
+    race_start_ms,
+    control_references=(),
+    max_gap_ms=10000,
+    max_control_age_ms=10000,
+):
+    """Synchronize a prepared fleet, then rebuild geometry at common timestamps.
+
+    Pass the control references from the original preparation, not estimates
+    rebuilt from interpolated samples. Does not run wind or ranking implicitly.
+    """
+    rows, report = synchronize_positions(records, max_gap_ms=max_gap_ms)
+    rows = add_course_features(
+        rows,
+        route,
+        control_tracks,
+        race_start_ms=race_start_ms,
+        max_control_age_ms=max_control_age_ms,
+        control_references=control_references,
+    )
+    report["geometry_status"] = dict(Counter(r["geometry_status"] for r in rows))
+    report["parameters"].update(
+        race_start_ms=race_start_ms, max_control_age_ms=max_control_age_ms
+    )
+    return rows, report
+
+
+def process_fleet_rankings(
+    records,
+    *,
+    comparison_group,
+    reference_upwind_leg,
+    upwind_max_deg=60.0,
+    downwind_min_deg=120.0,
+):
+    """Connect wind, leg types and ranks for one prepared fleet/race/route.
+
+    Uses existing exact timestamps, with no resampling or new observations.
+    Returns rows in input order and a shared wind/leg report per timestamp.
+    This explicit post-processing stage does not change the default CSV schema.
+    """
+    records = list(records)
+    if any(type(r.get("timestamp_ms")) is not int for r in records):
+        raise ValueError("Expected integer timestamps for fleet ranking")
+    by_key, reports, state = {}, [], None
+    for timestamp, snapshot in groupby(
+        sorted(records, key=lambda r: r["timestamp_ms"]),
+        key=lambda r: r["timestamp_ms"],
+    ):
+        result = rank_fleet_snapshot(
+            snapshot,
+            comparison_group=comparison_group,
+            reference_upwind_leg=reference_upwind_leg,
+            previous_state=state,
+            upwind_max_deg=upwind_max_deg,
+            downwind_min_deg=downwind_min_deg,
+        )
+        state = result["state"]
+        for row in result["rows"]:
+            by_key[(timestamp, row["competitor_id"])] = row
+        reports.append(
+            {"timestamp_ms": timestamp, "wind": result["wind"], "legs": result["legs"]}
+        )
+    return [by_key[(r["timestamp_ms"], r["competitor_id"])] for r in records], reports
 
 
 def process_race(
@@ -209,6 +281,7 @@ def process_race(
             control_tracks,
             max_control_age_ms=max_control_age_ms,
             control_references=references,
+            race_start_ms=start,
         )
         summary = summaries[boat]
         for row in cleaned:
@@ -362,7 +435,7 @@ def run_pipeline(
         passings[row["race_id"]].append(row)
     output.mkdir(parents=True, exist_ok=False)
     report = {
-        "schema_version": "silver-partial-6-estimated-marks",
+        "schema_version": "silver-partial-7-start-reference",
         "processing_mode": "retrospective",
         "source_sha256": hashes,
         "source_manifest": json.loads(
@@ -398,6 +471,7 @@ def run_pipeline(
             "course_modulus_deg": 360,
             "max_control_age_ms": max_control_age_ms,
             "control_time_selection": "latest_at_or_before",
+            "initial_control_time_selection": "latest_at_or_before_race_start",
             "control_identity_policy": "direct_item_or_control_with_endpoint_index",
             "control_reference_radius_m": control_reference_radius_m,
             "control_reference_min_boats": 5,

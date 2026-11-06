@@ -92,7 +92,19 @@ El pipeline también agrega UTC uniforme, velocidades en m/s y nudos, e interval
 en segundos y rumbos entre 0° y 360°, conservando originales y motivos de calidad.
 Consultar [normalización y próximos pasos para comparar canchas](docs/normalization.md)
 para ver las columnas y distinguir conversión de unidades de features relativas
-a cada pierna. El esquema actual es `silver-partial-6-estimated-marks`.
+a cada pierna. El esquema actual es `silver-partial-7-start-reference`.
+El origen de la primera pierna se fija con las posiciones disponibles al momento
+de la largada declarada; se conservan también las posiciones reportadas después.
+Esto evita que un extremo que se desplaza tras largar cambie artificialmente
+el eje del tramo. Ver [decisión y validación](docs/adr/0014-referencia-de-largada.md).
+
+Para comparar barcos que reportan en segundos distintos, está disponible el paso
+explícito `sail_data.pipeline.synchronize_fleet`: genera una grilla de un segundo,
+interpola entre observaciones separadas hasta 10 segundos dentro de una misma
+pierna y recalcula la geometría. No atraviesa pasos por boya ni extrapola.
+Ver [uso, trazabilidad y piloto de Melilla](docs/synchronization.md). El comando
+silver base todavía no lo ejecuta automáticamente; las salidas del piloto están
+en `output/diagnostics/synchronization-melilla-v2` y quedan fuera de Git.
 
 También calcula [avance, separación lateral y distancia al control](docs/course_geometry.md)
 en metros y en proporción a la longitud de la pierna. Usa las posiciones de boyas
@@ -150,3 +162,21 @@ Consultar [reglas, uso y piloto real](docs/relative_gain.md). Usa las dependenci
 existentes; se verifica con `python -m pytest tests/test_relative_gain.py`.
 Los resultados son labels retrospectivos y no deben usarse como entradas del
 modelo. Este bloque tampoco cambia la silver ni exporta el histórico completo.
+
+## Clasificación geométrica de piernas
+
+`sail_data.leg_types.classify_leg_geometry` clasifica el eje entre controles
+respecto del viento estimado: ceñida hasta 60°, reach entre 60° y 120°, y popa
+desde 120°. Son límites iniciales configurables. Usa puntos medios de líneas y
+portones y conserva el ángulo y los motivos de indisponibilidad. Ver [uso,
+alcance y ensayo de un recorrido real](docs/leg_types.md). La asignación por pasos
+ya existente identifica la pierna de cada barco; este bloque agrega el tipo de
+navegación y todavía no está conectado a la exportación silver.
+
+`sail_data.pipeline.process_fleet_rankings` conecta el viento temporal, la
+clasificación y los puestos para una flota/regata preparada. Recibe una ceñida
+inicial confirmada y selecciona automáticamente el método de puesto de cada
+pierna; conserva estados, motivos y antigüedad del viento. Ver [uso, resultados
+de una regata completa y límites pendientes](docs/fleet_ranking.md). Compara los
+timestamps recibidos, que pueden sincronizarse antes con `synchronize_fleet`;
+el comando de exportación silver aún no invoca automáticamente estos pasos.

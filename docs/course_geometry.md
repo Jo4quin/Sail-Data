@@ -1,9 +1,12 @@
 # Posición relativa a la pierna
 
 Implementado en `sail_data/course_geometry.py`; el esquema inicial fue
-`silver-partial-4-course`. La versión activa es `silver-partial-6-estimated-marks`:
+`silver-partial-4-course`. La versión activa es `silver-partial-7-start-reference`:
 resuelve mensajes históricos de control más extremo antes de indexar y aplica
-[referencias estimadas elegibles a marcas puntuales](estimated_marks.md). Los
+[referencias estimadas elegibles a marcas puntuales](estimated_marks.md).
+Además, fija el origen de la primera pierna en la largada declarada cuando
+`race_start_ms` está disponible, conservando la consulta contemporánea por
+separado; ver [ADR 0014](adr/0014-referencia-de-largada.md). Los
 resultados de `step06` de este documento son antecedentes; consultar
 [diagnóstico y corrección posterior](buoy_review.md) para interpretar sus aparentes
 referencias ausentes y conflictos.

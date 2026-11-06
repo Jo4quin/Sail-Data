@@ -1,6 +1,8 @@
 # Procesamiento integrado: silver parcial
 
-Actualizado: 2026-10-29. Versión activa de esquema: `silver-partial-6-estimated-marks`.
+Actualizado: 2026-11-05. Versión activa de esquema: `silver-partial-7-start-reference`.
+El origen de la pierna 0 se consulta en la señal de largada, conservando la
+geometría reportada posteriormente por separado; ver [ADR 0014](adr/0014-referencia-de-largada.md).
 La sección de ejecución de `step03` al final conserva los resultados históricos
 de `silver-partial-1`, que usaba la regla de flota; no describe la limpieza actual.
 

@@ -163,7 +163,11 @@ def test_pipeline_outputs_are_reproducible_and_sources_unchanged(bronze, tmp_pat
     assert float(rows[-2]["speed_mps"]) == pytest.approx(10 / 3.6)
     assert rows[-2]["timestamp_utc_normalized"] == "1970-01-01T00:00:01.000Z"
     assert rows[-2]["course_normalization_status"] == "missing"
-    assert report["schema_version"] == "silver-partial-6-estimated-marks"
+    assert report["schema_version"] == "silver-partial-7-start-reference"
+    initial = next(r for r in rows if r["leg_index"] == "0")
+    assert initial["geometry_origin_source"] == "reported_at_start"
+    assert initial["geometry_origin_reference_timestamp_ms"] == "0"
+    assert rows[-2]["geometry_origin_reference_timestamp_ms"] == ""
     assert "normalization.py" in report["code_sha256"]
     assert report["totals"]["normalization_rows"] == 12
     assert report["totals"]["geometry:available"] == 6
