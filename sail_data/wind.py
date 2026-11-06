@@ -2,6 +2,7 @@
 
 import math
 from collections import Counter
+from copy import deepcopy
 from statistics import median
 
 
@@ -159,5 +160,145 @@ def estimate_upwind_wind(
         status="estimated",
         wind_from_deg=(axis + (left + right) / 2) % 360,
         used_boats=sum(t["boats"] for t in result["tacks"]),
+    )
+    return result
+
+
+def update_upwind_wind(
+    records,
+    *,
+    comparison_group,
+    upwind_axis_deg,
+    previous_state=None,
+    min_boats_per_tack=1,
+    max_heading_deviation_deg=20.0,
+    min_speed_mps=0.5,
+):
+    """Update one declared upwind leg, using only this snapshot and past state.
+
+    Start with the course axis; calibrate signed tack offsets with a bisector;
+    then follow a single tack with its learned offset. State is scoped to one
+    fleet/race/route/leg and strictly increasing time. No mutation or future scan.
+    """
+    if not isinstance(comparison_group, str) or not comparison_group.strip():
+        raise ValueError("comparison_group must identify the selected fleet")
+    axis = _number(upwind_axis_deg)
+    if upwind_axis_deg is not None and axis is None:
+        raise ValueError("upwind_axis_deg must be a finite bearing or None")
+    axis = None if axis is None else axis % 360
+    previous = deepcopy(previous_state)
+    calibration = None
+    if previous is not None:
+        if (
+            not isinstance(previous, dict)
+            or type(previous.get("timestamp_ms")) is not int
+            or (
+                previous.get("wind_from_deg") is not None
+                and _number(previous["wind_from_deg"]) is None
+            )
+        ):
+            raise ValueError("Invalid previous wind state")
+        calibration = previous.get("calibration")
+        if calibration is not None:
+            if (
+                not isinstance(calibration, dict)
+                or type(calibration.get("timestamp_ms")) is not int
+                or calibration["timestamp_ms"] > previous["timestamp_ms"]
+                or previous.get("wind_from_deg") is None
+                or not isinstance(calibration.get("tack_offsets_deg"), dict)
+                or any(
+                    _number(calibration["tack_offsets_deg"].get(side)) is None
+                    for side in ("left_of_axis", "right_of_axis")
+                )
+            ):
+                raise ValueError("Invalid wind calibration")
+    # Follow the moving wind reference after calibration, not a fixed course
+    # axis that would misclassify tacks as the wind gradually shifts.
+    partition_axis = previous["wind_from_deg"] if calibration is not None else axis
+    result = estimate_upwind_wind(
+        records,
+        upwind_axis_deg=partition_axis,
+        min_boats_per_tack=min_boats_per_tack,
+        max_heading_deviation_deg=max_heading_deviation_deg,
+        min_speed_mps=min_speed_mps,
+    )
+    context = result["context"]
+    if context is None:
+        if previous is not None:
+            raise ValueError("A nonempty snapshot is required to advance wind state")
+        result.update(
+            source="unavailable", state=None, comparison_group=comparison_group
+        )
+        return result
+    scope = [comparison_group, *context[:3]]
+    timestamp = context[3]
+    if previous is not None and (
+        previous.get("scope") != scope or timestamp <= previous["timestamp_ms"]
+    ):
+        raise ValueError(
+            "Wind state must belong to the same fleet/leg and an earlier time"
+        )
+    snapshot_status = result["status"]
+    source, last_update = "unavailable", None
+    if snapshot_status == "estimated":
+        source, last_update = "estimated_tack_bisector", timestamp
+        calibration = {
+            "timestamp_ms": timestamp,
+            "wind_from_deg": result["wind_from_deg"],
+            "tack_offsets_deg": {
+                t["side"]: (
+                    t["representative_course_deg"] - result["wind_from_deg"] + 180
+                )
+                % 360
+                - 180
+                for t in result["tacks"]
+            },
+            "tacks": deepcopy(result["tacks"]),
+        }
+    elif calibration is None:
+        if axis is not None:
+            result.update(
+                wind_from_deg=axis, status="approximated", method="course_axis_fallback"
+            )
+            source, last_update = "course_axis", timestamp
+    else:
+        present = [t for t in result["tacks"] if t["boats"] > 0]
+        if len(present) == 1 and present[0]["boats"] >= min_boats_per_tack:
+            tack = present[0]
+            offset = calibration["tack_offsets_deg"][tack["side"]]
+            result.update(
+                wind_from_deg=(tack["representative_course_deg"] - offset) % 360,
+                status="approximated",
+                method="calibrated_single_tack",
+                used_boats=tack["boats"],
+            )
+            source, last_update = "single_tack_offset", timestamp
+        else:
+            result.update(
+                wind_from_deg=previous["wind_from_deg"],
+                status="held",
+                method="carried_wind",
+            )
+            source = "held_previous"
+            last_update = previous.get("last_update_timestamp_ms")
+    state = {
+        "scope": scope,
+        "timestamp_ms": timestamp,
+        "wind_from_deg": result["wind_from_deg"],
+        "last_update_timestamp_ms": last_update,
+        "calibration": calibration,
+    }
+    result.update(
+        source=source,
+        snapshot_status=snapshot_status,
+        comparison_group=comparison_group,
+        upwind_axis_deg=axis,
+        course_axis_deg=axis,
+        partition_axis_deg=partition_axis,
+        wind_age_s=None if last_update is None else (timestamp - last_update) / 1000,
+        calibration_age_s=None
+        if calibration is None
+        else (timestamp - calibration["timestamp_ms"]) / 1000,
+        state=state,
     )
     return result

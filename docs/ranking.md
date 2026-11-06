@@ -52,10 +52,13 @@ result = rank_upwind_snapshot(snapshot, comparison_group="flota-seleccionada")
 wind_report, ranked = result["wind"], result["rows"]
 ```
 
-Esta función obtiene el eje de las marcas, estima viento a partir de los rumbos
-GPS de ambas bordadas y lo entrega al cálculo de puestos. Ver [reglas del
-estimador, parámetros y resultado real](wind.md). El informe detalla por qué
-puede no haber viento estimable; no se sustituye por el eje de la cancha.
+Esta función obtiene el eje de las marcas y actualiza el viento para calcular
+puestos. Al inicio permite el eje provisional; con ambas bordadas usa la bisectriz;
+si después queda una sola, conserva su ángulo relativo calibrado y sigue su rumbo.
+Pasar `previous_wind_state=result_anterior["wind"]["state"]` entre instantes de
+la misma flota/regata/pierna. Ver [reglas, parámetros y resultados](wind.md).
+El origen y la antigüedad del viento quedan registrados en cada fila; sin estado
+previo la llamada no tiene memoria de una bisectriz anterior.
 
 La selección de integrantes de la flota corresponde al llamador; un `class_id`
 es una posible agrupación, no una garantía de que represente la flota competitiva.

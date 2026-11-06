@@ -4,7 +4,7 @@ import math
 from bisect import bisect_right
 
 from sail_data.gps import distance_and_bearing
-from sail_data.wind import estimate_upwind_wind
+from sail_data.wind import update_upwind_wind
 
 
 def _point(value):
@@ -167,15 +167,17 @@ def rank_upwind_snapshot(
     records,
     *,
     comparison_group,
-    min_boats_per_tack=3,
+    previous_wind_state=None,
+    min_boats_per_tack=1,
     max_heading_deviation_deg=20.0,
     min_speed_mps=0.5,
 ):
-    """Estimate wind from both tacks and rank the same snapshot with provenance.
+    """Update wind and rank the same upwind snapshot with provenance.
 
     Returns {wind: shared estimate/support report, rows: ranked observations}.
     Caller declares that this is an upwind leg. The existing geometry supplies
-    the approximate course axis to separate candidate tacks, never a wind value.
+    the provisional wind before a bisector is available. Pass the returned
+    wind['state'] to the next call for this same fleet/race/route/leg.
     """
     records = list(records)
     checked = rank_leg_snapshot(
@@ -210,9 +212,11 @@ def rank_upwind_snapshot(
                 "geometry_uses_estimated_controls",
             )
         }
-    wind = estimate_upwind_wind(
-        eligible,
+    wind = update_upwind_wind(
+        records,
+        comparison_group=comparison_group,
         upwind_axis_deg=axis,
+        previous_state=previous_wind_state,
         min_boats_per_tack=min_boats_per_tack,
         max_heading_deviation_deg=max_heading_deviation_deg,
         min_speed_mps=min_speed_mps,
@@ -230,10 +234,10 @@ def rank_upwind_snapshot(
     )
     for row in ranked:
         row.update(
-            rank_wind_source="estimated_tack_bisector"
-            if wind["status"] == "estimated"
-            else "unavailable",
+            rank_wind_source=wind["source"],
             rank_wind_status=wind["status"],
             rank_wind_support_boats=wind["used_boats"],
+            rank_wind_age_s=wind.get("wind_age_s"),
+            rank_wind_calibration_age_s=wind.get("calibration_age_s"),
         )
     return {"wind": wind, "rows": ranked}
