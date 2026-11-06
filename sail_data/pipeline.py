@@ -27,6 +27,7 @@ from sail_data.course_geometry import (
     build_control_tracks,
     resolve_control_identities,
 )
+from sail_data.fleet_ranking import rank_fleet_snapshot
 from sail_data.gps import GPS_FIELDS, review_gps
 from sail_data.legs import assign_legs
 from sail_data.normalization import (
@@ -65,6 +66,45 @@ ADDED_FIELDS = (
     *NORMALIZED_FIELDS,
     *GEOMETRY_FIELDS,
 )
+
+
+def process_fleet_rankings(
+    records,
+    *,
+    comparison_group,
+    reference_upwind_leg,
+    upwind_max_deg=60.0,
+    downwind_min_deg=120.0,
+):
+    """Connect wind, leg types and ranks for one prepared fleet/race/route.
+
+    Uses existing exact timestamps, with no resampling or new observations.
+    Returns rows in input order and a shared wind/leg report per timestamp.
+    This explicit post-processing stage does not change the default CSV schema.
+    """
+    records = list(records)
+    if any(type(r.get("timestamp_ms")) is not int for r in records):
+        raise ValueError("Expected integer timestamps for fleet ranking")
+    by_key, reports, state = {}, [], None
+    for timestamp, snapshot in groupby(
+        sorted(records, key=lambda r: r["timestamp_ms"]),
+        key=lambda r: r["timestamp_ms"],
+    ):
+        result = rank_fleet_snapshot(
+            snapshot,
+            comparison_group=comparison_group,
+            reference_upwind_leg=reference_upwind_leg,
+            previous_state=state,
+            upwind_max_deg=upwind_max_deg,
+            downwind_min_deg=downwind_min_deg,
+        )
+        state = result["state"]
+        for row in result["rows"]:
+            by_key[(timestamp, row["competitor_id"])] = row
+        reports.append(
+            {"timestamp_ms": timestamp, "wind": result["wind"], "legs": result["legs"]}
+        )
+    return [by_key[(r["timestamp_ms"], r["competitor_id"])] for r in records], reports
 
 
 def process_race(

@@ -93,7 +93,6 @@ en segundos y rumbos entre 0° y 360°, conservando originales y motivos de cali
 Consultar [normalización y próximos pasos para comparar canchas](docs/normalization.md)
 para ver las columnas y distinguir conversión de unidades de features relativas
 a cada pierna. El esquema actual es `silver-partial-6-estimated-marks`.
-
 También calcula [avance, separación lateral y distancia al control](docs/course_geometry.md)
 en metros y en proporción a la longitud de la pierna. Usa las posiciones de boyas
 de `control_positions.csv.gz`, con punto medio para líneas/puertas. El parámetro
@@ -150,3 +149,20 @@ Consultar [reglas, uso y piloto real](docs/relative_gain.md). Usa las dependenci
 existentes; se verifica con `python -m pytest tests/test_relative_gain.py`.
 Los resultados son labels retrospectivos y no deben usarse como entradas del
 modelo. Este bloque tampoco cambia la silver ni exporta el histórico completo.
+
+## Clasificación geométrica de piernas
+
+`sail_data.leg_types.classify_leg_geometry` clasifica el eje entre controles
+respecto del viento estimado: ceñida hasta 60°, reach entre 60° y 120°, y popa
+desde 120°. Son límites iniciales configurables. Usa puntos medios de líneas y
+portones y conserva el ángulo y los motivos de indisponibilidad. Ver [uso,
+alcance y ensayo de un recorrido real](docs/leg_types.md). La asignación por pasos
+ya existente identifica la pierna de cada barco; este bloque agrega el tipo de
+navegación y todavía no está conectado a la exportación silver.
+
+`sail_data.pipeline.process_fleet_rankings` conecta el viento temporal, la
+clasificación y los puestos para una flota/regata preparada. Recibe una ceñida
+inicial confirmada y selecciona automáticamente el método de puesto de cada
+pierna; conserva estados, motivos y antigüedad del viento. Ver [uso, resultados
+de una regata completa y límites pendientes](docs/fleet_ranking.md). Usa los
+timestamps originales; el comando de exportación silver aún no invoca este paso.
