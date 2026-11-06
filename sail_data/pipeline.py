@@ -249,6 +249,7 @@ def process_race(
             control_tracks,
             max_control_age_ms=max_control_age_ms,
             control_references=references,
+            race_start_ms=start,
         )
         summary = summaries[boat]
         for row in cleaned:
@@ -402,7 +403,7 @@ def run_pipeline(
         passings[row["race_id"]].append(row)
     output.mkdir(parents=True, exist_ok=False)
     report = {
-        "schema_version": "silver-partial-6-estimated-marks",
+        "schema_version": "silver-partial-7-start-reference",
         "processing_mode": "retrospective",
         "source_sha256": hashes,
         "source_manifest": json.loads(
@@ -438,6 +439,7 @@ def run_pipeline(
             "course_modulus_deg": 360,
             "max_control_age_ms": max_control_age_ms,
             "control_time_selection": "latest_at_or_before",
+            "initial_control_time_selection": "latest_at_or_before_race_start",
             "control_identity_policy": "direct_item_or_control_with_endpoint_index",
             "control_reference_radius_m": control_reference_radius_m,
             "control_reference_min_boats": 5,

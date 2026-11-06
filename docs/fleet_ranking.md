@@ -110,6 +110,13 @@ conservación de filas, antigüedad, entrada desordenada y rechazo de conflictos
 
 ## Qué falta para la salida completa
 
+Actualización 2026-11-05: se corrigió la referencia de largada que se desplazaba
+después de la señal; ver [ADR 0014](adr/0014-referencia-de-largada.md). El caso
+inicial se corrige, pero repetir toda la regata sigue produciendo clasificaciones
+inestables. La selección de piernas para estimar viento y el tipo calculado
+dependen entre sí a través del estado temporal. Hace falta separar esas decisiones
+antes de validar puestos; los conteos anteriores describen la corrida previa.
+
 El paso está disponible dentro del módulo de pipeline, pero el comando
 `python -m sail_data.pipeline` todavía mantiene su esquema silver actual y no
 lo ejecuta/exporta automáticamente. Falta implementar la grilla de un segundo,

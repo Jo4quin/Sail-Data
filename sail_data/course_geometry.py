@@ -26,6 +26,7 @@ GEOMETRY_FIELDS = (
             "source",
             "decision",
             "reference_id",
+            "reference_timestamp_ms",
             "reference_distance_m",
             "reported_status",
             "reported_points",
@@ -185,7 +186,13 @@ def _control_at(control, timestamp, tracks, max_age_ms):
 
 
 def add_course_features(
-    records, route, control_tracks, *, max_control_age_ms=10000, control_references=()
+    records,
+    route,
+    control_tracks,
+    *,
+    max_control_age_ms=10000,
+    control_references=(),
+    race_start_ms=None,
 ):
     """Add projected progress, signed lateral offset and destination distances.
 
@@ -194,9 +201,13 @@ def add_course_features(
     is left looking from origin to destination. Ratios are never clipped.
     Reported geometry uses past/exact samples. Qualified point references use
     retrospective fleet passages; reported geometry stays available for review.
+    When race_start_ms is supplied, the origin of leg 0 is fixed at the start
+    signal, using only samples available then. Later control visits stay dynamic.
     """
     if type(max_control_age_ms) is not int or max_control_age_ms < 0:
         raise ValueError("max_control_age_ms must be a nonnegative integer")
+    if race_start_ms is not None and type(race_start_ms) is not int:
+        raise ValueError("race_start_ms must be an integer or None")
     references = {}
     for reference in control_references:
         if reference["race_id"] != control_tracks["race_id"]:
@@ -263,7 +274,23 @@ def add_course_features(
                     raise ValueError("Reference control does not match route sequence")
                 row[prefix + "reference_id"] = reference["reference_id"]
             ids = [x.strip() for x in control.get("positioned_item_ids", "").split("|")]
-            if len(ids) != 1 or not ids[0]:
+            if (
+                race_start_ms is not None
+                and row["timestamp_ms"] >= race_start_ms
+                and row["leg_index"] == 0
+                and label == "origin"
+            ):
+                result = _control_at(
+                    control, race_start_ms, control_tracks["tracks"], max_control_age_ms
+                )
+                row[prefix + "reference_timestamp_ms"] = race_start_ms
+                row[prefix + "source"] = (
+                    "reported_at_start"
+                    if result["status"] == "available"
+                    else "unavailable"
+                )
+                row[prefix + "decision"] = "initial_control_fixed_at_start"
+            elif len(ids) != 1 or not ids[0]:
                 row[prefix + "decision"] = "line_or_unsupported_control_preserved"
             elif reference and reference["selection_status"] == "eligible":
                 point = (reference["latitude"], reference["longitude"])

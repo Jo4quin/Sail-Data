@@ -92,7 +92,12 @@ El pipeline también agrega UTC uniforme, velocidades en m/s y nudos, e interval
 en segundos y rumbos entre 0° y 360°, conservando originales y motivos de calidad.
 Consultar [normalización y próximos pasos para comparar canchas](docs/normalization.md)
 para ver las columnas y distinguir conversión de unidades de features relativas
-a cada pierna. El esquema actual es `silver-partial-6-estimated-marks`.
+a cada pierna. El esquema actual es `silver-partial-7-start-reference`.
+El origen de la primera pierna se fija con las posiciones disponibles al momento
+de la largada declarada; se conservan también las posiciones reportadas después.
+Esto evita que un extremo que se desplaza tras largar cambie artificialmente
+el eje del tramo. Ver [decisión y validación](docs/adr/0014-referencia-de-largada.md).
+
 También calcula [avance, separación lateral y distancia al control](docs/course_geometry.md)
 en metros y en proporción a la longitud de la pierna. Usa las posiciones de boyas
 de `control_positions.csv.gz`, con punto medio para líneas/puertas. El parámetro

@@ -72,6 +72,82 @@ def test_relative_position_and_provenance_without_mutating_inputs():
     assert row["geometry_origin_age_s"] == 1
 
 
+def test_start_line_stays_at_start_while_reported_endpoint_moves():
+    data = inputs(origin=((0, 0), (0.002, 0)))
+    rows, _, positions = data
+    positions.append(
+        {
+            **positions[1],
+            "timestamp_unix_ms": "1000",
+            "latitude": "0.02",
+            "source_record": 5,
+        }
+    )
+    before = deepcopy(data)
+    row = features(data, race_start_ms=500)[0]
+    assert data == before
+    assert row["geometry_origin_points"] == [(0, 0), (0.002, 0)]
+    assert row["geometry_origin_reported_points"] == [(0, 0), (0.02, 0)]
+    assert row["geometry_origin_source"] == "reported_at_start"
+    assert row["geometry_origin_source_records"] == [2, 3]
+    assert row["geometry_origin_reference_timestamp_ms"] == 500
+    assert row["geometry_origin_age_s"] == 0.5
+    assert row["geometry_origin_reported_age_s"] == 1
+    assert row["geometry_destination_reference_timestamp_ms"] is None
+
+
+def test_start_reference_does_not_use_future_or_revive_missing_start_positions():
+    data = inputs(origin=((0, 0), (0.002, 0)))
+    rows, _, positions = data
+    rows[:] = [{**rows[0], "timestamp_ms": t} for t in (0, 2000)]
+    for p in positions:
+        p["timestamp_unix_ms"] = "1000"
+    before, after = features(data, race_start_ms=500)
+    assert before["geometry_origin_status"] == "no_prior_control_position"
+    assert before["geometry_origin_reference_timestamp_ms"] is None
+    assert after["geometry_origin_status"] == "no_prior_control_position"
+    assert after["geometry_origin_reported_status"] == "available"
+    assert after["geometry_origin_points"] == []
+
+
+def test_start_reference_freshness_is_measured_at_start_not_at_boat_time():
+    data = inputs()
+    rows, _, positions = data
+    rows[0]["timestamp_ms"] = 20000
+    positions.append(
+        {**positions[-1], "timestamp_unix_ms": "20000", "source_record": 4}
+    )
+    row = features(data, race_start_ms=1000)[0]
+    assert row["geometry_status"] == "available"
+    assert row["geometry_origin_age_s"] == 1
+    assert row["geometry_origin_reported_status"] == "stale_control_position"
+    stale = features(data, race_start_ms=11000)[0]
+    assert stale["geometry_origin_status"] == "stale_control_position"
+
+
+def test_later_visit_to_start_control_is_not_frozen():
+    rows, route, positions = inputs()
+    route.extend([{**route[0], "sequence": "2"}, {**route[1], "sequence": "3"}])
+    rows[0]["leg_index"] = 2
+    positions.append(
+        {
+            **positions[0],
+            "timestamp_unix_ms": "1000",
+            "longitude": "-0.01",
+            "source_record": 4,
+        }
+    )
+    row = features((rows, route, positions), race_start_ms=0)[0]
+    assert row["geometry_origin_points"] == [(0, -0.01)]
+    assert row["geometry_origin_reference_timestamp_ms"] is None
+
+
+@pytest.mark.parametrize("value", [True, 0.5, "1000"])
+def test_start_timestamp_requires_integer_milliseconds(value):
+    with pytest.raises(ValueError, match="race_start_ms"):
+        features(inputs(), race_start_ms=value)
+
+
 @pytest.mark.parametrize(
     "data",
     [
