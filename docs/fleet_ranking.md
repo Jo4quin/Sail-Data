@@ -43,6 +43,11 @@ cuando cambia el viento estimado. No se implementó histéresis ni un vencimient
 automático del viento conservado. El origen, fecha y edad quedan explícitos.
 
 Solo los rumbos de piernas seleccionadas como ceñida alimentan el estimador.
+El estimador no busca snapshots futuros. Si recibe entradas sincronizadas, estas
+pueden usar la siguiente observación para interpolar: sus referencias y fechas
+de disponibilidad quedan en los apoyos del viento. Por eso este flujo completo
+es retrospectivo, igual que la preparación de piernas, GPS y boyas.
+
 ## Uso del paso del pipeline
 
 ```python
@@ -62,6 +67,8 @@ de `boats.csv`, evitando mezclar clases que no compitan juntas. Las filas deben
 tener tipos decodificados y los campos de geometría/GPS de la silver preparada.
 Se usan timestamps originales exactos: no se crean filas ni se interpola en
 este paso. Barcos con timestamps distintos no comparten snapshot.
+Para sincronizar antes de este paso, usar `synchronize_fleet` como se describe
+en [sincronización temporal](synchronization.md).
 
 Para trabajar incrementalmente, usar `rank_fleet_snapshot` y pasar su `state`
 como `previous_state` al siguiente instante de la misma flota/regata/recorrido.
@@ -117,9 +124,21 @@ inestables. La selección de piernas para estimar viento y el tipo calculado
 dependen entre sí a través del estado temporal. Hace falta separar esas decisiones
 antes de validar puestos; los conteos anteriores describen la corrida previa.
 
+Actualización de sincronización: el paso previo a un segundo está implementado
+y probado en Melilla. Los cambios de tipo bajaron de 98 a 11 sumados por pierna,
+pero siguen sin estar validados todos los puestos. Ver el informe del
+[piloto sincronizado](synchronization.md).
+
+Revisión posterior del entrenador: confirmó para toda esta regata la secuencia
+estable ceñida–reach–popa–ceñida–popa–reach. Los once cambios restantes contradicen
+esa referencia y deben tratarse como errores de clasificación del piloto, no
+como cambios de tipo de tramo observados. También confirmó el movimiento real
+de la marca de largada después de la salida; la corrección conserva su posición
+en la señal como referencia del recorrido, sin modificar su trayectoria original.
+
 El paso está disponible dentro del módulo de pipeline, pero el comando
 `python -m sail_data.pipeline` todavía mantiene su esquema silver actual y no
-lo ejecuta/exporta automáticamente. Falta implementar la grilla de un segundo,
-seleccionar flotas y referencias iniciales para cada regata e integrar
+lo ejecuta/exporta automáticamente. Falta integrar la sincronización en esa
+exportación, seleccionar flotas y referencias iniciales para cada regata e integrar
 la exportación junto con los labels de 30 segundos. El histórico de 99 regatas
 todavía no se ejecutó con esas etapas.

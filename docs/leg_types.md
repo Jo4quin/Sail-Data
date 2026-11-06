@@ -85,5 +85,9 @@ anterior de dos regatas, declarado expresamente en su informe.
 
 La clasificación ya está conectada al viento temporal y los puestos mediante
 `process_fleet_rankings`, un paso explícito de `sail_data.pipeline`. Ver [flujo,
-ensayo completo y límites](fleet_ranking.md). Sigue pendiente la grilla de un
-segundo, declarar referencias iniciales para el histórico y conectar la exportación.
+ensayo completo y límites](fleet_ranking.md). La [grilla de un segundo](synchronization.md)
+está implementada como paso previo explícito. Sigue pendiente declarar referencias
+iniciales para el histórico, corregir las clasificaciones inestables y conectar
+la exportación automática. La revisión posterior del entrenador confirmó la
+secuencia estable de tipos para toda la regata de Melilla; no valida la serie
+de viento calculada ni los cambios de etiqueta dentro de las piernas.

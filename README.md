@@ -98,6 +98,14 @@ de la largada declarada; se conservan también las posiciones reportadas despué
 Esto evita que un extremo que se desplaza tras largar cambie artificialmente
 el eje del tramo. Ver [decisión y validación](docs/adr/0014-referencia-de-largada.md).
 
+Para comparar barcos que reportan en segundos distintos, está disponible el paso
+explícito `sail_data.pipeline.synchronize_fleet`: genera una grilla de un segundo,
+interpola entre observaciones separadas hasta 10 segundos dentro de una misma
+pierna y recalcula la geometría. No atraviesa pasos por boya ni extrapola.
+Ver [uso, trazabilidad y piloto de Melilla](docs/synchronization.md). El comando
+silver base todavía no lo ejecuta automáticamente; las salidas del piloto están
+en `output/diagnostics/synchronization-melilla-v2` y quedan fuera de Git.
+
 También calcula [avance, separación lateral y distancia al control](docs/course_geometry.md)
 en metros y en proporción a la longitud de la pierna. Usa las posiciones de boyas
 de `control_positions.csv.gz`, con punto medio para líneas/puertas. El parámetro
@@ -169,5 +177,6 @@ navegación y todavía no está conectado a la exportación silver.
 clasificación y los puestos para una flota/regata preparada. Recibe una ceñida
 inicial confirmada y selecciona automáticamente el método de puesto de cada
 pierna; conserva estados, motivos y antigüedad del viento. Ver [uso, resultados
-de una regata completa y límites pendientes](docs/fleet_ranking.md). Usa los
-timestamps originales; el comando de exportación silver aún no invoca este paso.
+de una regata completa y límites pendientes](docs/fleet_ranking.md). Compara los
+timestamps recibidos, que pueden sincronizarse antes con `synchronize_fleet`;
+el comando de exportación silver aún no invoca automáticamente estos pasos.

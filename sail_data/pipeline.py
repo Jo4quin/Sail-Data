@@ -36,6 +36,7 @@ from sail_data.normalization import (
     NORMALIZED_FIELDS,
     normalize_units,
 )
+from sail_data.synchronization import synchronize_positions
 
 ADDED_FIELDS = (
     "source_record",
@@ -66,6 +67,37 @@ ADDED_FIELDS = (
     *NORMALIZED_FIELDS,
     *GEOMETRY_FIELDS,
 )
+
+
+def synchronize_fleet(
+    records,
+    route,
+    control_tracks,
+    *,
+    race_start_ms,
+    control_references=(),
+    max_gap_ms=10000,
+    max_control_age_ms=10000,
+):
+    """Synchronize a prepared fleet, then rebuild geometry at common timestamps.
+
+    Pass the control references from the original preparation, not estimates
+    rebuilt from interpolated samples. Does not run wind or ranking implicitly.
+    """
+    rows, report = synchronize_positions(records, max_gap_ms=max_gap_ms)
+    rows = add_course_features(
+        rows,
+        route,
+        control_tracks,
+        race_start_ms=race_start_ms,
+        max_control_age_ms=max_control_age_ms,
+        control_references=control_references,
+    )
+    report["geometry_status"] = dict(Counter(r["geometry_status"] for r in rows))
+    report["parameters"].update(
+        race_start_ms=race_start_ms, max_control_age_ms=max_control_age_ms
+    )
+    return rows, report
 
 
 def process_fleet_rankings(
