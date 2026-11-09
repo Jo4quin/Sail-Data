@@ -1,6 +1,6 @@
 # Viento estimado por bisectriz de bordadas
 
-Actualizado: 2026-11-06. Estado: estimador temporal conectado a puestos de ceñida.
+Actualizado: 2026-11-08. Estado: estimador temporal y promedio por ceñida.
 
 ## Qué está implementado
 
@@ -86,6 +86,36 @@ Los offsets respecto del eje evitan promediar 359° y 1° como si fueran 180°.
 La elección de la bisectriz supone una ceñida con ángulos aproximadamente
 simétricos. No identifica automáticamente el tipo de tramo ni prueba que toda
 nube separada corresponda a una bordada real.
+
+## Promedio acumulado por ceñida (AVG)
+
+`update_upwind_wind` devuelve además `average` y lo conserva en su estado. Suma
+vectores unitarios de las bisectrices nuevas y toma el ángulo de su resultante.
+Cada timestamp válido pesa una vez, independientemente de cuántos barcos lo
+apoyan. Sobre la grilla sincronizada, cada segundo con bisectriz tiene igual
+peso. Sin sincronizar, es un promedio de muestras, no una integral temporal.
+
+Solo entran estimaciones `estimated_tack_bisector`. Ni el eje provisional ni los
+segundos `held_previous` agregan muestras. El promedio pertenece a una única
+flota/regata/recorrido/ceñida y usa exclusivamente instantes ya procesados.
+Una ceñida nueva empieza su propio acumulador; no mezcla la historia de otra.
+
+El estado guarda `samples`, `sum_sin`, `sum_cos`, `first_timestamp_ms`,
+`last_timestamp_ms`, `wind_from_deg` y `status`. Si no hay muestras, la dirección
+es nula. Si la resultante media es menor que `1e-12`, se declara
+`ambiguous_direction`: es una tolerancia numérica para vectores que se cancelan,
+no un umbral meteorológico. No se inventa una dirección de 0°.
+
+La integración de flota usa AVG para etiquetas y selección de ceñidas del
+siguiente instante, e INS para la proyección de puestos en ceñida. Conserva el
+AVG previo durante reach/popa y mientras la nueva ceñida no tenga un promedio
+utilizable. Sin ningún AVG previo se usa el eje provisional, identificado como
+tal. Un AVG ambiguo conserva la última referencia utilizable con estado y edad.
+
+Los estados anteriores sin acumulador requieren reproducir desde el inicio;
+se rechazan para no presentar un promedio parcial como historia completa.
+No se aplica todavía un corte por porcentaje ni se estima viento en popa.
+Ver [ADR 0017](adr/0017-promedio-de-viento-para-etiquetar-piernas.md).
 
 ## Controles iniciales y trazabilidad
 

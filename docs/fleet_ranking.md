@@ -22,8 +22,9 @@ declara otra pierna como ceñida usando su propio eje: el viento queda sin inici
 
 Una vez iniciado:
 
-1. Clasificar provisionalmente las piernas observadas contra el viento del
-   instante anterior para elegir las que pueden aportar rumbo de ceñida.
+1. Clasificar provisionalmente las piernas observadas contra el AVG disponible
+   del instante anterior para elegir las que pueden aportar rumbo de ceñida.
+   Sin AVG, usar la referencia provisional inicial ya existente.
 2. Actualizar sus estimadores temporales con estado independiente por pierna.
    Una nueva ceñida empieza con su eje provisional hasta calibrar ambas bordadas.
 3. Si hay varias ceñidas, elegir una referencia común para la flota: primero
@@ -34,12 +35,14 @@ Una vez iniciado:
 4. Si no hay actualización utilizable, conservar el último viento común con
    `held_previous`, soporte nuevo cero y antigüedad creciente. Puede ocurrir
    mientras todos navegan en reach/popa o faltan rumbos GPS utilizables.
-5. Con el viento elegido, clasificar cada pierna y llamar al cálculo de puesto
-   correspondiente: escalones, proyección sobre el eje o distancia al control.
+5. Con el AVG de la ceñida elegida, clasificar cada pierna y llamar al cálculo de
+   puesto correspondiente. Los escalones usan INS, no AVG. Si la nueva ceñida
+   aún no tiene AVG, conservar el de la anterior; sin ningún promedio disponible,
+   usar el eje provisional. No entran rumbos de reach/popa al estimador.
 
 Las clasificaciones iniciales de selección y las finales no se realimentan
 iterativamente dentro del mismo instante. Una pierna puede cambiar de tipo
-cuando cambia el viento estimado. No se implementó histéresis ni un vencimiento
+cuando cambia el promedio estimado. No se implementó histéresis ni un vencimiento
 automático del viento conservado. El origen, fecha y edad quedan explícitos.
 
 Solo los rumbos de piernas seleccionadas como ceñida alimentan el estimador.
@@ -75,9 +78,15 @@ como `previous_state` al siguiente instante de la misma flota/regata/recorrido.
 Se rechazan tiempos repetidos o anteriores, mezcla de contexto y dos posiciones
 del mismo competidor en un instante, incluso si declaran piernas diferentes.
 Los registros sin pierna o geometría utilizable se conservan sin puesto, con motivo.
+Los estados previos a AVG se rechazan: se debe reproducir la flota desde el inicio
+para construir la historia de bisectrices.
 
 Las filas reciben los campos del clasificador y del ranking. Además:
 
+- `ins_wind_from_deg`: viento instantáneo, retenido o provisional del flujo temporal.
+- `avg_wind_from_deg`: promedio circular de referencia, nulo antes del primero.
+- `avg_wind_status`: `updated`, `held_previous`, `held_ambiguous_average` o
+  `unavailable`. El estado retenido no representa una observación nueva.
 - `leg_type_wind_source`: origen del viento usado para clasificar.
 - `leg_type_wind_reference_leg`: pierna que aportó la referencia común.
 - `leg_type_wind_timestamp_ms`: instante de la última actualización usada.
@@ -85,6 +94,13 @@ Las filas reciben los campos del clasificador y del ranking. Además:
 
 El informe por instante contiene el viento, sus apoyos, las piernas candidatas y
 los tipos calculados. No se debe tratar un valor conservado como medición nueva.
+`wind.average` contiene el acumulador de la ceñida usada por INS, mientras que
+`wind.average_reference` identifica el AVG que efectivamente se usa para las
+etiquetas, con pierna, cantidad de muestras y fechas. Pueden corresponder a
+ceñidas distintas durante la transición. `wind.wind_from_deg` conserva su
+significado de INS por compatibilidad. Los campos `leg_type_wind_*` describen la
+referencia de clasificación, que ahora puede ser `circular_mean_bisectors`;
+`rank_wind_from_deg` sigue describiendo el viento usado para los escalones.
 
 ## Ensayo de una regata completa
 

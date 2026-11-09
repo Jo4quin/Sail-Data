@@ -186,7 +186,9 @@ def update_upwind_wind(
     """Update one declared upwind leg, using only this snapshot and past state.
 
     Start with the course axis; update with a bisector when both tacks qualify;
-    otherwise hold the last calibrated wind. State is scoped to one
+    otherwise hold the last calibrated wind. Accumulate a circular average of
+    fresh bisectors, one vote per timestamp, separately for this leg.
+    State is scoped to one
     fleet/race/route/leg and strictly increasing time. No mutation or future scan.
     """
     if not isinstance(comparison_group, str) or not comparison_group.strip():
@@ -247,10 +249,45 @@ def update_upwind_wind(
         raise ValueError(
             "Wind state must belong to the same fleet/leg and an earlier time"
         )
+    if previous is not None and "average" not in previous:
+        raise ValueError("Replay wind from the beginning: state lacks average history")
+    average = (
+        previous["average"]
+        if previous
+        else {
+            "samples": 0,
+            "sum_sin": 0.0,
+            "sum_cos": 0.0,
+            "first_timestamp_ms": None,
+            "last_timestamp_ms": None,
+            "wind_from_deg": None,
+            "status": "no_samples",
+        }
+    )
     snapshot_status = result["status"]
     source, last_update = "unavailable", None
     if snapshot_status == "estimated":
         source, last_update = "estimated_tack_bisector", timestamp
+        angle = math.radians(result["wind_from_deg"])
+        average["sum_sin"] += math.sin(angle)
+        average["sum_cos"] += math.cos(angle)
+        average["samples"] += 1
+        if average["first_timestamp_ms"] is None:
+            average["first_timestamp_ms"] = timestamp
+        average["last_timestamp_ms"] = timestamp
+        ambiguous = (
+            math.hypot(average["sum_sin"], average["sum_cos"]) / average["samples"]
+            < 1e-12
+        )
+        average["wind_from_deg"] = (
+            None
+            if ambiguous
+            else (
+                math.degrees(math.atan2(average["sum_sin"], average["sum_cos"])) + 360
+            )
+            % 360
+        )
+        average["status"] = "ambiguous_direction" if ambiguous else "available"
         calibration = {
             "timestamp_ms": timestamp,
             "wind_from_deg": result["wind_from_deg"],
@@ -284,6 +321,7 @@ def update_upwind_wind(
         "wind_from_deg": result["wind_from_deg"],
         "last_update_timestamp_ms": last_update,
         "calibration": calibration,
+        "average": average,
     }
     result.update(
         source=source,
@@ -297,5 +335,6 @@ def update_upwind_wind(
         if calibration is None
         else (timestamp - calibration["timestamp_ms"]) / 1000,
         state=state,
+        average=deepcopy(average),
     )
     return result

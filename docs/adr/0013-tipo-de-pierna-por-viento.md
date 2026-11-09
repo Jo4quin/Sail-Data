@@ -4,6 +4,10 @@ Actualización 06/11/2026: se retira la fuente de una bordada calibrada según e
 [ADR 0016](0016-viento-sin-seguimiento-de-una-bordada.md). La prioridad vigente es
 bisectriz actual y luego eje provisional; sin candidato, conservar el viento.
 
+Actualización 08/11/2026: el [ADR 0017](0017-promedio-de-viento-para-etiquetar-piernas.md)
+usa AVG para clasificar y seleccionar las ceñidas del siguiente instante, mientras
+INS sigue definiendo los escalones de ceñida. El resto registra la política inicial.
+
 Fecha: 2026-11-03. Estado: adoptado como clasificador geométrico experimental.
 
 ## Contexto y alternativas

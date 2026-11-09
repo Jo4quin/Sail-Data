@@ -176,7 +176,10 @@ navegación y todavía no está conectado a la exportación silver.
 `sail_data.pipeline.process_fleet_rankings` conecta el viento temporal, la
 clasificación y los puestos para una flota/regata preparada. Recibe una ceñida
 inicial confirmada y selecciona automáticamente el método de puesto de cada
-pierna; conserva estados, motivos y antigüedad del viento. Ver [uso, resultados
+pierna; conserva estados, motivos y antigüedad del viento. Las etiquetas usan
+el promedio circular acumulado de bisectrices de la ceñida de referencia (AVG);
+los escalones de ceñida usan el viento instantáneo o retenido (INS). Reach y
+popa no actualizan el viento. Ver [uso, resultados
 de una regata completa y límites pendientes](docs/fleet_ranking.md). Compara los
 timestamps recibidos, que pueden sincronizarse antes con `synchronize_fleet`;
 el comando de exportación silver aún no invoca automáticamente estos pasos.

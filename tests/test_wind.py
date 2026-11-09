@@ -220,6 +220,45 @@ def test_one_tack_cannot_move_calibrated_wind_even_with_many_boats(boats):
     assert later["state"]["calibration"] == both["state"]["calibration"]
 
 
+def test_average_uses_circular_bisectors_once_per_timestamp_not_axis_or_held_values():
+    initial = update([319], 1000, axis=0)
+    assert initial["average"]["samples"] == 0
+    first = update([319, 39], 2000, initial["state"], axis=0)
+    assert first["average"]["wind_from_deg"] == pytest.approx(359)
+    second = update([321] * 10 + [41], 3000, first["state"], axis=0)
+    average = second["average"]
+    assert abs((average["wind_from_deg"] + 180) % 360 - 180) < 1e-10
+    assert average["samples"] == 2  # Not weighted by the number of boats.
+    assert average["first_timestamp_ms"] == 2000
+    assert average["last_timestamp_ms"] == 3000
+    held = update([321], 9000, second["state"], axis=0)
+    assert held["average"] == average
+    assert first["average"]["samples"] == 1
+
+
+def test_average_has_no_direction_when_bisectors_cancel_around_the_compass():
+    state = None
+    for i, direction in enumerate(range(0, 360, 30), 1):
+        result = update(
+            [(direction - 40) % 360, (direction + 40) % 360],
+            i * 1000,
+            state,
+            axis=0,
+        )
+        assert result["source"] == "estimated_tack_bisector"
+        state = result["state"]
+    assert result["average"]["samples"] == 12
+    assert result["average"]["wind_from_deg"] is None
+    assert result["average"]["status"] == "ambiguous_direction"
+
+
+def test_wind_requires_replay_of_state_that_does_not_contain_average_history():
+    first = update([110, 190], 1000)
+    del first["state"]["average"]
+    with pytest.raises(ValueError, match="Replay wind"):
+        update([90], 2000, first["state"])
+
+
 def test_temporal_sequence_axis_bisector_hold_and_recalibration():
     initial = update([110], 1000)
     assert initial["wind_from_deg"] == 150
