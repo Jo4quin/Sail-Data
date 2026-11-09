@@ -185,8 +185,8 @@ def update_upwind_wind(
 ):
     """Update one declared upwind leg, using only this snapshot and past state.
 
-    Start with the course axis; calibrate signed tack offsets with a bisector;
-    then follow a single tack with its learned offset. State is scoped to one
+    Start with the course axis; update with a bisector when both tacks qualify;
+    otherwise hold the last calibrated wind. State is scoped to one
     fleet/race/route/leg and strictly increasing time. No mutation or future scan.
     """
     if not isinstance(comparison_group, str) or not comparison_group.strip():
@@ -271,25 +271,13 @@ def update_upwind_wind(
             )
             source, last_update = "course_axis", timestamp
     else:
-        present = [t for t in result["tacks"] if t["boats"] > 0]
-        if len(present) == 1 and present[0]["boats"] >= min_boats_per_tack:
-            tack = present[0]
-            offset = calibration["tack_offsets_deg"][tack["side"]]
-            result.update(
-                wind_from_deg=(tack["representative_course_deg"] - offset) % 360,
-                status="approximated",
-                method="calibrated_single_tack",
-                used_boats=tack["boats"],
-            )
-            source, last_update = "single_tack_offset", timestamp
-        else:
-            result.update(
-                wind_from_deg=previous["wind_from_deg"],
-                status="held",
-                method="carried_wind",
-            )
-            source = "held_previous"
-            last_update = previous.get("last_update_timestamp_ms")
+        result.update(
+            wind_from_deg=previous["wind_from_deg"],
+            status="held",
+            method="carried_wind",
+        )
+        source = "held_previous"
+        last_update = previous.get("last_update_timestamp_ms")
     state = {
         "scope": scope,
         "timestamp_ms": timestamp,

@@ -1,5 +1,9 @@
 # ADR 0012: seguimiento del viento en ceñida con una bordada calibrada
 
+Actualización 06/11/2026: el [ADR 0016](0016-viento-sin-seguimiento-de-una-bordada.md)
+sustituye la actualización por una bordada: ahora se conserva el viento anterior.
+El resto de este documento registra la decisión histórica.
+
 Fecha: 2026-11-03. Estado: adoptado para el estimador temporal y los puestos.
 
 ## Contexto

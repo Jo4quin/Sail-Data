@@ -1,5 +1,9 @@
 # ADR 0013: tipo de pierna por eje relativo al viento
 
+Actualización 06/11/2026: se retira la fuente de una bordada calibrada según el
+[ADR 0016](0016-viento-sin-seguimiento-de-una-bordada.md). La prioridad vigente es
+bisectriz actual y luego eje provisional; sin candidato, conservar el viento.
+
 Fecha: 2026-11-03. Estado: adoptado como clasificador geométrico experimental.
 
 ## Contexto y alternativas

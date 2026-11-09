@@ -27,7 +27,7 @@ Una vez iniciado:
 2. Actualizar sus estimadores temporales con estado independiente por pierna.
    Una nueva ceñida empieza con su eje provisional hasta calibrar ambas bordadas.
 3. Si hay varias ceñidas, elegir una referencia común para la flota: primero
-   bisectriz actual, luego seguimiento de una bordada calibrada y luego eje
+   bisectriz actual y luego eje
    provisional. Entre fuentes del mismo tipo, preferir más barcos de soporte;
    ante empate, menor índice de pierna. No promediar direcciones de distintas
    zonas sin una política explícita de viento local.
@@ -87,6 +87,10 @@ El informe por instante contiene el viento, sus apoyos, las piernas candidatas y
 los tipos calculados. No se debe tratar un valor conservado como medición nueva.
 
 ## Ensayo de una regata completa
+
+Los conteos de esta sección corresponden al estimador anterior al cambio del
+06/11/2026: incluía actualización con una sola bordada. Ese modo fue retirado;
+ver el [ADR 0016](adr/0016-viento-sin-seguimiento-de-una-bordada.md).
 
 Se procesó la clase Optimist seleccionada de Race 6 del VI Trofeo Club Marítimo
 Melilla del 16/08/2026, usando la silver existente de dos regatas y la ceñida

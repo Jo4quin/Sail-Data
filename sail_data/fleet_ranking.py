@@ -20,7 +20,7 @@ def rank_fleet_snapshot(
 
     The caller confirms a seed upwind leg. Later wind candidates are legs
     classified upwind against the preceding wind, not their own fresh estimate.
-    Prefer a current bisector, then a calibrated single tack, then a course axis;
+    Prefer a current bisector, then a course axis;
     within the same source prefer more supporting boats and then lower leg index.
     State stays within one fleet/race/route, with increasing timestamps.
     """
@@ -114,8 +114,7 @@ def rank_fleet_snapshot(
     if candidates:
         priority = {
             "estimated_tack_bisector": 0,
-            "single_tack_offset": 1,
-            "course_axis": 2,
+            "course_axis": 1,
         }
         index, wind = min(
             candidates,

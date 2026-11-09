@@ -54,7 +54,7 @@ wind_report, ranked = result["wind"], result["rows"]
 
 Esta función obtiene el eje de las marcas y actualiza el viento para calcular
 puestos. Al inicio permite el eje provisional; con ambas bordadas usa la bisectriz;
-si después queda una sola, conserva su ángulo relativo calibrado y sigue su rumbo.
+si después queda una sola, conserva el viento anterior con antigüedad explícita.
 Pasar `previous_wind_state=result_anterior["wind"]["state"]` entre instantes de
 la misma flota/regata/pierna. Ver [reglas, parámetros y resultados](wind.md).
 El origen y la antigüedad del viento quedan registrados en cada fila; sin estado

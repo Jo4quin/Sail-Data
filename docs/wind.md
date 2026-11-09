@@ -1,6 +1,6 @@
 # Viento estimado por bisectriz de bordadas
 
-Actualizado: 2026-11-03. Estado: estimador temporal conectado a puestos de ceñida.
+Actualizado: 2026-11-06. Estado: estimador temporal conectado a puestos de ceñida.
 
 ## Qué está implementado
 
@@ -8,7 +8,7 @@ Actualizado: 2026-11-03. Estado: estimador temporal conectado a puestos de ceñi
   **desde donde viene** el viento a partir de dos rumbos representativos. Es la
   función estricta por instante; no usa aproximaciones alternativas ni memoria.
 - `update_upwind_wind`: agrega la política temporal acordada con el entrenador:
-  eje provisional, bisectriz y actualización con una sola bordada calibrada.
+  eje provisional, bisectriz y conservación si no hay dos bordadas utilizables.
 - `rank_upwind_snapshot` en `sail_data/ranking.py`: obtiene el eje de las marcas,
   llama al estimador temporal y usa su viento para producir puestos y brechas.
   Devuelve `{"wind": informe_compartido, "rows": filas_con_puestos}`.
@@ -26,15 +26,19 @@ exacto, con una observación por barco y geometría efectiva común.
 2. Con ambas bordadas utilizables, calcular la bisectriz con igual peso por
    bordada. **Un barco por bordada alcanza** por defecto. Guardar la diferencia
    angular firmada entre cada rumbo representativo y ese viento.
-3. Si después solo hay una bordada utilizable, obtener su rumbo representativo
-   actual y restarle su diferencia angular calibrada. No conservar simplemente
-   el viento anterior ni volver automáticamente al eje del recorrido.
+3. Si después solo hay una bordada utilizable, conservar el viento anterior,
+   sin desplazarlo según el cambio relativo de sus rumbos. Esto se aplica tanto
+   a un barco como a diez en la misma bordada. No se cuenta apoyo nuevo y la
+   antigüedad sigue aumentando. Los offsets quedan como trazabilidad, no para
+   actualizar el viento con una sola bordada.
 4. Al reaparecer ambas bordadas, recalcular la bisectriz y las diferencias.
 
-Ejemplo acordado: rumbos de 110° y 190° dan viento desde 150°, con diferencias
-de −40° y +40°. Si queda la primera bordada y su rumbo pasa a 90°, el viento
-pasa a **130° = 90° − (−40°)**. No se atenúa el cambio a la mitad. Se manejan
-ángulos circulares, incluido el cruce 359°/0°.
+Ejemplo vigente: rumbos de 110° y 190° dan viento desde 150°. Si queda la primera
+bordada y su rumbo pasa a 90°, el viento se mantiene en **150°**, con su edad.
+Al volver ambas bordadas, por ejemplo con rumbos de 80° y 180°, la bisectriz sí
+actualiza el viento a 130°. Se manejan ángulos circulares, incluido 359°/0°.
+Esta decisión reemplaza el seguimiento por offset del ADR 0012; ver el
+[ADR 0016](adr/0016-viento-sin-seguimiento-de-una-bordada.md).
 
 Después de la primera bisectriz, las bordadas se separan alrededor de la última
 dirección estimada, para poder seguir cambios graduales sin quedar anclados al
@@ -106,8 +110,9 @@ No se publica una probabilidad de acierto.
 En la función estricta, si falta una bordada, soporte, separación o eje utilizable,
 `wind_from_deg` queda nulo y `status` explica por qué. El seguimiento temporal
 aplica entonces la política anterior, preservando el motivo en `snapshot_status`.
-`source` distingue `course_axis`, `estimated_tack_bisector`, `single_tack_offset`,
-`held_previous` y `unavailable`; `used_boats` cuenta apoyos de la actualización
+`source` distingue `course_axis`, `estimated_tack_bisector`, `held_previous` y
+`unavailable`; `single_tack_offset` solo aparece en resultados históricos.
+`used_boats` cuenta apoyos de la actualización
 actual, cero para eje o valor conservado. `state.calibration` guarda los rumbos,
 diferencias, instante y barcos de la última bisectriz, sin encadenar estados
 completos anteriores.
@@ -137,7 +142,7 @@ Además de las entradas de [puestos](ranking.md), los registros deben conservar
 Las filas incluyen `rank_wind_source`, `rank_wind_status`,
 `rank_wind_support_boats`, `rank_wind_age_s` y `rank_wind_calibration_age_s`.
 El informe detallado se devuelve una sola vez por instante. Sin pasar el estado,
-cada llamada empieza desde cero y no puede seguir una bordada calibrada antes.
+cada llamada empieza desde cero y no puede conservar una bisectriz anterior.
 
 ## Verificación real y límites
 
@@ -163,13 +168,13 @@ Piloto temporal del 03/11/2026: se recorrieron 31 timestamps originales entre
 calcularon 607 puestos. Se utilizó el mínimo vigente de un barco por bordada.
 Informe: `output/diagnostics/wind-temporal-snapshot/report.json`, con hashes,
 parámetros, estimaciones y soporte. No hubo interpolación ni grilla nueva.
-Este piloto no valida el modo de una sola bordada con viento medido: ese modo
-se verificó con casos controlados, incluido el ejemplo 150° → 130°.
+Este piloto histórico no validó el modo de una sola bordada con viento medido.
+Ese modo fue retirado el 06/11/2026 por decisión del entrenador.
 
 Las corrientes, el abatimiento, las maniobras, la asimetría de navegación y un
 eje de marcas incorrecto pueden sesgar la estimación. El recorte de rumbos no es
-un detector de maniobras. Seguir una bordada supone que mantiene su ángulo de
-ceñida: no distingue por sí solo una orzada colectiva de un cambio del viento.
+un detector de maniobras. Conservar el viento al faltar una bordada evita seguir
+su cambio de rumbo, pero puede omitir un cambio real del viento durante ese lapso.
 Se usa rumbo sobre el fondo derivado de GPS, no orientación medida de la proa.
 Todavía no hay sincronización por ventanas temporales ni viento local. Las funciones no consultan datos
 posteriores, pero las posiciones y marcas preparadas pueden tener procedencia

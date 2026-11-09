@@ -71,19 +71,20 @@ def test_three_leg_types_choose_their_rank_methods_using_only_upwind_boats():
     assert permuted["rows"] == result["rows"][::-1]
 
 
-def test_initial_axis_then_calibrated_single_tack_updates_other_leg_classification():
+def test_single_tack_holds_fleet_wind_and_does_not_change_other_leg_classification():
     first = run(leg(0, [320]))
     assert first["wind"]["source"] == "course_axis"
     second = run(leg(0, [320, 40], timestamp=2000), first["state"])
     before = deepcopy(second)
-    # A 20-degree backing changes the eastbound leg from 90 to 110 degrees.
+    # A changed course on one tack alone must not rotate the shared wind.
     third = run(
         leg(0, [300], timestamp=3000) + leg(1, [90], (0, 0.01), 3000), second["state"]
     )
     assert second == before
-    assert third["wind"]["wind_from_deg"] == 340
-    assert third["wind"]["source"] == "single_tack_offset"
-    assert third["legs"][1]["leg_wind_angle_deg"] == pytest.approx(110)
+    assert third["wind"]["wind_from_deg"] == 0
+    assert third["wind"]["source"] == "held_previous"
+    assert third["wind"]["wind_age_s"] == 1
+    assert third["legs"][1]["leg_wind_angle_deg"] == pytest.approx(90)
     assert third["rows"][1]["leg_type_wind_reference_leg"] == 0
 
 
@@ -112,13 +113,13 @@ def test_new_upwind_leg_is_found_with_previous_wind_and_starts_its_own_state():
     assert third["wind"]["reference_leg_index"] == 3
 
 
-def test_concurrent_upwind_legs_prefer_current_bisector_over_single_tack():
+def test_concurrent_upwind_legs_choose_fresh_bisector_over_held_single_tack():
     first = run(leg(0, [320, 40]))
     second = run(
         leg(0, [300], timestamp=2000) + leg(3, [320, 60], timestamp=2000),
         first["state"],
     )
-    assert second["wind"]["candidate_legs"] == [0, 3]
+    assert second["wind"]["candidate_legs"] == [3]
     assert second["wind"]["reference_leg_index"] == 3
     assert second["wind"]["wind_from_deg"] == 10
     assert set(second["state"]["upwind_states"]) == {"0", "3"}

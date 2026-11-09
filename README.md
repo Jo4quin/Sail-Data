@@ -139,8 +139,8 @@ sola llamada, usar `sail_data.ranking.rank_upwind_snapshot`. Devuelve las filas
 con puestos y un informe con las dos bordadas, apoyos, parámetros y motivos.
 Empieza con el eje provisional si falta una bordada; con ambas calcula la
 bisectriz. Pasando su `wind["state"]` como `previous_wind_state` al siguiente
-instante, puede actualizar el viento con una sola bordada manteniendo el ángulo
-relativo aprendido. Un barco por bordada permite calibrar. Ver [seguimiento
+instante, conserva el viento anterior si falta una bordada; lo actualiza cuando
+ambas vuelven a ser utilizables. Un barco por bordada permite calibrar. Ver [seguimiento
 temporal, procedencia de la estimación y ensayos](docs/wind.md).
 
 Estos módulos todavía no agregan columnas a la silver ni clasifican los tipos
