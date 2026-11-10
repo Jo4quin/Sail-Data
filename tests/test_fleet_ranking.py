@@ -71,20 +71,98 @@ def test_three_leg_types_choose_their_rank_methods_using_only_upwind_boats():
     assert permuted["rows"] == result["rows"][::-1]
 
 
-def test_initial_axis_then_calibrated_single_tack_updates_other_leg_classification():
+def test_single_tack_holds_fleet_wind_and_does_not_change_other_leg_classification():
     first = run(leg(0, [320]))
     assert first["wind"]["source"] == "course_axis"
     second = run(leg(0, [320, 40], timestamp=2000), first["state"])
     before = deepcopy(second)
-    # A 20-degree backing changes the eastbound leg from 90 to 110 degrees.
+    # A changed course on one tack alone must not rotate the shared wind.
     third = run(
         leg(0, [300], timestamp=3000) + leg(1, [90], (0, 0.01), 3000), second["state"]
     )
     assert second == before
-    assert third["wind"]["wind_from_deg"] == 340
-    assert third["wind"]["source"] == "single_tack_offset"
-    assert third["legs"][1]["leg_wind_angle_deg"] == pytest.approx(110)
+    assert third["wind"]["wind_from_deg"] == 0
+    assert third["wind"]["source"] == "held_previous"
+    assert third["wind"]["wind_age_s"] == 1
+    assert third["legs"][1]["leg_wind_angle_deg"] == pytest.approx(90)
     assert third["rows"][1]["leg_type_wind_reference_leg"] == 0
+
+
+def test_average_classifies_legs_while_instantaneous_wind_still_sets_upwind_ranks():
+    first = run(leg(0, [320, 40]))
+    rows = leg(0, [290, 10], timestamp=2000) + leg(1, [90], (0, 0.01), 2000)
+    result = run(rows, first["state"])
+    assert result["wind"]["ins_wind_from_deg"] == 330
+    assert result["wind"]["avg_wind_from_deg"] == 345
+    reach = result["rows"][-1]
+    assert reach["leg_type"] == "reach"  # INS=330 would give 120 degrees: downwind.
+    assert reach["leg_type_wind_from_deg"] == 345
+    assert reach["leg_type_wind_source"] == "circular_mean_bisectors"
+    assert reach["leg_wind_angle_deg"] == pytest.approx(105)
+    assert result["rows"][0]["rank_wind_from_deg"] == 330
+    later = run(leg(1, [90], (0, 0.01), 9000), result["state"])
+    assert later["wind"]["avg_wind_from_deg"] == 345
+    assert later["rows"][0]["leg_type_wind_age_s"] == 7
+
+
+def test_new_upwind_leg_starts_own_average_and_keeps_old_one_until_first_bisector():
+    first = run(leg(0, [320, 40]))
+    second = run(leg(3, [320], timestamp=2000), first["state"])
+    assert second["wind"]["average"]["samples"] == 0
+    assert second["wind"]["avg_wind_from_deg"] == 0
+    assert second["rows"][0]["leg_type_wind_reference_leg"] == 0
+    third = run(leg(3, [320, 60], timestamp=3000), second["state"])
+    assert third["wind"]["avg_wind_from_deg"] == pytest.approx(10)
+    assert third["wind"]["average"]["samples"] == 1
+    assert third["rows"][0]["leg_type_wind_reference_leg"] == 3
+    assert third["state"]["upwind_states"]["0"]["average"]["samples"] == 1
+
+
+def test_instantaneous_excursion_does_not_admit_reach_when_average_still_says_reach():
+    first = run(leg(0, [320, 40]))
+    second = run(leg(0, [290, 10], timestamp=2000), first["state"])
+    # Westbound reach is 75 degrees from AVG=345, but 60 from INS=330.
+    third = run(leg(1, [270], (0, -0.01), 3000), second["state"])
+    assert third["wind"]["candidate_legs"] == []
+    assert third["wind"]["avg_wind_from_deg"] == 345
+    assert third["rows"][0]["leg_type"] == "reach"
+    assert "1" not in third["state"]["upwind_states"]
+
+
+def test_missing_seed_or_initial_axis_does_not_invent_an_average():
+    missing = run(leg(1, [90], (0, 0.01)))
+    assert missing["wind"]["avg_wind_from_deg"] is None
+    assert missing["wind"]["avg_wind_status"] == "unavailable"
+    first = run(leg(0, [320]))
+    assert first["wind"]["avg_wind_from_deg"] is None
+    assert first["rows"][0]["leg_type_wind_source"] == "course_axis"
+
+
+def test_ambiguous_average_keeps_last_usable_reference_and_reports_its_age():
+    result = None
+    # Wide configured ceñida sector keeps the seed eligible during the test turn.
+    for i, direction in enumerate(range(0, 360, 30), 1):
+        result = run(
+            leg(
+                0, [(direction - 40) % 360, (direction + 40) % 360], timestamp=i * 1000
+            ),
+            result["state"] if result else None,
+            upwind_max_deg=179,
+            downwind_min_deg=179.5,
+        )
+        if i == 11:
+            previous_average = result["wind"]["avg_wind_from_deg"]
+    assert result["wind"]["average"]["status"] == "ambiguous_direction"
+    assert result["wind"]["avg_wind_from_deg"] == previous_average
+    assert result["wind"]["avg_wind_status"] == "held_ambiguous_average"
+    assert result["rows"][0]["leg_type_wind_age_s"] == 1
+
+
+def test_fleet_requires_replay_of_state_that_does_not_contain_average_history():
+    first = run(leg(0, [320, 40]))
+    del first["state"]["average_reference"]
+    with pytest.raises(ValueError, match="Replay fleet"):
+        run(leg(0, [320], timestamp=2000), first["state"])
 
 
 def test_wind_carries_between_legs_without_future_data_and_reports_age():
@@ -112,13 +190,13 @@ def test_new_upwind_leg_is_found_with_previous_wind_and_starts_its_own_state():
     assert third["wind"]["reference_leg_index"] == 3
 
 
-def test_concurrent_upwind_legs_prefer_current_bisector_over_single_tack():
+def test_concurrent_upwind_legs_choose_fresh_bisector_over_held_single_tack():
     first = run(leg(0, [320, 40]))
     second = run(
         leg(0, [300], timestamp=2000) + leg(3, [320, 60], timestamp=2000),
         first["state"],
     )
-    assert second["wind"]["candidate_legs"] == [0, 3]
+    assert second["wind"]["candidate_legs"] == [3]
     assert second["wind"]["reference_leg_index"] == 3
     assert second["wind"]["wind_from_deg"] == 10
     assert set(second["state"]["upwind_states"]) == {"0", "3"}

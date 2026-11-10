@@ -205,7 +205,61 @@ def update(headings, timestamp, previous=None, axis=150, **kwargs):
     )
 
 
-def test_temporal_sequence_axis_bisector_single_tack_and_recalibration():
+@pytest.mark.parametrize("boats", [1, 10])
+def test_one_tack_cannot_move_calibrated_wind_even_with_many_boats(boats):
+    both = update([110, 190], 1000)
+    single = update([90] * boats, 6000, both["state"])
+    assert single["wind_from_deg"] == 150
+    assert single["source"] == "held_previous"
+    assert single["used_boats"] == 0
+    assert single["wind_age_s"] == 5
+    assert single["snapshot_status"] == "insufficient_tack_support"
+    later = update([80] * boats, 10000, single["state"])
+    assert later["wind_from_deg"] == 150
+    assert later["wind_age_s"] == 9
+    assert later["state"]["calibration"] == both["state"]["calibration"]
+
+
+def test_average_uses_circular_bisectors_once_per_timestamp_not_axis_or_held_values():
+    initial = update([319], 1000, axis=0)
+    assert initial["average"]["samples"] == 0
+    first = update([319, 39], 2000, initial["state"], axis=0)
+    assert first["average"]["wind_from_deg"] == pytest.approx(359)
+    second = update([321] * 10 + [41], 3000, first["state"], axis=0)
+    average = second["average"]
+    assert abs((average["wind_from_deg"] + 180) % 360 - 180) < 1e-10
+    assert average["samples"] == 2  # Not weighted by the number of boats.
+    assert average["first_timestamp_ms"] == 2000
+    assert average["last_timestamp_ms"] == 3000
+    held = update([321], 9000, second["state"], axis=0)
+    assert held["average"] == average
+    assert first["average"]["samples"] == 1
+
+
+def test_average_has_no_direction_when_bisectors_cancel_around_the_compass():
+    state = None
+    for i, direction in enumerate(range(0, 360, 30), 1):
+        result = update(
+            [(direction - 40) % 360, (direction + 40) % 360],
+            i * 1000,
+            state,
+            axis=0,
+        )
+        assert result["source"] == "estimated_tack_bisector"
+        state = result["state"]
+    assert result["average"]["samples"] == 12
+    assert result["average"]["wind_from_deg"] is None
+    assert result["average"]["status"] == "ambiguous_direction"
+
+
+def test_wind_requires_replay_of_state_that_does_not_contain_average_history():
+    first = update([110, 190], 1000)
+    del first["state"]["average"]
+    with pytest.raises(ValueError, match="Replay wind"):
+        update([90], 2000, first["state"])
+
+
+def test_temporal_sequence_axis_bisector_hold_and_recalibration():
     initial = update([110], 1000)
     assert initial["wind_from_deg"] == 150
     assert initial["source"] == "course_axis"
@@ -222,49 +276,47 @@ def test_temporal_sequence_axis_bisector_single_tack_and_recalibration():
     before = deepcopy(both)
     single = update([90], 62000, both["state"])
     assert both == before
-    assert single["wind_from_deg"] == 130
-    assert single["source"] == "single_tack_offset"
-    assert single["used_boats"] == 1
+    assert single["wind_from_deg"] == 150
+    assert single["source"] == "held_previous"
+    assert single["used_boats"] == 0
     assert single["calibration_age_s"] == 60
-    assert single["wind_age_s"] == 0
+    assert single["wind_age_s"] == 60
     assert single["state"]["calibration"] == both["state"]["calibration"]
     both_again = update([80, 180], 63000, single["state"])
     assert both_again["source"] == "estimated_tack_bisector"
     assert both_again["wind_from_deg"] == 130
     assert both_again["calibration_age_s"] == 0
     assert both_again["state"]["calibration"]["tack_offsets_deg"]["left_of_axis"] == -50
-    assert update([70], 64000, both_again["state"])["wind_from_deg"] == 120
+    assert update([70], 64000, both_again["state"])["wind_from_deg"] == 130
 
 
-def test_right_tack_update_and_switch_to_other_tack_use_signed_calibration():
+def test_switching_between_single_tacks_does_not_update_wind():
     both = update([110, 190], 1000)
     right = update([170], 2000, both["state"])
-    assert right["wind_from_deg"] == 130
+    assert right["wind_from_deg"] == 150
     left = update([80], 3000, right["state"])
-    assert left["wind_from_deg"] == 120
+    assert left["wind_from_deg"] == 150
+    assert left["wind_age_s"] == 2
 
 
-def test_tracking_across_north_and_gradual_shifts_past_original_axis():
+def test_single_tack_crossing_north_does_not_move_wind():
     state = update([310, 30], 1000, axis=350)["state"]
     assert state["wind_from_deg"] == 350
-    for timestamp, course, expected in [
-        (2000, 330, 10),
-        (3000, 350, 30),
-        (4000, 10, 50),
-    ]:
+    for timestamp, course in [(2000, 330), (3000, 350), (4000, 10)]:
         result = update([course], timestamp, state, axis=350)
-        assert result["wind_from_deg"] == expected
-        assert result["source"] == "single_tack_offset"
+        assert result["wind_from_deg"] == 350
+        assert result["source"] == "held_previous"
         state = result["state"]
 
 
-def test_single_tack_uses_representative_not_one_boat_and_is_order_independent():
+def test_single_tack_retains_diagnostics_without_updating_wind_and_is_order_independent():
     state = update([110, 190], 1000)["state"]
     rows = samples([89, 90, 91, 40])
     options = dict(comparison_group="fleet", upwind_axis_deg=150, previous_state=state)
     result = update_upwind_wind(rows, **options)
-    assert result["wind_from_deg"] == 130
-    assert result["used_boats"] == 3
+    assert result["wind_from_deg"] == 150
+    assert result["used_boats"] == 0
+    assert sum(t["boats"] for t in result["tacks"]) == 3
     assert result == update_upwind_wind(rows[::-1], **options)
 
 
@@ -287,7 +339,7 @@ def test_missing_or_ambiguous_courses_hold_previous_without_claiming_new_evidenc
         assert held["calibration_age_s"] == 5
     again = update([None], 10000, held["state"])
     assert again["wind_age_s"] == 9
-    assert update([90], 11000, again["state"])["wind_from_deg"] == 130
+    assert update([90], 11000, again["state"])["wind_from_deg"] == 150
 
 
 def test_tracker_keeps_gps_quality_checks():
@@ -304,7 +356,7 @@ def test_tracker_keeps_gps_quality_checks():
 def test_no_axis_is_unavailable_before_calibration_but_not_required_after_it():
     assert update([110], 1000, axis=None)["wind_from_deg"] is None
     state = update([110, 190], 1000)["state"]
-    assert update([90], 2000, state, axis=None)["wind_from_deg"] == 130
+    assert update([90], 2000, state, axis=None)["wind_from_deg"] == 150
 
 
 @pytest.mark.parametrize("timestamp", [1000, 999])
@@ -362,10 +414,11 @@ def test_ranking_wrapper_passes_temporal_wind_to_actual_ranks():
     next_result = rank_upwind_snapshot(
         rows, comparison_group="fleet", previous_wind_state=first["wind"]["state"]
     )
-    assert next_result["wind"]["wind_from_deg"] == 350
-    assert next_result["rows"][0]["rank_wind_source"] == "single_tack_offset"
-    assert next_result["rows"][0]["rank_wind_from_deg"] == 350
+    assert next_result["wind"]["wind_from_deg"] == 10
+    assert next_result["rows"][0]["rank_wind_source"] == "held_previous"
+    assert next_result["rows"][0]["rank_wind_from_deg"] == 10
+    assert next_result["rows"][0]["rank_wind_age_s"] == 1
     expected = rank_leg_snapshot(
-        rows, comparison_group="fleet", leg_type="upwind", wind_from_deg=350
+        rows, comparison_group="fleet", leg_type="upwind", wind_from_deg=10
     )
     assert next_result["rows"][0]["rank_score_m"] == expected[0]["rank_score_m"]

@@ -139,8 +139,8 @@ sola llamada, usar `sail_data.ranking.rank_upwind_snapshot`. Devuelve las filas
 con puestos y un informe con las dos bordadas, apoyos, parámetros y motivos.
 Empieza con el eje provisional si falta una bordada; con ambas calcula la
 bisectriz. Pasando su `wind["state"]` como `previous_wind_state` al siguiente
-instante, puede actualizar el viento con una sola bordada manteniendo el ángulo
-relativo aprendido. Un barco por bordada permite calibrar. Ver [seguimiento
+instante, conserva el viento anterior si falta una bordada; lo actualiza cuando
+ambas vuelven a ser utilizables. Un barco por bordada permite calibrar. Ver [seguimiento
 temporal, procedencia de la estimación y ensayos](docs/wind.md).
 
 Estos módulos todavía no agregan columnas a la silver ni clasifican los tipos
@@ -176,7 +176,10 @@ navegación y todavía no está conectado a la exportación silver.
 `sail_data.pipeline.process_fleet_rankings` conecta el viento temporal, la
 clasificación y los puestos para una flota/regata preparada. Recibe una ceñida
 inicial confirmada y selecciona automáticamente el método de puesto de cada
-pierna; conserva estados, motivos y antigüedad del viento. Ver [uso, resultados
+pierna; conserva estados, motivos y antigüedad del viento. Las etiquetas usan
+el promedio circular acumulado de bisectrices de la ceñida de referencia (AVG);
+los escalones de ceñida usan el viento instantáneo o retenido (INS). Reach y
+popa no actualizan el viento. Ver [uso, resultados
 de una regata completa y límites pendientes](docs/fleet_ranking.md). Compara los
 timestamps recibidos, que pueden sincronizarse antes con `synchronize_fleet`;
 el comando de exportación silver aún no invoca automáticamente estos pasos.

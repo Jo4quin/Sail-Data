@@ -19,8 +19,10 @@ def rank_fleet_snapshot(
     """Rank a fleet at one exact time, with boats possibly on different legs.
 
     The caller confirms a seed upwind leg. Later wind candidates are legs
-    classified upwind against the preceding wind, not their own fresh estimate.
-    Prefer a current bisector, then a calibrated single tack, then a course axis;
+    classified upwind against the preceding average, not their own fresh estimate.
+    Labels use the selected leg's cumulative circular mean; upwind rank projection
+    keeps using instantaneous wind. No reach/downwind courses update either wind.
+    Prefer a current bisector, then a course axis;
     within the same source prefer more supporting boats and then lower leg index.
     State stays within one fleet/race/route, with increasing timestamps.
     """
@@ -68,6 +70,12 @@ def rank_fleet_snapshot(
         )
     prior_wind = previous.get("wind") if previous else None
     prior_direction = prior_wind["wind_from_deg"] if prior_wind else None
+    if previous is not None and "average_reference" not in previous:
+        raise ValueError("Replay fleet from the beginning: state lacks average history")
+    average_reference = previous["average_reference"] if previous else None
+    selection_direction = (
+        average_reference["wind_from_deg"] if average_reference else prior_direction
+    )
     leg_states = previous["upwind_states"] if previous else {}
     prepared, geometries, candidates = {}, {}, []
     for index, group in sorted(groups.items()):
@@ -90,7 +98,7 @@ def rank_fleet_snapshot(
         )
         geometries[index] = geometry
         before = classify_leg_geometry(
-            *geometry, wind_from_deg=prior_direction, **limits
+            *geometry, wind_from_deg=selection_direction, **limits
         )
         eligible = (
             index == reference_upwind_leg
@@ -114,8 +122,7 @@ def rank_fleet_snapshot(
     if candidates:
         priority = {
             "estimated_tack_bisector": 0,
-            "single_tack_offset": 1,
-            "course_axis": 2,
+            "course_axis": 1,
         }
         index, wind = min(
             candidates,
@@ -150,16 +157,50 @@ def rank_fleet_snapshot(
         )
     wind["evaluated_timestamp_ms"] = timestamp
     wind["candidate_legs"] = [i for i, _ in candidates]
+    average = wind.get("average")
+    if average and average["status"] == "available":
+        average_reference = {
+            "wind_from_deg": average["wind_from_deg"],
+            "source": "circular_mean_bisectors",
+            "reference_leg_index": wind["reference_leg_index"],
+            "reference_timestamp_ms": average["last_timestamp_ms"],
+            "first_timestamp_ms": average["first_timestamp_ms"],
+            "samples": average["samples"],
+        }
+    # Until a new leg has a valid average, retain the preceding leg's reference.
+    # Before any bisector exists, the explicit provisional axis remains available.
+    classification_reference = average_reference or wind
+    classification_direction = classification_reference["wind_from_deg"]
+    reference_time = classification_reference["reference_timestamp_ms"]
+    wind["ins_wind_from_deg"] = wind["wind_from_deg"]
+    wind["avg_wind_from_deg"] = (
+        average_reference["wind_from_deg"] if average_reference else None
+    )
+    wind["avg_wind_status"] = (
+        "unavailable"
+        if average_reference is None
+        else "held_ambiguous_average"
+        if average and average["status"] == "ambiguous_direction"
+        else "held_previous"
+        if reference_time != timestamp
+        else "updated"
+    )
+    wind["average_reference"] = deepcopy(average_reference)
     wind_reference = dict(
-        leg_type_wind_source=wind["source"],
-        leg_type_wind_reference_leg=wind["reference_leg_index"],
-        leg_type_wind_timestamp_ms=wind["reference_timestamp_ms"],
-        leg_type_wind_age_s=wind["wind_age_s"],
+        ins_wind_from_deg=wind["ins_wind_from_deg"],
+        avg_wind_from_deg=wind["avg_wind_from_deg"],
+        avg_wind_status=wind["avg_wind_status"],
+        leg_type_wind_source=classification_reference["source"],
+        leg_type_wind_reference_leg=classification_reference["reference_leg_index"],
+        leg_type_wind_timestamp_ms=reference_time,
+        leg_type_wind_age_s=None
+        if reference_time is None
+        else (timestamp - reference_time) / 1000,
     )
     by_boat, classifications = {}, []
     for index, group in sorted(groups.items()):
         classification = classify_leg_geometry(
-            *geometries[index], wind_from_deg=wind["wind_from_deg"], **limits
+            *geometries[index], wind_from_deg=classification_direction, **limits
         )
         classifications.append({"leg_index": index, **classification, **wind_reference})
         kind = classification["leg_type"]
@@ -207,5 +248,6 @@ def rank_fleet_snapshot(
         "reference_upwind_leg": reference_upwind_leg,
         "upwind_states": leg_states,
         "wind": wind,
+        "average_reference": average_reference,
     }
     return {"wind": wind, "legs": classifications, "rows": output, "state": state}
