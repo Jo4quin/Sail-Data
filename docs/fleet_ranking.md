@@ -162,3 +162,11 @@ lo ejecuta/exporta automáticamente. Falta integrar la sincronización en esa
 exportación, seleccionar flotas y referencias iniciales para cada regata e integrar
 la exportación junto con los labels de 30 segundos. El histórico de 99 regatas
 todavía no se ejecutó con esas etapas.
+
+
+Actualización de integración local (10/11/2026): Julia confirmó que las 99
+regatas activas empiezan en ceñida. El adaptador del frontend incorpora una
+[ejecución explícita del histórico](../frontend/docs/ANALISIS_HISTORICO.md) con
+referencias registradas por regata, sincronización y evidencia de los resultados.
+El CLI silver original mantiene su contrato. Esta confirmación inicial no valida
+la estabilidad de las clasificaciones posteriores ni la exactitud del viento.

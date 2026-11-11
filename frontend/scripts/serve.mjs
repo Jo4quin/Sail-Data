@@ -1,0 +1,38 @@
+import http from 'node:http';
+import { readFile, stat } from 'node:fs/promises';
+import { resolve, extname, sep } from 'node:path';
+import { libraryApi } from './library_api.mjs';
+
+const root = resolve(import.meta.dirname, '..', process.argv.includes('--dist') ? 'dist' : '.');
+const sessionFile = resolve(import.meta.dirname, '..', '.local', 'session.json');
+const serveLibrary = libraryApi(resolve(import.meta.dirname, '..', '.local'));
+const portArg = process.argv.indexOf('--port');
+const port = Number(portArg >= 0 ? process.argv[portArg + 1] : process.env.PORT || 5173);
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png' };
+const server = http.createServer(async (req, res) => {
+  try {
+    const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405, { Allow: 'GET, HEAD' }).end(); return; }
+    if (await serveLibrary(req,res,new URL(req.url,'http://localhost'))) return;
+    if (pathname === '/api/session') {
+      try {
+        const data = await readFile(sessionFile);
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+        res.end(req.method === 'HEAD' ? undefined : data);
+      } catch (error) {
+        res.writeHead(error.code === 'ENOENT' ? 404 : 500, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify({ error: error.code === 'ENOENT' ? 'session_not_connected' : 'session_unavailable' }));
+      }
+      return;
+    }
+    const file = resolve(root, `.${pathname === '/' ? '/index.html' : pathname}`);
+    if (!file.startsWith(root + sep) || pathname.split('/').some(p => p.startsWith('.')) || /(?:node_modules|tests|scripts|docs)\//.test(pathname)) {
+      res.writeHead(403).end('Forbidden'); return;
+    }
+    if (!(await stat(file)).isFile()) throw new Error('Not a file');
+    res.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+    res.end(await readFile(file));
+  } catch { res.writeHead(404).end('Not found'); }
+});
+server.on('error', error => { console.error(`No se pudo iniciar la vista previa: ${error.message}`); process.exit(1); });
+server.listen(port, '127.0.0.1', () => console.log(`Sail-Data → http://127.0.0.1:${port}`));

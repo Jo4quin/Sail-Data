@@ -1,0 +1,94 @@
+# Sail-Data · biblioteca de regatas y replay
+
+La biblioteca permite abrir **99 regatas de 22 campeonatos**, con búsqueda y
+filtros por campeonato o disponibilidad. El análisis de **viento, puestos por
+pierna y ganancias** se puede ejecutar para todo el histórico, con la primera
+pierna de ceñida confirmada por Julia. Cada regata se carga por separado.
+La ejecución dejó **89 con análisis** y **10 con GPS**, pendientes por falta
+de geometría utilizable de controles. Consultar
+[análisis del histórico y reanudación](docs/ANALISIS_HISTORICO.md),
+[el catálogo y su preparación](docs/CATALOGO_REGATAS.md) y
+[las métricas de Melilla](docs/INTEGRACION_PUESTOS.md).
+
+Si los datos ya están preparados, desde `frontend/`:
+
+```sh
+npm run dev
+```
+
+Abrir **http://127.0.0.1:5173**. Si el servidor estaba abierto antes de actualizar
+el código, detenerlo con Ctrl+C, volver a iniciarlo y recargar la página.
+Para otro puerto: `npm run dev -- --port 5175`.
+
+Para preparar una instalación nueva, con Python 3.12 recomendado y Node.js 22.16
+o posterior:
+
+```sh
+npm run connect:melilla -- --dataset "/ruta/tractrac_raw_optimist_history"
+python3 scripts/verify_connection.py
+npm run connect -- --dataset "/ruta/tractrac_raw_optimist_history"
+npm run analyze:library
+npm run verify:library
+npm run verify:analysis
+npm run dev
+```
+
+`connect:melilla` es opcional: sin ese paso, todas las regatas se preparan como
+GPS. El dataset se conserva fuera de Git. La preparación ejecuta el backend de
+esta copia local y registra hashes de código y fuentes; no requiere commitear.
+La referencia inicial para las 99 regatas está declarada en
+`config/upwind-references.json`. El comando de análisis requiere esa confirmación
+y conserva la procedencia; admite excepciones por UUID.
+
+Las métricas del backend son:
+
+| Vista | Definición |
+| --- | --- |
+| Puesto en la pierna | Orden estimado entre barcos comparables de esa pierna y ese instante; muestra el tamaño del grupo. |
+| Ganancia en 30 s | Mediana de metros ganados frente al mismo grupo de rivales seleccionados al inicio. |
+| Puestos en 30 s | Cambio de puesto dentro de ese grupo fijo, positivo si gana. |
+| Viento | INS para puestos de ceñida; AVG acumulado para clasificar piernas; fuente, soporte nuevo y antigüedad. |
+| Controles | Geometría efectiva del backend, con largada fija y marcas estimadas cuando corresponda. |
+| Comparación y gráficos | Mismo reloj para hasta tres barcos; huecos y resultados faltantes permanecen explícitos. |
+
+Los puestos son por pierna, no el puesto general ni los resultados oficiales.
+Las ganancias se muestran al **final** de sus 30 segundos, sin reemplazar rivales
+faltantes. El viento no está validado contra un instrumento. El predictor sigue
+pendiente.
+
+La preparación sincroniza posiciones a 1 s; el viento se calcula cada segundo.
+La pantalla muestra cuadros comunes cada 5, 10, 15 o 30 s según el tamaño de la
+regata, siempre conservando ganancias de los últimos 30 s. Esto **no implementa ventanas
+de 5 s para estimar viento**. La velocidad mostrada se deriva del GPS. El reloj
+cero es la primera observación conservada, y se muestra también UTC.
+
+La demo sintética solo se abre explícitamente con `/?demo=1`. La conexión anterior
+a silver y su analítica provisional siguen disponibles para reproducir la POC:
+`npm run connect:legacy -- --dataset /ruta --max-races 2`. No producen las métricas
+nuevas y se identifican con una versión de análisis distinta. Si existe un
+catálogo, la interfaz lo prioriza sobre esa sesión individual.
+
+## Verificación
+
+```sh
+npm ci
+npm test
+npm run test:data
+npm run build
+npx playwright install chrome
+npm run test:browser:ci
+# Con Melilla preparada:
+python3 scripts/verify_connection.py
+npm run verify:library
+npm run test:browser:real
+```
+
+`npm run build` genera estáticos en `dist/`; `npm run preview` sirve esos estáticos
+junto con la biblioteca y las sesiones locales. No publica datos ni crea un servicio remoto.
+Los datos y evidencia se guardan en `.local/`, excluida de Git. La conexión de Melilla deja
+una ejecución en `.local/backend-runs/` y reemplaza la sesión servida solo después
+de completar los cálculos y comprobaciones. `connection.json` debe corresponder
+al hash de `session.json`; el verificador detecta una interrupción entre ambos.
+
+La documentación y resultados de la POC anterior se conservan en
+[el índice histórico](docs/README.md) y [EVIDENCIA_POC.md](docs/EVIDENCIA_POC.md).

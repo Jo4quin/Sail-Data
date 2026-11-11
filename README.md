@@ -2,6 +2,17 @@
 
 Proyecto de análisis táctico de regatas a partir de telemetría GPS.
 
+## Biblioteca y replay con puestos y ganancias
+
+La biblioteca permite abrir las 99 regatas activas de 22 campeonatos, con
+búsqueda, filtros y carga individual. El [análisis del histórico](frontend/docs/ANALISIS_HISTORICO.md)
+extiende el backend a las regatas con su ceñida inicial declarada: puesto por
+pierna, metros y puestos ganados en 30 s frente a rivales fijos, y viento INS/AVG.
+Consultar [ejecución local](frontend/README.md) y
+[catálogo](frontend/docs/CATALOGO_REGATAS.md) y
+[evidencia y límites](frontend/docs/INTEGRACION_PUESTOS.md). No es todavía un
+puesto general de regata ni una predicción.
+
 ## Dataset
 
 La fuente actual es el historial público de replays de **TracTrac**, con una

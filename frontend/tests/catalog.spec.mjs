@@ -1,0 +1,108 @@
+import { test, expect } from '@playwright/test';
+import { existsSync, readFileSync } from 'node:fs';
+const path=new URL('../.local/catalog.json',import.meta.url);
+const real=existsSync(path)?JSON.parse(readFileSync(path,'utf8')):null;
+const entry=(id,eventId,status='gps_ready')=>({id,eventId,status,event:`Campeonato ${eventId}`,name:`Regata ${id}`,date:'2026-01-01',boatCount:1,preview:[],reason:status==='unavailable'?'Sin telemetría':null});
+const fixture={schemaVersion:1,generation:'123',activeRaceCount:3,eventCount:2,defaultRaceId:'a',races:[entry('a','e1'),entry('b','e2'),entry('c','e2','unavailable')]};
+const session=id=>({schemaVersion:1,races:[{id,name:`Regata ${id}`,source:{kind:'local'},analysis:{version:'gps-prepared-v1'},boats:[{id:'boat',points:[{t:0,x:0,y:0,leg:0,speedKnots:3},{t:5,x:5,y:5,leg:0,speedKnots:4}]}]}]});
+
+test('catalog groups championships, opens one GPS race and recovers from load errors',async({page})=>{
+  const calls=[],errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/api/catalog',r=>r.fulfill({json:fixture}));
+  let fail=true;
+  await page.route('**/api/races/*',r=>{
+    const id=new URL(r.request().url()).pathname.split('/').at(-1);calls.push(id);
+    return id==='b'&&fail?r.fulfill({status:503,json:{}}):r.fulfill({json:session(id)});
+  });
+  await page.goto('/');
+  await expect(page.locator('.championship-group')).toHaveCount(2);
+  await expect(page.locator('.race-card')).toHaveCount(3);
+  expect(calls).toEqual(['a']);
+  await page.locator('#event-filter').selectOption('e2');
+  await expect(page.locator('.race-card')).toHaveCount(2);
+  await expect(page.locator('[data-race="c"]')).toBeDisabled();
+  await page.locator('[data-race="b"]').click();
+  await expect(page.locator('#library-status')).toContainText('Podés volver a intentarlo');
+  fail=false;await page.locator('[data-race="b"]').click();
+  await expect(page.locator('h1')).toContainText('Regata b');
+  await expect(page.locator('#wind-card')).toContainText('Viento pendiente');
+  await expect(page.locator('#metrics')).toContainText('Pendientes');
+  await expect(page.locator('[data-metric="gain"]')).toBeDisabled();
+  await expect(page.locator('#course-map svg')).toBeVisible();
+  await page.getByRole('button',{name:'Mis regatas',exact:true}).click();
+  await expect(page.locator('#event-filter')).toHaveValue('e2');
+  await page.locator('#status-filter').selectOption('gps_ready');
+  await expect(page.locator('.race-card')).toHaveCount(1);
+  await page.locator('#race-search').fill('no existe');
+  await expect(page.locator('.library-empty')).toBeVisible();
+  expect(calls).toEqual(['a','b','b']);expect(errors).toEqual([]);
+});
+
+test('@real all active races are listed and GPS from another championship loads on demand',async({page})=>{
+  test.skip(!real,'Requires the prepared historical library.');
+  const requests=[],errors=[];
+  page.on('request',r=>{if(r.url().includes('/api/races/'))requests.push(r.url());});
+  page.on('pageerror',e=>errors.push(e.message));
+  const initial=real.races.find(r=>r.id===real.defaultRaceId);
+  const other=real.races.find(r=>r.status!=='unavailable'&&r.eventId!==initial.eventId);
+  await page.goto('/');
+  await expect(page.locator('.race-card')).toHaveCount(real.activeRaceCount);
+  await expect(page.locator('.championship-group')).toHaveCount(real.eventCount);
+  expect(requests).toHaveLength(1);
+  await page.screenshot({path:'.local/catalog-desktop.png'});
+  await page.setViewportSize({width:390,height:844});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await expect(page.locator('#sidebar')).not.toBeInViewport();
+  expect(await page.locator('#main').evaluate(el=>el.getBoundingClientRect().right<=innerWidth)).toBe(true);
+  expect(await page.locator('#event-filter').evaluate(el=>el.getBoundingClientRect().right<=innerWidth)).toBe(true);
+  await page.screenshot({path:'.local/catalog-mobile.png',animations:'disabled'});
+  await page.locator('#event-filter').selectOption(other.eventId);
+  await page.locator(`[data-race="${other.id}"]`).click();
+  await expect(page.locator('h1')).toContainText(other.name.trim());
+  await expect(page.locator('#course-map svg')).toBeVisible();
+  await expect(page.locator('#wind-card')).toContainText(other.status==='analysis_ready'?'Viento estimado':'Viento pendiente');
+  if(other.status==='analysis_ready')await expect(page.locator('[data-metric="gain"]')).toBeEnabled();
+  else await expect(page.locator('[data-metric="gain"]')).toBeDisabled();
+  const before=await page.locator('#time-current').textContent();
+  await page.locator('#play-button').click();
+  await expect(page.locator('#time-current')).not.toHaveText(before);
+  await page.locator('#play-button').click();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.screenshot({path:'.local/gps-mobile.png',fullPage:true,animations:'disabled'});
+  await page.setViewportSize({width:1440,height:1000});
+  await page.screenshot({path:'.local/gps-desktop.png'});
+  await page.getByRole('button',{name:'Mis regatas',exact:true}).click();
+  await page.locator('#event-filter').selectOption(initial.eventId);
+  await page.locator(`[data-race="${initial.id}"]`).click();
+  await expect(page.locator('#wind-card')).toContainText(initial.status==='analysis_ready'?'Viento estimado':'Viento pendiente');
+  expect(requests).toHaveLength(3);
+  expect(errors).toEqual([]);
+});
+
+test('missing geometry remains visible without requesting an already confirmed reference',async({page})=>{
+  const catalog=structuredClone(fixture);
+  catalog.races[0].reason='Sin geometría y observaciones para la ceñida declarada';
+  await page.route('**/api/catalog',r=>r.fulfill({json:catalog}));
+  await page.route('**/api/races/*',r=>r.fulfill({json:session('a')}));
+  await page.goto('/');
+  await page.locator('[data-race="a"]').click();
+  await expect(page.locator('.gps-status-note')).toContainText('No hay posiciones utilizables de los controles');
+  await expect(page.locator('#wind-card')).not.toContainText('Falta confirmar');
+  await expect(page.locator('#metrics')).toContainText('Faltan datos');
+});
+
+test('@real Japan 2023 Race3 shows calculated wind and ranks from its own session',async({page})=>{
+  const id='695cf820-642f-013c-b57c-342e996a9920';
+  test.skip(!real?.races.some(r=>r.id===id&&r.status==='analysis_ready'),'Requires calculated Japan Race3.');
+  const raw=JSON.parse(readFileSync(new URL(`../.local/library/${real.generation}/${id}.json`,import.meta.url),'utf8')).races[0];
+  const boat=raw.boats.find(b=>b.name.includes('Serizawa'))??raw.boats[0];
+  const point=boat.points.find(p=>p.t>=1070&&p.legRank!==null);
+  const wind=raw.backendWind.find(w=>w.t===point.t);
+  await page.goto('/');await page.locator(`[data-race="${id}"]`).click();
+  await page.locator(`[data-boat="${boat.id}"]`).first().click();
+  await page.locator('#timeline').fill(String(point.t));
+  await expect(page.locator('#wind-card')).toContainText(wind.fromDeg.toLocaleString('es-AR',{minimumFractionDigits:1,maximumFractionDigits:1})+'°');
+  await expect(page.locator('#metrics .metric').first().locator('.metric-value')).toHaveText(`${point.legRank}/ ${point.rankComparedBoats}`);
+  await expect(page.locator('.gps-status-note')).toHaveCount(0);
+  await page.screenshot({path:'.local/japan-race3-analysis.png',animations:'disabled'});
+});
