@@ -10,14 +10,14 @@ from export_silver import digest, project
 
 def verify(local):
     local = Path(local)
-    report = json.loads((local / "connection.json").read_text())
+    report = json.loads((local / "connection.json").read_text(encoding="utf-8"))
     session_path = local / "session.json"
     assert digest(session_path) == report["session_sha256"], "Session hash mismatch"
     dataset = Path(report["dataset"])
     for name, expected in report["source_sha256"].items():
         assert digest(dataset / name) == expected, f"Source changed: {name}"
     assert digest(report["evidence_file"]) == report["evidence_sha256"]
-    race = json.loads(session_path.read_text())["races"][0]
+    race = json.loads(session_path.read_text(encoding="utf-8"))["races"][0]
     origin = (race["origin"]["latitude"], race["origin"]["longitude"])
     start_ms = round(
         datetime.fromisoformat(race["startUtc"].replace("Z", "+00:00")).timestamp()

@@ -6,6 +6,42 @@ const entry=(id,eventId,status='gps_ready')=>({id,eventId,status,event:`Campeona
 const fixture={schemaVersion:1,generation:'123',activeRaceCount:3,eventCount:2,defaultRaceId:'a',races:[entry('a','e1'),entry('b','e2'),entry('c','e2','unavailable')]};
 const session=id=>({schemaVersion:1,races:[{id,name:`Regata ${id}`,source:{kind:'local'},analysis:{version:'gps-prepared-v1'},boats:[{id:'boat',points:[{t:0,x:0,y:0,leg:0,speedKnots:3},{t:5,x:5,y:5,leg:0,speedKnots:4}]}]}]});
 
+test('all unavailable races retain their reasons, filters and session import',async({page})=>{
+  const catalog=structuredClone(fixture),calls=[],errors=[];
+  catalog.defaultRaceId=null;
+  for(const r of catalog.races){r.status='unavailable';r.reason=`Sin datos para ${r.id}`;}
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('request',r=>{if(/\/api\/(races\/|session)/.test(r.url()))calls.push(r.url());});
+  await page.route('**/api/catalog',r=>r.fulfill({json:catalog}));
+  await page.goto('/');
+  await expect(page.locator('.race-card')).toHaveCount(3);
+  for(const r of catalog.races){
+    await expect(page.getByText(r.reason,{exact:true})).toBeVisible();
+    await expect(page.locator(`[data-race="${r.id}"]`)).toBeDisabled();
+  }
+  await expect(page.getByRole('button',{name:'Analizar regata',exact:true})).toBeDisabled();
+  await expect(page.getByRole('button',{name:'Comparar barcos',exact:true})).toBeDisabled();
+  await expect(page.locator('#sidebar')).toBeHidden();
+  await page.getByRole('button',{name:'Mis regatas',exact:true}).click();
+  await page.locator('#event-filter').selectOption('e2');
+  await page.locator('#status-filter').selectOption('unavailable');
+  await page.locator('#race-search').fill('Regata b');
+  await expect(page.locator('.race-card')).toHaveCount(1);
+  await expect(page.getByText('Sin datos para b',{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Cómo usar Sail-Data',exact:true}).click();
+  await expect(page.locator('#info-dialog')).toBeVisible();
+  await page.getByRole('button',{name:'Cerrar ventana',exact:true}).click();
+  await page.locator('#main').focus();
+  await page.keyboard.press('Space');
+  await page.getByRole('button',{name:'Importar sesión',exact:true}).click();
+  await page.locator('#file-input').setInputFiles({name:'session.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(session('importada')))});
+  await expect(page.locator('h1')).toContainText('Regata importada');
+  await expect(page.locator('#sidebar')).toBeVisible();
+  await expect(page.getByRole('button',{name:'Comparar barcos',exact:true})).toBeEnabled();
+  await expect(page.locator('#course-map svg')).toBeVisible();
+  expect(calls).toEqual([]);expect(errors).toEqual([]);
+});
+
 test('catalog groups championships, opens one GPS race and recovers from load errors',async({page})=>{
   const calls=[],errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/api/catalog',r=>r.fulfill({json:fixture}));

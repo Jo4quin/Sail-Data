@@ -21,6 +21,10 @@ Los CSV originales y sus números de registro no se modifican.
 - **No disponible:** la tarjeta conserva la regata y explica el motivo de fallo
   o ausencia de datos. No se sustituye por una demo.
 
+Si todas las regatas están no disponibles, se abre igualmente el catálogo con
+sus motivos y filtros, sin solicitar una sesión predeterminada. La importación
+de sesiones sigue disponible; analizar y comparar requieren una sesión cargada.
+
 La pantalla inicial permite buscar por regata, campeonato, clase o fecha y
 filtrar por campeonato o disponibilidad. Cada edición con diferente `event_id`
 se conserva como un campeonato distinto, aunque comparta nombre.
@@ -65,6 +69,15 @@ código y de las ocho fuentes, conteos, incidencias y hashes de las sesiones.
 Una vez completado y comprobado el proceso, se reemplaza atómicamente
 `.local/catalog.json`. Una interrupción no reemplaza el catálogo anterior.
 Las generaciones anteriores permanecen en disco; no se borran automáticamente.
+
+El análisis puede enlazar sesiones de la caché para evitar duplicarlas. Cada
+reescritura de caché se hace en un archivo temporal del mismo directorio y se
+reemplaza atómicamente: nunca se trunca el archivo compartido con una generación
+publicada. La evidencia tiene un nombre único por ejecución para conservar la
+verificación de reportes anteriores. El reporte de caché se guarda al final y
+solo se reutiliza si coinciden los hashes de sesión y evidencia; una caché
+incompleta se recalcula. Los JSON se escriben y leen explícitamente como UTF-8,
+también en Windows sin el modo UTF-8 de Python.
 
 `GET /api/catalog` sirve los metadatos y una traza breve por tarjeta.
 `GET /api/races/<id>?generation=<generation>` sirve una sola sesión, solo si

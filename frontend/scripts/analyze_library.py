@@ -10,9 +10,12 @@ import sys
 import time
 from collections import Counter, defaultdict
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+from contextlib import contextmanager
 from datetime import datetime
 from itertools import groupby
 from pathlib import Path
+from tempfile import NamedTemporaryFile
+from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from backend_replay import build_replay
@@ -21,6 +24,34 @@ from export_silver import MAX_SESSION_BYTES, digest, utc_string
 
 from sail_data.course_geometry import build_control_tracks, resolve_control_identities
 from sail_data.pipeline import _read_control_blocks, process_race, synchronize_fleet
+
+
+@contextmanager
+def atomic_output(path):
+    """Replace a cache entry without modifying any published hardlink to it."""
+    with NamedTemporaryFile(
+        dir=path.parent, prefix=f".{path.name}.", suffix=".partial", delete=False
+    ) as stream:
+        temporary = Path(stream.name)
+    try:
+        yield temporary
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def cached_analysis(directory):
+    """An interrupted or incomplete cache is a miss, never a completed result."""
+    try:
+        result = json.loads((directory / "report.json").read_text(encoding="utf-8"))
+        if (
+            digest(directory / "session.json") == result["session_sha256"]
+            and digest(result["evidence_file"]) == result["evidence_sha256"]
+        ):
+            return result
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return None
 
 
 def reference_for(config, race_id):
@@ -80,8 +111,12 @@ def prepare_analysis(job):
         (d for d in (5, 10, 15, 30) if max_frames / d * 850 < MAX_SESSION_BYTES * 0.90),
         30,
     )
-    evidence = directory / "evidence.jsonl.gz"
-    with gzip.open(evidence, "wt", encoding="utf-8", compresslevel=1) as stream:
+    # Reports from older generations must keep their own immutable evidence too.
+    evidence = directory / f"evidence-{uuid4().hex}.jsonl.gz"
+    with (
+        atomic_output(evidence) as temporary,
+        gzip.open(temporary, "wt", encoding="utf-8", compresslevel=1) as stream,
+    ):
         replay, start_ms, counts = build_replay(
             synced,
             boats=boats,
@@ -135,10 +170,11 @@ def prepare_analysis(job):
         ensure_ascii=False,
         allow_nan=False,
         separators=(",", ":"),
-    ).encode()
+    ).encode("utf-8")
     if len(content) > MAX_SESSION_BYTES or counts["exported_points"] > 300000:
         raise ValueError("La sesión calculada supera el límite de visualización")
-    (directory / "session.json").write_bytes(content)
+    with atomic_output(directory / "session.json") as temporary:
+        temporary.write_bytes(content)
     report = dict(
         reference=reference,
         counts=counts,
@@ -157,9 +193,11 @@ def prepare_analysis(job):
         entry=catalog_entry(meta, dict(races=[race]), "analysis_ready"),
     )
     report["entry"]["reference"] = reference
-    (directory / "report.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\n"
-    )
+    # Write the completion marker last; reuse also checks both artifact hashes.
+    with atomic_output(directory / "report.json") as temporary:
+        temporary.write_text(
+            json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
     return report
 
 
@@ -169,7 +207,7 @@ def analyze_library(local, config_path, workers=2, only=None):
     original = pointer.read_bytes()
     catalog = json.loads(original)
     old_dir = local / "library" / catalog["generation"]
-    report = json.loads((old_dir / "report.json").read_text())
+    report = json.loads((old_dir / "report.json").read_text(encoding="utf-8"))
     dataset = Path(report["dataset"])
     hashes = {n: digest(dataset / n) for n in SOURCE_NAMES}
     if hashes != report["source_sha256"]:
@@ -184,7 +222,7 @@ def analyze_library(local, config_path, workers=2, only=None):
     ]
     code = {str(p.relative_to(ROOT)): digest(p) for p in code_paths}
     key = hashlib.sha256(
-        json.dumps([hashes, code, config], sort_keys=True).encode()
+        json.dumps([hashes, code, config], sort_keys=True).encode("utf-8")
     ).hexdigest()
     cache = local / "analysis-cache" / key
     metadata = {n: table(dataset / n) for n in SOURCE_NAMES if n.endswith(".csv")}
@@ -237,23 +275,16 @@ def analyze_library(local, config_path, workers=2, only=None):
                         for _ in block:
                             pass
                         continue
-                    saved = cache / id / "report.json"
-                    if saved.exists():
-                        result = json.loads(saved.read_text())
-                        if (
-                            digest(cache / id / "session.json")
-                            == result["session_sha256"]
-                            and digest(result["evidence_file"])
-                            == result["evidence_sha256"]
-                        ):
-                            completed[id] = result
-                            print(
-                                f"REUTILIZADA {len(completed)}/{len(targets)} · {races[id]['race_name']}",
-                                flush=True,
-                            )
-                            for _ in block:
-                                pass
-                            continue
+                    result = cached_analysis(cache / id)
+                    if result is not None:
+                        completed[id] = result
+                        print(
+                            f"REUTILIZADA {len(completed)}/{len(targets)} · {races[id]['race_name']}",
+                            flush=True,
+                        )
+                        for _ in block:
+                            pass
+                        continue
                     while current and order[current[0]] < order[id]:
                         current = next(control_blocks, None)
                     controls = current[1] if current and current[0] == id else []
@@ -327,12 +358,12 @@ def analyze_library(local, config_path, workers=2, only=None):
         report["counts"][status] = counts[status]
     catalog.update(generation=generation, races=list(entries.values()))
     (directory / "report.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     content = json.dumps(catalog, ensure_ascii=False, separators=(",", ":"))
-    (directory / "catalog.json").write_text(content)
+    (directory / "catalog.json").write_text(content, encoding="utf-8")
     temporary = local / f"catalog.{generation}.partial"
-    temporary.write_text(content)
+    temporary.write_text(content, encoding="utf-8")
     temporary.replace(pointer)
     print(f"ANÁLISIS PUBLICADO: {dict(counts)}; pendientes: {errors}", flush=True)
     return report

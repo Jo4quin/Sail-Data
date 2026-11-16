@@ -194,13 +194,13 @@ def build_library(dataset, local):
     reusable = None
     connection_path, session_path = local / "connection.json", local / "session.json"
     if connection_path.exists() and session_path.exists():
-        connection = json.loads(connection_path.read_text())
+        connection = json.loads(connection_path.read_text(encoding="utf-8"))
         if (
             connection.get("mode") == "backend-fleet-replay-1"
             and connection.get("source_sha256") == hashes
             and connection.get("session_sha256") == digest(session_path)
         ):
-            candidate = json.loads(session_path.read_text())
+            candidate = json.loads(session_path.read_text(encoding="utf-8"))
             if (
                 len(candidate.get("races", [])) == 1
                 and candidate["races"][0]["id"] == MELILLA
@@ -276,7 +276,7 @@ def build_library(dataset, local):
                         ensure_ascii=False,
                         allow_nan=False,
                         separators=(",", ":"),
-                    ).encode()
+                    ).encode("utf-8")
                     point_count = sum(
                         len(b["points"]) for b in session["races"][0]["boats"]
                     )
@@ -345,12 +345,12 @@ def build_library(dataset, local):
         selection="exclude_uuid_preserve_original_source_records",
     )
     (directory / "report.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     content = json.dumps(catalog, ensure_ascii=False, separators=(",", ":"))
-    (directory / "catalog.json").write_text(content)
+    (directory / "catalog.json").write_text(content, encoding="utf-8")
     partial = local / "catalog.json.partial"
-    partial.write_text(content)
+    partial.write_text(content, encoding="utf-8")
     partial.replace(local / "catalog.json")
     print(
         f"Biblioteca lista: {len(entries)} regatas, {catalog['eventCount']} campeonatos. {dict(totals)}",

@@ -14,7 +14,7 @@ def verify_race(session_file, report):
     assert digest(report["evidence_file"]) == report["evidence_sha256"], (
         "Evidence hash mismatch"
     )
-    race = json.loads(Path(session_file).read_text())["races"][0]
+    race = json.loads(Path(session_file).read_text(encoding="utf-8"))["races"][0]
     origin = (race["origin"]["latitude"], race["origin"]["longitude"])
     start = round(
         datetime.fromisoformat(race["startUtc"].replace("Z", "+00:00")).timestamp()
@@ -39,7 +39,7 @@ def verify_race(session_file, report):
         sourceRecord="source_record",
         syncSourceRecords="sync_source_records",
     )
-    with gzip.open(report["evidence_file"], "rt") as stream:
+    with gzip.open(report["evidence_file"], "rt", encoding="utf-8") as stream:
         for line in stream:
             event = json.loads(line)
             timestamp = event["timestamp_ms"]
@@ -107,9 +107,9 @@ def verify_race(session_file, report):
 
 def verify_library(local):
     local = Path(local)
-    catalog = json.loads((local / "catalog.json").read_text())
+    catalog = json.loads((local / "catalog.json").read_text(encoding="utf-8"))
     directory = local / "library" / catalog["generation"]
-    report = json.loads((directory / "report.json").read_text())
+    report = json.loads((directory / "report.json").read_text(encoding="utf-8"))
     for name, expected in report["source_sha256"].items():
         assert digest(Path(report["dataset"]) / name) == expected, name
     total = dict(races=0, points=0, gains=0, wind_frames=0)

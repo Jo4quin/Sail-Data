@@ -85,7 +85,7 @@ class LibraryTests(unittest.TestCase):
                         event_id="event"
                         if id != library.EXCLUDED_RACE
                         else "excluded-event",
-                        event_name="Event",
+                        event_name="Campeonato náutico 日本",
                         race_name=id,
                         race_start_utc="2026-08-16T12:00:00Z",
                         route_id="route",
@@ -101,11 +101,13 @@ class LibraryTests(unittest.TestCase):
             }
             for name, rows in tables.items():
                 opener = gzip.open if name.endswith(".gz") else open
-                with opener(dataset / name, "wt", newline="") as stream:
+                with opener(
+                    dataset / name, "wt", encoding="utf-8", newline=""
+                ) as stream:
                     writer = csv.DictWriter(stream, fieldnames=rows[0].keys())
                     writer.writeheader()
                     writer.writerows(rows)
-            (dataset / "manifest.json").write_text("{}")
+            (dataset / "manifest.json").write_text("{}", encoding="utf-8")
             with (
                 patch.object(
                     library, "_read_control_blocks", return_value=(row for row in [])
@@ -125,6 +127,13 @@ class LibraryTests(unittest.TestCase):
             self.assertEqual(
                 {r["status"] for r in catalog["races"]}, {"gps_ready", "unavailable"}
             )
+            for path in [local / "catalog.json", *(local / "library").rglob("*.json")]:
+                parsed = json.loads(path.read_text(encoding="utf-8"))
+                self.assertNotIn("\ufffd", str(parsed))
+            self.assertEqual(
+                json.loads((local / "catalog.json").read_bytes())["races"][0]["event"],
+                "Campeonato náutico 日本",
+            )
             before = (local / "catalog.json").read_bytes()
             # A systemic failure must not replace the previously usable library.
             with (
@@ -139,6 +148,15 @@ class LibraryTests(unittest.TestCase):
                     library.build_library(dataset, local)
             self.assertEqual((local / "catalog.json").read_bytes(), before)
             self.assertEqual(json.loads(before)["generation"], catalog["generation"])
+
+    def test_catalog_uses_utf8_with_cp1252_default(self):
+        with patch(
+            "io.text_encoding",
+            side_effect=lambda encoding, stacklevel=2: (
+                "cp1252" if encoding in (None, "locale") else encoding
+            ),
+        ):
+            self.test_catalog_exclusion_missing_data_and_atomic_publication()
 
 
 if __name__ == "__main__":

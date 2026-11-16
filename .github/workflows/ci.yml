@@ -100,3 +100,19 @@ jobs:
           `npm run verify:library`, `npm run verify:analysis` y `npm run test:browser:real`.
           Un resultado verde aquí no valida el viento ni el predictor.
           EOF
+
+  windows-library:
+    name: Biblioteca en Windows sin modo UTF-8
+    runs-on: windows-latest
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: "0"
+      PYTHONIOENCODING: "utf-8"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Probar publicación, caché e intercambio UTF-8
+        working-directory: frontend/tests
+        run: python -X warn_default_encoding -W error::EncodingWarning -m unittest -v test_connect_library test_library_analysis

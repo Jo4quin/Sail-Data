@@ -20,3 +20,5 @@ dialog{width:min(500px,calc(100vw - 32px));border:1px solid #e2e9e6;border-radiu
 @media(max-width:600px){.catalog-filters{flex-direction:column;gap:12px}.catalog-filters label{width:100%;min-width:0}.championship-heading h2{font-size:16px}.catalog-groups .race-card p{min-height:0}.gps-status-note{font-size:11px}.library-heading h1{max-width:none}.metric-value{font-size:22px}}
 .workspace,#main,.catalog-filters,.catalog-filters label{min-width:0}.catalog-filters select{width:100%;min-width:0}.library-heading>div{min-width:0}.championship-heading h2{overflow-wrap:anywhere}
 @media(max-width:600px){.library-heading>div{width:100%}.library-heading h1{max-width:100%}}
+
+.sidebar[hidden]{display:none}.sidebar[hidden]+.workspace{margin-left:var(--rail)}

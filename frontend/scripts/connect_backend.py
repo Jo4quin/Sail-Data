@@ -152,7 +152,7 @@ def connect(dataset, local):
         ensure_ascii=False,
         allow_nan=False,
         separators=(",", ":"),
-    ).encode()
+    ).encode("utf-8")
     if len(content) > MAX_SESSION_BYTES or counts["exported_points"] > 300000:
         raise ValueError("La sesión excede los límites de visualización")
     if hashes != {name: digest(dataset / name) for name in names}:
@@ -188,7 +188,7 @@ def connect(dataset, local):
         ),
     )
     (run / "report.json").write_text(
-        json.dumps(report, indent=2, ensure_ascii=False) + "\n"
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     # Keep each completed session; only switch the served file after all checks.
     (run / "session.json").write_bytes(content)
@@ -196,7 +196,7 @@ def connect(dataset, local):
     temporary.write_bytes(content)
     temporary.replace(local / "session.json")
     (local / "connection.json").write_text(
-        json.dumps(report, indent=2, ensure_ascii=False) + "\n"
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     print(
         f"Melilla conectada: {len(replay['boats'])} barcos; {counts['exported_points']} puntos. Evidencia: {run}"

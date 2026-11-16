@@ -30,10 +30,17 @@ function shell() {
   render();
 }
 
-function setView(view) { raceLoadAttempt++;state.pendingRace=null;state.view=view; state.playing=false; document.body.classList.remove('sidebar-open'); render(); window.scrollTo(0,0); }
+function setView(view) { raceLoadAttempt++;state.pendingRace=null;state.view=race()?view:'library'; state.playing=false; document.body.classList.remove('sidebar-open'); render(); window.scrollTo(0,0); }
 function render() {
   const r=race();
+  $('#sidebar').hidden=!r;
+  document.querySelectorAll('[data-action="analysis"],[data-action="compare"],[data-action="sidebar"],[data-action="source"]').forEach(b=>{b.disabled=!r;});
   document.querySelectorAll('.rail-button[data-action]').forEach(b=>{ const active=b.dataset.action===state.view; b.classList.toggle('active',active); if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current'); });
+  if(!r){
+    $('#breadcrumb-current').textContent='Mis regatas';
+    $('#source-pill').textContent='Biblioteca local';
+    renderLibrary();return;
+  }
   $('#race-switch').innerHTML=`<div class="eyebrow">REGATAS · ${state.catalog?.activeRaceCount??state.races.length} DISPONIBLES</div><button class="race-select" data-action="library" aria-label="Cambiar regata"><span class="race-symbol">${icon('flag',18)}</span><span><strong>${h(r.name)}</strong><small>${h(r.className)} · ${dateLabel(r.date)}</small></span>${icon('down',16)}</button>`;
   $('#fleet-count').textContent=r.boats.length;
   $('#breadcrumb-current').textContent=state.view==='library'?'Mis regatas':r.name;
@@ -202,7 +209,12 @@ async function openRace(id) {
     state.pendingRace=null;state.libraryError=error.message;renderRaceCards();
   }
 }
-function useSession(session,catalog=null) { raceLoadAttempt++;state.pendingRace=null;state.catalog=catalog;state.libraryError='';state.raceSearch='';state.eventFilter='all';state.statusFilter='all';state.races=session.races;activateRace(session.races[0].id);if(catalog){state.view='library';render();} }
+function useSession(session,catalog=null) {
+  raceLoadAttempt++;state.pendingRace=null;state.catalog=catalog;state.libraryError='';state.raceSearch='';state.eventFilter='all';state.statusFilter='all';
+  state.races=session?.races??[];state.raceId=null;state.boatId=null;state.selected=[];state.playing=false;
+  if(session)activateRace(session.races[0].id);
+  if(catalog){state.view='library';shell();}
+}
 let connectionAttempt=0;
 async function connectSession() {
   const attempt=++connectionAttempt;
@@ -210,7 +222,7 @@ async function connectSession() {
   $('#app').innerHTML=`<main id="main" class="connection-screen" aria-live="polite"><span class="eyebrow">SAIL-DATA</span><h1>Abriendo tus regatas.</h1><p>Cargando el catálogo local…</p></main>`;
   try {
     const catalog=await loadCatalog();
-    const session=catalog?await loadCatalogRace(catalog,catalog.defaultRaceId):await loadConnectedSession();
+    const session=catalog?(catalog.defaultRaceId?await loadCatalogRace(catalog,catalog.defaultRaceId):null):await loadConnectedSession();
     if(attempt===connectionAttempt)useSession(session,catalog);
   } catch(error) {if(attempt!==connectionAttempt)return;$('#app').innerHTML=`<main id="main" class="connection-screen"><span class="eyebrow">SAIL-DATA</span><h1>Conectemos tus regatas.</h1><p role="alert">${h(error.message)}</p><p>También podés cargar un archivo de sesión JSON ya preparado.</p><div class="connection-actions"><button class="button button-primary" data-action="retry">Volver a intentar</button><button class="button" data-action="import">Cargar archivo JSON</button><button class="text-button" data-action="demo">Explorar demo sintética</button></div></main>`;}
 }
