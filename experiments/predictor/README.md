@@ -4,6 +4,8 @@ Experimento independiente del replay y del PR #9. No modifica `sail_data/`, la
 biblioteca publicada ni las reglas de Joaco. Predice un resultado de movimiento;
 no recomienda una maniobra ni mide su efecto causal.
 
+La [primera corrida y sus resultados](results/README.md) ya están disponibles.
+
 ## Objetivo y alcance fijados para el piloto
 
 - Ganancia relativa en metros durante `[t, t + 30 s]`, reutilizando **sin
