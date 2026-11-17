@@ -116,3 +116,15 @@ jobs:
       - name: Probar publicación, caché e intercambio UTF-8
         working-directory: frontend/tests
         run: python -X warn_default_encoding -W error::EncodingWarning -m unittest -v test_connect_library test_library_analysis
+
+  predictor-pilot:
+    name: Piloto predictivo sin dataset externo
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements-dev.txt -r experiments/predictor/requirements.txt
+      - run: python -m pytest tests/test_predictor_features.py experiments/predictor/tests -q
