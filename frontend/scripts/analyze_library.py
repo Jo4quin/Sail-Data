@@ -341,7 +341,7 @@ def analyze_library(local, config_path, workers=2, only=None):
             os.link(old_dir / f"{id}.json", directory / f"{id}.json")
         if id in errors:
             entries[id]["reason"] = errors[id]
-            report["races"][id]["analysis_error"] = errors[id]
+            report["races"].setdefault(id, {})["analysis_error"] = errors[id]
     counts = Counter(e["status"] for e in entries.values())
     counts["exported_points"] = sum(
         r.get("points", 0) for r in report["races"].values()

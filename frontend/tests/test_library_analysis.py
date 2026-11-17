@@ -96,6 +96,46 @@ def analysis_fixture(root):
 
 
 class AnalysisTests(unittest.TestCase):
+    def test_missing_telemetry_does_not_block_publication_of_valid_race(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            source, local, config = analysis_fixture(Path(temporary))
+            with (source / "races.csv").open(encoding="utf-8", newline="") as stream:
+                metadata = next(csv.DictReader(stream))
+            with (source / "races.csv").open(
+                "a", encoding="utf-8", newline=""
+            ) as stream:
+                csv.DictWriter(stream, fieldnames=metadata.keys()).writerow(
+                    {**metadata, "race_id": "missing", "race_name": "Sin GPS"}
+                )
+            initial, initial_report = build_library(source, local)
+            self.assertNotIn("missing", initial_report["races"])
+            old = local / "library" / initial["generation"] / "r.json"
+            old_bytes = old.read_bytes()
+
+            with patch.object(analysis, "ProcessPoolExecutor", ThreadPoolExecutor):
+                report = analysis.analyze_library(local, config, workers=1)
+
+            catalog = json.loads((local / "catalog.json").read_bytes())
+            directory = local / "library" / catalog["generation"]
+            entries = {r["id"]: r for r in catalog["races"]}
+            self.assertNotEqual(catalog["generation"], initial["generation"])
+            self.assertEqual(entries["r"]["status"], "analysis_ready")
+            self.assertEqual(entries["missing"]["status"], "unavailable")
+            self.assertIn("Sin telemetría", entries["missing"]["reason"])
+            self.assertEqual(
+                report["races"]["missing"]["analysis_error"],
+                entries["missing"]["reason"],
+            )
+            self.assertEqual(report["analysis_errors"], {"missing": "Sin telemetría"})
+            self.assertEqual(report["counts"]["analysis_ready"], 1)
+            self.assertEqual(report["counts"]["unavailable"], 1)
+            self.assertEqual(
+                json.loads((directory / "report.json").read_bytes()), report
+            )
+            self.assertFalse((directory / "missing.json").exists())
+            verify_race(directory / "r.json", report["races"]["r"])
+            self.assertEqual(old.read_bytes(), old_bytes)
+
     def test_confirmation_is_required_and_per_race_override_wins(self):
         with self.assertRaises(ValueError):
             analysis.reference_for({}, "r")
