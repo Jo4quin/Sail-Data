@@ -1,5 +1,9 @@
 # Procesamiento y análisis descriptivo
 
+> Actualización 10/11/2026: el flujo vigente de Melilla, sus métricas y comandos
+> están en [Integración de puestos](INTEGRACION_PUESTOS.md). Este documento
+> conserva el alcance y las decisiones de la POC anterior.
+
 Versión: `gps-descriptive-1`. Implementación: `frontend/scripts/analytics.py`.
 Este documento define las transformaciones y los indicadores utilizados por la
 POC. Los campos y unidades se especifican en [contratos](CONTRATOS_DATOS.md);

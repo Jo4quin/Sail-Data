@@ -1,127 +1,94 @@
-# Sail-Data · POC de análisis de regatas
+# Sail-Data · biblioteca de regatas y replay
 
-La interfaz permite seleccionar regata y barco, reproducir telemetría GPS,
-comparar participantes y consultar controles y resultados descriptivos. La
-versión evaluada utiliza Race 6 y Junior R9: dos regatas Optimist con 124 barcos.
+La biblioteca permite abrir **99 regatas de 22 campeonatos**, con búsqueda y
+filtros por campeonato o disponibilidad. El análisis de **viento, puestos por
+pierna y ganancias** se puede ejecutar para todo el histórico, con la primera
+pierna de ceñida confirmada por Julia. Cada regata se carga por separado.
+La ejecución dejó **89 con análisis** y **10 con GPS**, pendientes por falta
+de geometría utilizable de controles. Consultar
+[análisis del histórico y reanudación](docs/ANALISIS_HISTORICO.md),
+[el catálogo y su preparación](docs/CATALOGO_REGATAS.md) y
+[las métricas de Melilla](docs/INTEGRACION_PUESTOS.md).
 
-La documentación técnica está en el [índice de Entrega 2](docs/README.md): SRD,
-contratos, definiciones analíticas, validación, evidencia y ADRs.
+Si los datos ya están preparados, desde `frontend/`:
 
-## Requisitos y ejecución
-
-Requiere Git, Node.js ≥22.16 y el paquete de datos externo
-`tractrac_raw_optimist_history`. Para la conexión se recomienda Python 3.12;
-la versión evaluada también se ejecutó con 3.11.2. El pipeline utilizado es
-`c5cf97cd9ee46fd5b7e0d2a5c66d3d36184b8a39` y debe existir en la copia de Git.
-
-Desde la raíz del repositorio, en macOS/Linux:
-
-```bash
-cd frontend
-python3 scripts/connect_data.py --dataset "/ruta/al/tractrac_raw_optimist_history" --max-races 2 --backend-ref c5cf97cd9ee46fd5b7e0d2a5c66d3d36184b8a39
+```sh
 npm run dev
 ```
 
-Reemplazar la ruta por la carpeta del dataset. Si `.local/session.json` ya está
-preparada, basta con `npm run dev`. Abrir **http://127.0.0.1:5173** y seleccionar
-la regata desde la biblioteca. No se necesitan paquetes npm para iniciar el servidor.
+Abrir **http://127.0.0.1:5173**. Si el servidor estaba abierto antes de actualizar
+el código, detenerlo con Ctrl+C, volver a iniciarlo y recargar la página.
+Para otro puerto: `npm run dev -- --port 5175`.
 
-La [guía de ejecución](docs/ARRANQUE_LIMPIO.md) incluye clonación, obtención del
-snapshot, instrucciones PowerShell y recuperación ante dependencias faltantes.
-El dataset no se descarga al clonar. Su ubicación compartida y condiciones de
-acceso deben definirse para la distribución de la entrega.
+Para preparar una instalación nueva, con Python 3.12 recomendado y Node.js 22.16
+o posterior:
 
-## Funcionalidad y alcance
+```sh
+npm run connect:melilla -- --dataset "/ruta/tractrac_raw_optimist_history"
+python3 scripts/verify_connection.py
+npm run connect -- --dataset "/ruta/tractrac_raw_optimist_history"
+npm run analyze:library
+npm run verify:library
+npm run verify:analysis
+npm run dev
+```
 
-| Disponible | Alcance |
+`connect:melilla` es opcional: sin ese paso, todas las regatas se preparan como
+GPS. El dataset se conserva fuera de Git. La preparación ejecuta el backend de
+esta copia local y registra hashes de código y fuentes; no requiere commitear.
+La referencia inicial para las 99 regatas está declarada en
+`config/upwind-references.json`. El comando de análisis requiere esa confirmación
+y conserva la procedencia; admite excepciones por UUID.
+
+Las métricas del backend son:
+
+| Vista | Definición |
 | --- | --- |
-| Regatas, barcos y recorrido | Datos reales del histórico, conservando IDs y referencias a registros |
-| Velocidad | `speed_kmh_clean` del pipeline, convertida a nudos |
-| Rumbo | Derivado del GPS corregido por el backend; ausente si no está disponible |
-| Piernas | Asignación retrospectiva confirmada por pasos de controles |
-| Replay y comparación | Mismo reloj para todos los barcos; hasta tres seleccionados |
-| Ganancias y pérdidas | Acercamiento a la próxima marca en los últimos 60 s frente a la mediana de una cohorte en la misma pierna; mínimo tres barcos |
-| Momentos | Mayores ganancias/pérdidas y candidatos de cambio de rumbo GPS; no identifican maniobras confirmadas |
-| Viento | Eje experimental inferido de grupos de rumbos; ambiguo en 180°, con abstención. **Dirección e intensidad no validadas** |
-| Boyas, largada y llegada | Posiciones temporales reales unidas por los identificadores de los elementos del recorrido |
-| Predictor | **Pendiente** |
+| Puesto en la pierna | Orden estimado entre barcos comparables de esa pierna y ese instante; muestra el tamaño del grupo. |
+| Ganancia en 30 s | Mediana de metros ganados frente al mismo grupo de rivales seleccionados al inicio. |
+| Puestos en 30 s | Cambio de puesto dentro de ese grupo fijo, positivo si gana. |
+| Viento | INS para puestos de ceñida; AVG acumulado para clasificar piernas; fuente, soporte nuevo y antigüedad. |
+| Controles | Geometría efectiva del backend, con largada fija y marcas estimadas cuando corresponda. |
+| Comparación y gráficos | Mismo reloj para hasta tres barcos; huecos y resultados faltantes permanecen explícitos. |
 
-Se muestran **83.014 posiciones**, muestreadas de 137.636 observaciones
-conservadas por el pipeline. El adaptador elige una observación existente por
-intervalo de cinco segundos y conserva los cambios de pierna y segmento.
-No inventa puntos entre observaciones. Estadísticas y exportación CSV describen
-las muestras visualizadas, no un agregado sobre todo el histórico.
+Los puestos son por pierna, no el puesto general ni los resultados oficiales.
+Las ganancias se muestran al **final** de sus 30 segundos, sin reemplazar rivales
+faltantes. El viento no está validado contra un instrumento. El predictor sigue
+pendiente.
 
-La vista inicial usa **Piernas confirmadas**. **Todo el GPS** incluye también
-registro previo/posterior y tramos sin pierna confirmada: por eso puede extenderse
-mucho más allá de la regata. El tiempo cero es la primera observación conservada,
-no necesariamente la largada; debajo del timeline aparece también la hora UTC.
-El mapa es una proyección local con norte hacia arriba, sin cartografía de costa.
-Las líneas punteadas muestran el recorrido completo del filtro seleccionado.
-Las boyas y los extremos de largada/llegada se actualizan al mover el tiempo.
-El mapa puede colorear ganancias; cada momento permite saltar al instante.
-Los controles de reproducción están encima del mapa y «Ver gráfico» lleva al gráfico.
+La preparación sincroniza posiciones a 1 s; el viento se calcula cada segundo.
+La pantalla muestra cuadros comunes cada 5, 10, 15 o 30 s según el tamaño de la
+regata, siempre conservando ganancias de los últimos 30 s. Esto **no implementa ventanas
+de 5 s para estimar viento**. La velocidad mostrada se deriva del GPS. El reloj
+cero es la primera observación conservada, y se muestra también UTC.
 
-La demo sintética sigue disponible **solo al pedirla** en
-`http://127.0.0.1:5173/?demo=1`. Si falta la conexión real, aparece un mensaje de
-error y opciones de recuperación; nunca se cambia silenciosamente a la demo.
+La demo sintética solo se abre explícitamente con `/?demo=1`. La conexión anterior
+a silver y su analítica provisional siguen disponibles para reproducir la POC:
+`npm run connect:legacy -- --dataset /ruta --max-races 2`. No producen las métricas
+nuevas y se identifican con una versión de análisis distinta. Si existe un
+catálogo, la interfaz lo prioriza sobre esa sesión individual.
 
-## Organización y persistencia
+## Verificación
 
-```text
-src/                 interfaz, gráficos, validación y carga de sesión
-scripts/             servidor, build, adaptador y análisis provisional
-.local/              snapshot, silver, sesión y registro de conexión (ignorado)
-docs/                diseño, contratos, métodos, evidencia y guía de ejecución
-tests/               pruebas de datos, contrato y navegador
-```
-
-`GET /api/session` entrega la sesión persistida. `connection.json` registra la
-procedencia. La importación manual de JSON permanece en memoria hasta recargar.
-
-```bash
-npm run build
-npm run preview
-```
-
-El build genera `dist/` y excluye datos/backend. El servidor escucha en loopback.
-Copiar solamente `dist/` a un hosting no implementa la conexión a datos. La
-arquitectura y su evolución a cloud se describen en el [SRD](docs/SRD_ENTREGA_2.md).
-
-## Pruebas y evidencia
-
-Desde `frontend/`, en macOS/Linux:
-
-```bash
+```sh
 npm ci
-npx playwright install chrome
 npm test
 npm run test:data
-npm run test:browser:ci
 npm run build
-```
-
-Con las dos regatas preparadas, verificar además:
-
-```bash
+npx playwright install chrome
+npm run test:browser:ci
+# Con Melilla preparada:
 python3 scripts/verify_connection.py
+npm run verify:library
 npm run test:browser:real
 ```
 
-Las pruebas usan Chrome y el puerto 5174. `test:browser:real` falla si falta la
-sesión. El workflow incluye calidad, tests del backend y un job Frontend;
-`test:browser:ci` excluye explícitamente la prueba con dataset externo.
+`npm run build` genera estáticos en `dist/`; `npm run preview` sirve esos estáticos
+junto con la biblioteca y las sesiones locales. No publica datos ni crea un servicio remoto.
+Los datos y evidencia se guardan en `.local/`, excluida de Git. La conexión de Melilla deja
+una ejecución en `.local/backend-runs/` y reemplaza la sesión servida solo después
+de completar los cálculos y comprobaciones. `connection.json` debe corresponder
+al hash de `session.json`; el verificador detecta una interrupción entre ambos.
 
-Los resultados, versiones, hashes y enlaces a CI están en
-[EVIDENCIA_POC.md](docs/EVIDENCIA_POC.md). Los tests funcionales no acreditan
-precisión del viento ni desempeño predictivo.
-
-## Datos generados
-
-`.local/`, `node_modules/`, `dist/` y resultados de pruebas quedan fuera de Git.
-La sesión está limitada a 32 MiB y 300.000 posiciones. No se incluye el dataset
-completo ni los artefactos de experimentos anteriores en la distribución del código.
-
-Referencias de interacción: [SailViewer](https://ib-sailing.com/sailviewer/) y
-[Vakaros RaceSense Player](https://www.vakaros.com/blogs/news/introducing-the-new-racesense-player-view-racing-differently).
-El diseño y los recursos de esta interfaz se construyeron para Sail-Data.
+La documentación y resultados de la POC anterior se conservan en
+[el índice histórico](docs/README.md) y [EVIDENCIA_POC.md](docs/EVIDENCIA_POC.md).

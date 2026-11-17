@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "connect": "python3 scripts/connect_data.py",
+    "connect": "python3 scripts/connect_library.py",
     "test:data": "python3 -m unittest discover -s tests -p 'test_*.py' -v",
     "dev": "node scripts/serve.mjs",
     "build": "node scripts/build.mjs",
@@ -12,7 +12,15 @@
     "test": "node --test tests/*.test.mjs",
     "test:browser": "playwright test",
     "test:browser:ci": "playwright test --grep-invert @real",
-    "test:browser:real": "node scripts/test-real.mjs"
+    "test:browser:real": "node scripts/test-real.mjs",
+    "connect:legacy": "python3 scripts/connect_data.py",
+    "connect:library": "python3 scripts/connect_library.py",
+    "connect:melilla": "python3 scripts/connect_backend.py",
+    "verify:library": "node scripts/verify_library.mjs",
+    "analyze:library": "python3 scripts/analyze_library.py --references config/upwind-references.json",
+    "verify:analysis": "python3 scripts/verify_library_analysis.py"
   },
-  "devDependencies": { "@playwright/test": "^1.56.1" }
+  "devDependencies": {
+    "@playwright/test": "^1.56.1"
+  }
 }

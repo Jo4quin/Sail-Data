@@ -41,7 +41,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", required=True, type=Path)
     parser.add_argument("--max-races", type=int, default=1)
-    parser.add_argument("--backend-ref", default="origin/feat/preprocesamiento-datos")
+    parser.add_argument(
+        "--backend-ref",
+        default="HEAD",
+        help="Commit o referencia del pipeline (por defecto: HEAD de esta copia)",
+    )
     parser.add_argument(
         "--silver",
         type=Path,

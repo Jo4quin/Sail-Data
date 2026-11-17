@@ -61,3 +61,33 @@ test('real control positions and experimental wind keep their time and uncertain
   assert.equal(windAt(r,10,0).directionValidated,false);
   assert.equal(windAt(r,10,0).status,'experimental');
 });
+
+test('backend metrics retain zero, use the final window time and expire with their frame',()=>{
+  const raw=input(),r=raw.races[0];
+  r.analysis={version:'backend-fleet-30s-v1',description:'backend'};
+  r.boats[0].points=[{t:30,x:1,y:1,leg:0,legRank:2,rankComparedBoats:10,rankStatus:'ranked',positionsGained:0,gainM:0,gainStatus:'computed',gainStartMs:1000,gainEndMs:31000,timestampMs:31000}];
+  r.backendWind=[{t:30,fromDeg:359,avgFromDeg:1,source:'held_previous',boatCount:0,ageS:12}];
+  const result=validateSession(raw).races[0],b=result.boats[0];
+  assert.equal(b.points[0].positionsGained,0);assert.equal(b.points[0].gainM,0);
+  assert.equal(b.points[0].legRank,2);assert.equal(sampleAt(b,34).t,30);
+  assert.equal(sampleAt(b,35),null);
+  assert.equal(windAt(result,30,2).fromDeg,359); // shared fleet wind, including popa
+  assert.equal(windAt(result,35,0),null);
+  r.boats[0].points[0].gainEndMs=61000;
+  assert.throws(()=>validateSession(raw),/ventana final/);
+});
+
+test('large-race display frames expire at their declared interval and preserve track gaps',()=>{
+  const raw=input(),r=raw.races[0];r.source.samplingSeconds=15;
+  r.analysis={version:'backend-fleet-30s-v1',reference:{leg_index:0,confirmation:'user'}};
+  r.boats[0].points=[{t:0,x:0,y:0,speedKnots:3,segmentId:0,rankStatus:'unassigned_leg'},{t:15,x:1,y:1,speedKnots:4,segmentId:0,rankStatus:'unassigned_leg'},{t:45,x:2,y:2,speedKnots:3,segmentId:0,rankStatus:'unassigned_leg',breakBefore:true}];
+  r.controls=[{id:'mark',positions:[{t:0,x:0,y:0}]}];
+  r.backendWind=[{t:0,fromDeg:10,avgFromDeg:10,source:'course_axis',boatCount:0,ageS:0}];
+  const result=validateSession(raw).races[0];
+  assert.equal(sampleAt(result.boats[0],14).t,0);assert.equal(sampleAt(result.boats[0],30),null);
+  assert.equal(windAt(result,14,0).fromDeg,10);assert.equal(windAt(result,15,0),null);
+  assert.equal(result.analysis.reference.confirmation,'user');
+  assert.equal(controlsAt(result,14).length,1);assert.equal(controlsAt(result,15).length,0);
+  const svg=chartSvg(result,['a'],15);const path=svg.match(/<path d="([^"]*)" fill="none" stroke="#137a69"/)[1];
+  assert.equal((path.match(/M/g)||[]).length,2);
+});

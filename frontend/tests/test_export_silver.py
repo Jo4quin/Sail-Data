@@ -81,10 +81,10 @@ class ExportTests(unittest.TestCase):
             **overrides,
         )
 
-    def prepare(self, rows):
+    def prepare(self, rows, schema="silver-partial-2-gps"):
         self.write_csv(self.silver / "telemetry.csv.gz", rows)
         report = dict(
-            schema_version="silver-partial-2-gps",
+            schema_version=schema,
             processing_mode="retrospective",
             output_sha256={
                 "telemetry.csv.gz": digest(self.silver / "telemetry.csv.gz")
@@ -170,6 +170,53 @@ class ExportTests(unittest.TestCase):
         (self.dataset / "manifest.json").write_text('{"different":true}')
         with self.assertRaisesRegex(ValueError, "fuente"):
             self.export()
+
+    def test_current_silver_preserves_clean_gps_and_missing_values(self):
+        self.prepare(
+            [
+                self.row(0, speed_knots="10", course_deg_normalized="270"),
+                self.row(
+                    5,
+                    speed_kmh_clean="",
+                    gps_course_deg="",
+                    speed_knots="",
+                    course_deg_normalized="270",
+                ),
+            ],
+            schema="silver-partial-6-estimated-marks",
+        )
+        race = self.export()
+        self.assertEqual(race["source"]["schema"], "silver-partial-6-estimated-marks")
+        first, second = race["boats"][0]["points"]
+        self.assertEqual(first["speedKnots"], 10)
+        # The normalized source heading must not replace the corrected GPS heading.
+        self.assertEqual(first["courseDeg"], 90)
+        self.assertIsNone(second["courseDeg"])
+        self.assertIsNone(second["speedKnots"])
+
+    def test_unknown_schema_does_not_replace_session(self):
+        self.prepare([self.row(0)], schema="silver-future-unknown")
+        self.output.write_text("previous valid session")
+        with self.assertRaisesRegex(ValueError, "Esquema silver"):
+            self.export()
+        self.assertEqual(self.output.read_text(), "previous valid session")
+
+    def test_changed_control_metadata_does_not_replace_session(self):
+        for name in ("routes.csv", "control_positions.csv.gz", "control_passings.csv"):
+            with self.subTest(name=name):
+                self.prepare([self.row(0)], schema="silver-partial-6-estimated-marks")
+                path = self.dataset / name
+                self.write_csv(path, [dict(race_id="r")])
+                report_path = self.silver / "report.json"
+                report = json.loads(report_path.read_text())
+                report["source_sha256"][name] = digest(path)
+                report_path.write_text(json.dumps(report))
+                self.write_csv(path, [dict(race_id="different-dataset")])
+                self.output.write_text("previous valid session")
+                with self.assertRaisesRegex(ValueError, "fuente"):
+                    self.export()
+                self.assertEqual(self.output.read_text(), "previous valid session")
+                path.unlink()
 
 
 if __name__ == "__main__":

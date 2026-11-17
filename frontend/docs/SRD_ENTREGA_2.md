@@ -1,5 +1,9 @@
 # SRD — Sail-Data, Entrega 2
 
+> Actualización 10/11/2026: el flujo vigente de Melilla, sus métricas y comandos
+> están en [Integración de puestos](INTEGRACION_PUESTOS.md). Este documento
+> conserva el alcance y las decisiones de la POC anterior.
+
 Versión documental: 29/10/2026. Describe el sistema implementado para la POC,
 sus interfaces y su evolución prevista. Las versiones evaluadas y los resultados
 se encuentran en [evidencia técnica](EVIDENCIA_POC.md).

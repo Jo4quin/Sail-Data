@@ -1,4 +1,4 @@
-import { escapeHtml as h, finite, sampleAt, number, clock, controlsAt } from './domain.js';
+import { escapeHtml as h, finite, sampleAt, number, clock, controlsAt, gainHorizon } from './domain.js';
 
 export function mapSvg(race, state, miniature = false) {
   const width = 920, height = 540;
@@ -15,7 +15,7 @@ export function mapSvg(race, state, miniature = false) {
   const eligible = boat => boat.points.filter(legMatch);
   const path = points => {
     let previous;
-    return points.map(p => { const move = !previous || p.t-previous.t>10 || p.breakBefore || p.segmentId !== previous.segmentId; previous=p; return `${move?'M':'L'}${xy(p)}`; }).join(' ');
+    return points.map(p => { const move = !previous || p.t-previous.t>Math.max(10,race.source.samplingSeconds??5) || p.breakBefore || p.segmentId !== previous.segmentId; previous=p; return `${move?'M':'L'}${xy(p)}`; }).join(' ');
   };
   const lineParts = selected.map(boat => {
     const pts = eligible(boat), active = boat.id === state.boatId;
@@ -23,7 +23,7 @@ export function mapSvg(race, state, miniature = false) {
     const past = pts.filter(p=>p.t<=state.time);
     if (active && state.colorMode === 'gain') {
       return ghost + past.slice(1).map((p,i) => {
-        const prev=past[i]; if(p.t-prev.t>10 || p.breakBefore || p.segmentId !== prev.segmentId)return '';
+        const prev=past[i]; if(p.t-prev.t>Math.max(10,race.source.samplingSeconds??5) || p.breakBefore || p.segmentId !== prev.segmentId)return '';
         const gain=prev.gainM;
         const color = !finite(gain) ? '#99aeb2' : gain>4 ? '#208e70' : gain< -4 ? '#d87e71' : '#b5b99c';
         return `<path d="M${xy(prev)}L${xy(p)}" fill="none" stroke="${color}" stroke-width="3.2" stroke-linecap="round"/>`;
@@ -68,9 +68,9 @@ export function chartSvg(race, selectedIds, time, metric = 'speed', leg = 'all')
   const grids=[0,1,2].map(i=>{const v=low+(high-low)*i/2,y=py(v);return `<path d="M${left} ${y}H${width-right}" stroke="#e9edec" stroke-dasharray="3 4"/><text x="22" y="${y+3}" text-anchor="end" fill="#9aa8ae" font-size="9">${Math.round(v)}</text>`;}).join('');
   const paths=boats.map(boat=>{ let prev;
     const d=boat.points.map(p=>{if(!finite(p[key])||(leg!=='all'&&(leg==='confirmed'?!finite(p.leg):p.leg!==Number(leg)))){prev=null;return '';}
-      const cmd=!prev||p.t-prev.t>10||p.breakBefore||p.segmentId!==prev.segmentId?'M':'L';prev=p;return `${cmd}${px(p.t).toFixed(1)} ${py(p[key]).toFixed(1)}`;}).join(' ');
+      const cmd=!prev||p.t-prev.t>Math.max(10,race.source.samplingSeconds??5)||p.breakBefore||p.segmentId!==prev.segmentId?'M':'L';prev=p;return `${cmd}${px(p.t).toFixed(1)} ${py(p[key]).toFixed(1)}`;}).join(' ');
     return `<path d="${d}" fill="none" stroke="${boat.color}" stroke-width="1.8" stroke-linejoin="round" opacity=".85"/>`;
   }).join('');
   const ticks=[0,1,2,3,4].map(i=>{const t=start+(end-start)*i/4;return `<text x="${px(t)}" y="126" fill="#95a3a9" font-size="9" text-anchor="middle">${clock(t)}</text>`;}).join('');
-  return `<svg class="chart-svg" data-chart="true" data-start="${start}" data-end="${end}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${metric==='speed'?'Velocidad en nudos':'Ganancia a 60 segundos en metros'} a lo largo de la sesión. Usá la línea de tiempo para elegir un instante.">${grids}${paths}<path d="M${px(time)} ${top-3}V${height-bottom}" stroke="#1b6357" stroke-width="1"/><circle cx="${px(time)}" cy="${top-3}" r="3" fill="#1b6357"/>${ticks}</svg>`;
+  return `<svg class="chart-svg" data-chart="true" data-start="${start}" data-end="${end}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${metric==='speed'?'Velocidad en nudos':`Ganancia a ${gainHorizon(race)} segundos en metros`} a lo largo de la sesión. Usá la línea de tiempo para elegir un instante.">${grids}${paths}<path d="M${px(time)} ${top-3}V${height-bottom}" stroke="#1b6357" stroke-width="1"/><circle cx="${px(time)}" cy="${top-3}" r="3" fill="#1b6357"/>${ticks}</svg>`;
 }

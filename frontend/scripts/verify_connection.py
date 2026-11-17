@@ -8,11 +8,16 @@ from pathlib import Path
 from export_silver import digest, integer, numeric, project, read_csv
 
 root = Path(__file__).resolve().parents[1]
-connection = json.loads((root / ".local/connection.json").read_text())
+connection = json.loads((root / ".local/connection.json").read_text(encoding="utf-8"))
+if connection.get("mode") == "backend-fleet-replay-1":
+    from verify_backend import verify
+
+    verify(root / ".local")
+    raise SystemExit(0)
 session_path = root / ".local/session.json"
 assert digest(session_path) == connection["session_sha256"], "Session hash mismatch"
 dataset, silver = Path(connection["dataset"]), Path(connection["silver"])
-report = json.loads((silver / "report.json").read_text())
+report = json.loads((silver / "report.json").read_text(encoding="utf-8"))
 for name, expected in report["source_sha256"].items():
     assert digest(dataset / name) == expected, f"Source changed: {name}"
 for name, expected_hash in connection["metadata_sha256"].items():
@@ -25,7 +30,7 @@ if connection.get("analytics_code_sha256"):
 assert (
     digest(silver / "telemetry.csv.gz") == report["output_sha256"]["telemetry.csv.gz"]
 )
-session = json.loads(session_path.read_text())
+session = json.loads(session_path.read_text(encoding="utf-8"))
 expected = {}
 for race in session["races"]:
     assert race["wind"] is None and race["marks"] == []

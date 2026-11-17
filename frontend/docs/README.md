@@ -1,5 +1,9 @@
 # Documentación — Entrega 2
 
+> Actualización 10/11/2026: el flujo vigente de Melilla, sus métricas y comandos
+> están en [Integración de puestos](INTEGRACION_PUESTOS.md). Este documento
+> conserva el alcance y las decisiones de la POC anterior.
+
 Sail-Data transforma telemetría histórica en una sesión de análisis de regatas.
 La POC implementa procesamiento GPS, replay, controles del recorrido, comparación
 de barcos y análisis descriptivo experimental sobre dos regatas Optimist.

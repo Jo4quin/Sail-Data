@@ -1,6 +1,12 @@
 # Primer bloque de limpieza: tiempo y velocidad
 
-Estado: funciones reutilizables implementadas; integración de silver pendiente.
+Estado: funciones reutilizables implementadas e integradas en una silver parcial.
+**Actualización:** la regla de mediana de flota quedó fuera del pipeline activo
+por decisión del entrenador. `flag_fleet_speeds` se conserva como experimento
+anterior, pero no se llama en la ejecución actual. Ver [revisión GPS](gps.md).
+Consultar [pipeline.md](pipeline.md) para ejecutar la integración y conocer sus
+resultados actuales. Las secciones de ensayos de este documento describen los
+experimentos anteriores a esa integración.
 Reglas acordadas con el entrenador en esta conversación. No se modificó bronze.
 Las decisiones nuevas de reconstrucción sustituyen la restricción inicial de
 no interpolar automáticamente, únicamente en los casos aquí especificados.
@@ -97,9 +103,9 @@ No requieren dependencias de ejecución adicionales. La futura integración debe
 5. Comparar las velocidades simultáneas entre barcos en la misma pierna.
 6. Reconstruir por barco-regata y exportar valores originales, flags y referencias.
 
-La asignación de piernas, exportación de silver, normalizaciones restantes,
-coordenadas y features de navegación quedan para los siguientes bloques.
-No existe aún un comando que declare completados esos pasos.
+La asignación de piernas y la exportación parcial están implementadas en
+`sail_data.legs` y `sail_data.pipeline`. Las normalizaciones restantes,
+coordenadas y features de navegación siguen pendientes.
 
 ## Verificación y ensayos realizados
 

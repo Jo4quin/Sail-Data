@@ -1,18 +1,23 @@
 # Contratos entre procesamiento y frontend
 
+> Actualización 10/11/2026: el flujo vigente de Melilla, sus métricas y comandos
+> están en [Integración de puestos](INTEGRACION_PUESTOS.md). Este documento
+> conserva el alcance y las decisiones de la POC anterior.
+
 Versión: sesión v1, 29/10/2026. Especifica las interfaces de la POC implementada,
 sus unidades, restricciones y reglas de compatibilidad. El esquema interno del
 almacenamiento puede evolucionar mediante el adaptador.
 
 ## C1. Pipeline → adaptador
 
-Productor: pipeline GPS `c5cf97c`. Consumidor: `scripts/export_silver.py`.
-La versión ejecutada se obtiene como snapshot de Git. Su incorporación al commit
-final de entrega es una dependencia de integración descrita en el SRD.
+Productor: pipeline de la rama integrada (o snapshot histórico `c5cf97c`).
+Consumidor: `scripts/export_silver.py`. La versión ejecutada se obtiene como
+snapshot de Git: `HEAD` por defecto, o el commit indicado con `--backend-ref`.
+Consultar [la guía de integración](INTEGRACION_SILVER_ACTUAL.md).
 
 | Entrada | Obligación |
 | --- | --- |
-| `silver/report.json` | `schema_version == silver-partial-2-gps`; SHA-256 de salida `telemetry.csv.gz`, hashes de `races.csv` y `manifest.json` originales |
+| `silver/report.json` | `schema_version` igual a `silver-partial-2-gps` o `silver-partial-6-estimated-marks`; SHA-256 de salida `telemetry.csv.gz`, hashes de `races.csv` y `manifest.json` originales |
 | `silver/telemetry.csv.gz` | IDs regata/barco, `timestamp_ms`, coordenadas limpias; velocidad/rumbo/segmento/pierna/calidad y referencias cuando disponibles |
 | Dataset: `races.csv`, `boats.csv`, `classes.csv`, `manifest.json` | IDs coherentes y claves de metadatos sin duplicados |
 | Dataset: `routes.csv`, `control_positions.csv.gz` | Opcionales para análisis/geometría provisional; si faltan no se inventan controles ni resultados |
@@ -21,6 +26,10 @@ El adaptador valida hashes, claves, tiempos y coordenadas. Duplicados temporales
 metadatos incongruentes o esquema incompatible producen error. Coordenadas limpias
 ausentes se omiten y cortan el trazo; nunca se restaura un GPS original invalidado.
 Ausencia de geometría degrada la salida de análisis, no fabrica resultados.
+Cuando el informe incluye hashes de recorridos, posiciones de controles y pasos,
+también se verifican antes de exportar. Admitir la silver nueva no implica
+visualizar sus referencias estimadas ni integrar viento, puestos o ganancia
+relativa del backend: el enriquecimiento sigue siendo `gps-descriptive-1`.
 
 ## C2. Adaptador → sesión del navegador
 

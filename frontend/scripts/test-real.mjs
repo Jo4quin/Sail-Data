@@ -4,9 +4,9 @@ import { fileURLToPath } from 'node:url';
 
 // A delivery check must fail, rather than silently skip, when real data is absent.
 try {
-  await access(new URL('../.local/session.json', import.meta.url));
+  await Promise.any(['catalog.json','session.json'].map(name=>access(new URL(`../.local/${name}`,import.meta.url))));
 } catch {
-  console.error('Falta .local/session.json. Ejecutá npm run connect con el dataset acordado antes de verificar las regatas reales.');
+  console.error('Falta una biblioteca o sesión local. Ejecutá npm run connect con el dataset acordado antes de verificar las regatas reales.');
   process.exit(1);
 }
 

@@ -12,6 +12,11 @@ from pathlib import Path
 
 EARTH_RADIUS_M = 6371008.8
 MAX_SESSION_BYTES = 32 * 1024 * 1024
+SUPPORTED_SILVER_SCHEMAS = {
+    "silver-partial-2-gps",
+    "silver-partial-6-estimated-marks",
+    "silver-partial-7-start-reference",
+}
 
 
 def digest(path):
@@ -91,15 +96,22 @@ def export_session(dataset, silver, output, sample_seconds=5, backend_commit=Non
     if not 1 <= sample_seconds <= 5:
         raise ValueError("sample_seconds debe estar entre 1 y 5")
     report = json.loads((silver / "report.json").read_text(encoding="utf-8-sig"))
-    if report.get("schema_version") != "silver-partial-2-gps":
+    if report.get("schema_version") not in SUPPORTED_SILVER_SCHEMAS:
         raise ValueError(
-            "Se requiere una salida completa silver-partial-2-gps con report.json"
+            "Esquema silver no compatible; se requiere silver-partial-2-gps o "
+            "silver-partial-6-estimated-marks o silver-partial-7-start-reference con report.json"
         )
     silver_hash = digest(silver / "telemetry.csv.gz")
     if report.get("output_sha256", {}).get("telemetry.csv.gz") != silver_hash:
         raise ValueError("La telemetría silver no coincide con el hash del informe")
     for name in ("races.csv", "manifest.json"):
         if digest(dataset / name) != report.get("source_sha256", {}).get(name):
+            raise ValueError(f"{name} no corresponde a la fuente de esta silver")
+    # These tables feed the frontend's provisional control geometry and analysis.
+    # When the pipeline records them, reject a mix of different dataset versions.
+    for name in ("routes.csv", "control_positions.csv.gz", "control_passings.csv"):
+        expected = report.get("source_sha256", {}).get(name)
+        if expected is not None and digest(dataset / name) != expected:
             raise ValueError(f"{name} no corresponde a la fuente de esta silver")
     races = load_index(dataset / "races.csv", ["race_id"])
     boats = load_index(dataset / "boats.csv", ["race_id", "competitor_id"])

@@ -18,7 +18,37 @@ por cuadro. Los endpoints usados por el visor no constituyen una API oficial
 documentada y pueden cambiar. La extracción depende también de una versión
 específica del decodificador: cambios en el worker pueden requerir adaptar el código.
 
-## Cobertura de la muestra existente
+## Versión activa y exclusión manual
+
+Desde el 29/10/2026, `output/dataset/tractrac_raw_optimist_history` contiene la
+versión **`optimist-history-99-2026-10-29`**, con **99 regatas** y **9.328.148
+posiciones de competidores**. Los comandos habituales usan esta carpeta.
+
+Por decisión explícita del entrenador, tras revisar el caso, se excluyó únicamente:
+
+- Regata: **II Memorial JM Calzado Puertas (Optimist)**, del **03/08/2025**.
+- `race_id`: `6e95ad60-5033-013e-50a7-04421a259aad`.
+- Motivo: datos de referencias del recorrido y pasos cuya coherencia no resultó
+  suficiente para conservar esta regata en el conjunto de análisis. No se afirma
+  una causa física confirmada ni se establece un umbral para otras regatas.
+- Alcance: todas sus filas en telemetría, posiciones de controles, regatas,
+  barcos, clases, recorridos, pasos, selección e inventario. Se retiraron **200.807
+  posiciones de competidores**. La selección se hizo por UUID, nunca por nombre
+  de campeonato; todas las filas de las demás regatas conservan valores y orden.
+
+La extracción original, sin modificar, queda como respaldo en
+`output/dataset/tractrac_raw_optimist_history_original_100`. El manifiesto activo
+registra la versión padre y la exclusión; `exclusion_report.json` contiene
+conteos por tabla, hashes y verificaciones de conservación. Se regeneró el
+informe estructural de calidad para la selección de 99 regatas.
+
+Los informes y salidas silver generados con 100 regatas siguen perteneciendo a
+la versión anterior: deben regenerarse para analizar esta nueva selección.
+Los números de fila cambian al filtrar; no combinar `source_record` entre
+versiones sin comprobar sus hashes. Una nueva extracción también debe aplicar
+esta exclusión por UUID antes de utilizarse como dataset activo.
+
+## Cobertura de la extracción histórica original
 
 Los siguientes valores describen la extracción histórica del **13 de octubre de
 2026**, según sus manifiestos e informes guardados; no garantizan el resultado
@@ -26,7 +56,7 @@ de una nueva extracción:
 
 | Propiedad | Valor |
 | --- | --- |
-| Regatas individuales válidas | 100 |
+| Regatas seleccionadas originalmente | 100 |
 | Identificadores de evento/campeonato | 23 |
 | Fechas de las regatas | 29/07/2011 a 16/08/2026 |
 | Posiciones de competidores tras deduplicar | 9.528.955 |
@@ -66,6 +96,13 @@ La clave esperada de la telemetría es
 `(race_id, competitor_id, timestamp_unix_ms)`. Los competidores se relacionan con
 `boats.csv` mediante `(race_id, competitor_id)`; `competitor_id` no debe suponerse
 único entre regatas.
+
+Corrección de interpretación detectada el 28/10/2026: en `control_positions.csv.gz`,
+el campo histórico `positioned_item_id` puede contener el UUID del elemento o el
+del control. En este último caso `decoder_aux_value` distingue el extremo 0/1.
+Silver resuelve esa identidad contra el recorrido conservando los campos crudos;
+ver [evidencias y reglas](buoy_review.md). La clave de posiciones de controles no
+debe deducirse solo del nombre histórico de esa columna.
 
 Los timestamps incluyen UTC y milisegundos Unix. Las coordenadas son latitud y
 longitud WGS84 en grados decimales. `speed_kmh` conserva la velocidad en km/h y

@@ -2,9 +2,11 @@ import { test, expect } from '@playwright/test';
 import { existsSync, readFileSync } from 'node:fs';
 const path=new URL('../.local/session.json',import.meta.url);
 const real=existsSync(path)?JSON.parse(readFileSync(path,'utf8')):null;
+const catalogPath=new URL('../.local/catalog.json',import.meta.url);
+const catalog=existsSync(catalogPath)?JSON.parse(readFileSync(catalogPath,'utf8')):null;
 
 test('@real connected real replay, comparison, library and mobile layout',async({page})=>{
-  test.skip(!real,'Run npm run connect first to verify the real dataset.');
+  test.skip(!real || real.races[0].analysis?.version==='backend-fleet-30s-v1','This test exercises the legacy descriptive session.');
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('/');
   await expect(page.locator('#source-pill')).toHaveText('Datos reales');
@@ -86,6 +88,7 @@ test('local source directories are not served and the API is read-only',async({r
 });
 
 test('missing session shows recovery and explicit demo only',async({page})=>{
+  await page.route('**/api/catalog',route=>route.fulfill({status:404,body:'{}'}));
   await page.route('**/api/session',route=>route.fulfill({status:404,body:'{}'}));
   await page.goto('/');
   await expect(page.getByRole('alert')).toContainText('npm run connect');
@@ -95,4 +98,48 @@ test('missing session shows recovery and explicit demo only',async({page})=>{
   await page.getByRole('button',{name:'Cerrar ventana'}).click();
   await page.getByRole('button',{name:'Explorar demo sintética'}).click();
   await expect(page.locator('#source-pill')).toHaveText('Demo interactiva');
+});
+
+test('@real backend replay exposes current ranks and trailing fixed-cohort gains',async({page})=>{
+  test.skip(real?.races[0]?.analysis?.version!=='backend-fleet-30s-v1','Requires the current Melilla connection.');
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const r=real.races[0],b=r.boats[0];
+  await page.goto('/');
+  if(catalog)await page.locator(`[data-race="${r.id}"]`).click();
+  await expect(page.locator('#source-pill')).toHaveText('Datos reales');
+  await expect(page.locator('#wind-card')).toContainText('Viento estimado');
+  await expect(page.locator('#wind-card')).toContainText('Promedio acumulado');
+  const point=b.points.find(p=>p.t===210);
+  const metrics=page.locator('#metrics .metric');
+  await expect(metrics.nth(0)).toContainText('Puesto en la pierna');
+  await expect(metrics.nth(0).locator('.metric-value')).toHaveText(`${point.legRank}/ ${point.rankComparedBoats}`);
+  await expect(metrics.nth(1)).toContainText('Ganancia · últimos 30 s');
+  await expect(metrics.nth(1)).toContainText(`${point.gainPeers} rivales`);
+  const signed=n=>`${n>0?'+':''}${n.toLocaleString('es-AR',{maximumFractionDigits:0})}`;
+  await expect(metrics.nth(2).locator('.metric-value')).toHaveText(signed(point.positionsGained));
+  await page.locator('[data-action="source"]').first().click();
+  await expect(page.locator('#info-dialog')).toContainText('no son el puesto general de regata');
+  await expect(page.locator('#info-dialog')).toContainText('Posiciones sincronizadas a 1 s');
+  await page.getByRole('button',{name:'Cerrar ventana'}).click();
+  await page.locator('[data-metric="gain"]').click();
+  await expect(page.locator('#speed-chart svg')).toHaveAttribute('aria-label',/30 segundos/);
+  await expect(page.locator('.map-legend')).toContainText('últimos 30 s');
+  await page.getByRole('tab',{name:'Comparación',exact:true}).click();
+  await expect(page.locator('.comparison-boat')).toHaveCount(3);
+  await expect(page.locator('.comparison-boat').first()).toContainText('Puestos en el grupo · 30 s');
+  await page.getByRole('tab',{name:'Calidad de datos'}).click();
+  await expect(page.locator('.quality-card')).toContainText('Rivales fijos · últimos 30 s');
+  await page.getByRole('tab',{name:'Recorrido',exact:true}).click();
+  await page.getByRole('button',{name:'Volver al inicio'}).click();
+  await expect(page.locator('#metrics .metric').nth(1)).toContainText('—');
+  await expect(page.locator('#metrics .metric').nth(2)).toContainText('—');
+  await page.screenshot({path:'.local/backend-desktop.png',fullPage:true});
+  await page.setViewportSize({width:390,height:844});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await expect(page.locator('#sidebar')).not.toBeInViewport();
+  await page.screenshot({path:'.local/backend-mobile.png',fullPage:true});
+  await page.getByRole('button',{name:'Mostrar selección de barcos'}).click();
+  await page.locator('.boat-main').nth(3).click();
+  await expect(page.locator('.boat-main').nth(3)).toHaveAttribute('aria-pressed','true');
+  expect(errors).toEqual([]);
 });

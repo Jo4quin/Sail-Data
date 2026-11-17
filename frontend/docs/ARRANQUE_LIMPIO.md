@@ -1,5 +1,9 @@
 # Ejecutar la POC desde otra copia
 
+> Actualización 10/11/2026: el flujo vigente de Melilla, sus métricas y comandos
+> están en [Integración de puestos](INTEGRACION_PUESTOS.md). Este documento
+> conserva el alcance y las decisiones de la POC anterior.
+
 Referencia comprobada el 29/10/2026: frontend `64d9e2a` y pipeline GPS
 `c5cf97cd9ee46fd5b7e0d2a5c66d3d36184b8a39`. Es una integración provisional.
 Para la entrega final se debe integrar la versión acordada del procesamiento a la rama
