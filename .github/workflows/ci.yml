@@ -116,3 +116,10 @@ jobs:
       - name: Probar publicación, caché e intercambio UTF-8
         working-directory: frontend/tests
         run: python -X warn_default_encoding -W error::EncodingWarning -m unittest -v test_connect_library test_library_analysis
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - name: Probar paquete, rutas largas y reproducción con entradas pequeñas
+        working-directory: frontend/tests
+        run: python -X warn_default_encoding -W error::EncodingWarning -m unittest -v test_data_bundle

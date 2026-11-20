@@ -226,7 +226,7 @@ class AnalysisTests(unittest.TestCase):
                 def interrupted(path, content):
                     if (
                         path.parent == cache_session.parent
-                        and "session.json" in path.name
+                        and path.suffix == ".partial"
                     ):
                         write(path, b"{")
                         raise OSError("interrupted session write")
