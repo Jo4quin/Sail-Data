@@ -75,6 +75,17 @@ a silver y su analítica provisional siguen disponibles para reproducir la POC:
 nuevas y se identifican con una versión de análisis distinta. Si existe un
 catálogo, la interfaz lo prioriza sobre esa sesión individual.
 
+## Maniobras y pasos de boya
+
+Después de preparar el análisis de la biblioteca, ejecutar
+`npm run maneuvers:library` para habilitar la pestaña **Maniobras**.
+En Windows, desde la raíz: `.venv/Scripts/python.exe frontend/scripts/prepare_maneuvers.py`.
+Incluye detecciones revisables, ejecución y comparación con rivales, velocidades
+de paso de boya con parámetros ajustables y señalamientos con respuestas.
+Entrenadores y regatistas pueden confirmar o descartar. La revisión se guarda
+localmente; cuentas compartidas y sincronización quedan para una etapa futura.
+Consultar [definiciones, persistencia y regeneración](docs/MANIOBRAS.md).
+
 ## Verificación
 
 ```sh

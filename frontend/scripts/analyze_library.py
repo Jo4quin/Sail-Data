@@ -342,8 +342,17 @@ def analyze_library(local, config_path, workers=2, only=None):
             entries[id] = result["entry"]
             report["races"][id] = {**report["races"].get(id, {}), **result}
             os.link(cache / id / "session.json", directory / f"{id}.json")
+            # Recomputed wind/positions invalidate maneuver evidence for this race.
+            for key in list(report["races"][id]):
+                if key.startswith("maneuver_"):
+                    del report["races"][id][key]
         elif entry["status"] != "unavailable":
             os.link(old_dir / f"{id}.json", directory / f"{id}.json")
+            evidence = old_dir / f"{id}.maneuvers.json"
+            if evidence.exists():
+                if digest(evidence) != report["races"][id].get("maneuver_sha256"):
+                    raise ValueError("El análisis de maniobras fue alterado")
+                os.link(evidence, directory / evidence.name)
         if id in errors:
             entries[id]["reason"] = errors[id]
             report["races"].setdefault(id, {})["analysis_error"] = errors[id]

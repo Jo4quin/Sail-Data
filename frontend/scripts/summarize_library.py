@@ -4,6 +4,7 @@ import argparse
 import csv
 import gzip
 import json
+import os
 import sys
 import time
 from collections import defaultdict
@@ -103,6 +104,13 @@ def summarize_library(local):
                     leg_summary_version=summary["version"],
                 )
                 seen.add(race_id)
+                evidence = old / f"{race_id}.maneuvers.json"
+                if evidence.exists():
+                    if digest(evidence) != report["races"][race_id].get(
+                        "maneuver_sha256"
+                    ):
+                        raise ValueError("El análisis de maniobras fue alterado")
+                    os.link(evidence, directory / evidence.name)
                 print(
                     f"RESUMEN {len(seen)}/{len(targets)} · {meta['event_name']} · {meta['race_name']}",
                     flush=True,

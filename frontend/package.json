@@ -19,6 +19,7 @@
     "verify:library": "node scripts/verify_library.mjs",
     "analyze:library": "python3 scripts/analyze_library.py --references config/upwind-references.json",
     "summarize:library": "python3 scripts/summarize_library.py",
+    "maneuvers:library": "python3 scripts/prepare_maneuvers.py",
     "verify:analysis": "python3 scripts/verify_library_analysis.py"
   },
   "devDependencies": {
