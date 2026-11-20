@@ -4,15 +4,18 @@ Experimento independiente del replay y del PR #9. No modifica `sail_data/`, la
 biblioteca publicada ni las reglas de Joaco. Predice un resultado de movimiento;
 no recomienda una maniobra ni mide su efecto causal.
 
-La [primera corrida y sus resultados](results/README.md) ya están disponibles.
+Los [resultados de la reevaluación exploratoria](results/README.md) incluyen el
+filtro de ceñida corregido y la VMG atenuada como referencia principal.
 
 ## Objetivo y alcance fijados para el piloto
 
 - Ganancia relativa en metros durante `[t, t + 30 s]`, reutilizando **sin
   recalcular** los labels del backend publicados en la biblioteca. La ganancia
   mostrada al final de la ventana se alinea al instante inicial para entrenar.
-- Solo primera ceñida, confirmada en la configuración del histórico. Se requiere
-  una sola clase por regata. No se extrapola el resultado a reach/popas.
+- Solo primera ceñida, confirmada en la configuración del histórico. Se conserva
+  un label si el barco estaba en la pierna 0 clasificada como ceñida en `gainStartMs`.
+  Ese es el tipo que usa el backend para calcular la ganancia. Se requiere una sola
+  clase por regata.
 - El horizonte de 30 s conserva el que usa hoy el backend; la propuesta anterior
   del protocolo era 60 s. Es una decisión de este experimento que debe revisar
   Joaco, no una modificación de la definición de ganancia.
@@ -66,12 +69,15 @@ histórico no permite validar el retraso real de recepción.
   entrenamiento. Se comparan `alpha = 1, 10, 100` usando validación.
 - Se elige variante y alpha por MAE promedio por regata en validación. El test
   no se usa para cambiar parámetros ni elegir después otra variante.
-- Referencias: ganancia cero, mediana del entrenamiento y extrapolación de VMG
-  relativa a la mediana de la flota durante 30 s. Esta última es una referencia
-  simple y no reproduce el grupo de rivales del target.
+- Referencia principal: VMG relativa atenuada. Se multiplica la VMG respecto de la
+  mediana de la flota disponible por 30 s y por un factor entre 0 y 1. El factor
+  minimiza el MAE promedio por regata en entrenamiento. Se conservan como
+  referencias adicionales la extrapolación completa de VMG, ganancia cero y
+  mediana de entrenamiento.
 - Se informa MAE por ejemplo y promedio de MAE por regata, resultados individuales,
-  dispersión entre regatas e intervalo descriptivo por remuestreo de campeonatos.
-  Menos error es mejor. Con pocos campeonatos de prueba, la incertidumbre es alta.
+  dispersión entre regatas e intervalos descriptivos frente a VMG atenuada y cero,
+  por remuestreo de campeonatos. Menos error es mejor. Con pocos campeonatos de
+  prueba, la incertidumbre es alta.
 
 Documentación técnica de los componentes:
 [Ridge](https://scikit-learn.org/1.7/modules/generated/sklearn.linear_model.Ridge.html)

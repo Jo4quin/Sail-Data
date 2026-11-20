@@ -119,6 +119,7 @@ def test_axis_uses_only_reported_controls_at_start():
 
 
 def test_labels_are_shifted_from_display_end_to_decision_start():
+    start = dict(leg=0, legType="upwind", timestampMs=1000)
     point = dict(
         leg=0,
         gainStatus="computed",
@@ -128,13 +129,43 @@ def test_labels_are_shifted_from_display_end_to_decision_start():
         gainM=-7,
         gainPeers=8,
     )
-    labels = targets_from_session(dict(boats=[dict(id="a", points=[point])]))
+    labels = targets_from_session(dict(boats=[dict(id="a", points=[start, point])]))
     assert labels[("a", 1000)]["target_gain_m"] == -7
     assert ("a", 31000) not in labels
     with pytest.raises(ValueError, match="horizon"):
         targets_from_session(
-            dict(boats=[dict(id="a", points=[{**point, "gainEndMs": 32000}])])
+            dict(boats=[dict(id="a", points=[start, {**point, "gainEndMs": 32000}])])
         )
+
+
+def test_label_uses_upwind_type_at_start_even_when_end_type_changes():
+    start = dict(leg=0, legType="upwind", timestampMs=1000)
+    end = dict(
+        leg=0,
+        legType="reach",
+        gainStatus="computed",
+        gainStartMs=1000,
+        gainEndMs=31000,
+        timestampMs=31000,
+        gainM=4,
+        gainPeers=8,
+    )
+    labels = targets_from_session(
+        dict(
+            boats=[
+                dict(id="upwind_at_start", points=[start, end]),
+                dict(
+                    id="reach_at_start",
+                    points=[
+                        {**start, "legType": "reach"},
+                        {**end, "legType": "upwind"},
+                    ],
+                ),
+                dict(id="missing_start", points=[{**end, "legType": "upwind"}]),
+            ]
+        )
+    )
+    assert set(labels) == {("upwind_at_start", 1000)}
 
 
 def test_chronological_split_never_shares_an_event_or_race():

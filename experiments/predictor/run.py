@@ -83,15 +83,22 @@ def split_events(entries):
 
 
 def targets_from_session(session):
-    """Labels ONLY: future gain is aligned to its start, not its display time."""
+    """Use first-leg labels whose initial reference was upwind."""
     labels = {}
     for b in session["boats"]:
+        upwind_starts = {
+            p["timestampMs"]
+            for p in b["points"]
+            if p.get("leg") == 0 and p.get("legType") == "upwind"
+        }
         for p in b["points"]:
             if p.get("leg") != 0 or p.get("gainStatus") != "computed":
                 continue
             a, z = p["gainStartMs"], p["gainEndMs"]
             if z - a != HORIZON_MS or z != p["timestampMs"]:
                 raise ValueError("Unexpected label horizon or display alignment")
+            if a not in upwind_starts:
+                continue
             key = (b["id"], a)
             if key in labels:
                 raise ValueError("Duplicate label")
@@ -263,6 +270,52 @@ def evaluate(rows, predictions):
     )
 
 
+def fit_damped_vmg_scale(rows, extrapolations, targets):
+    """Minimize macro-race MAE over scale factors in [0, 1]."""
+    import numpy as np
+
+    nonzero = extrapolations != 0
+    if not nonzero.any():
+        return 0.0
+    counts = Counter(r["race_id"] for r in rows)
+    race_sizes = np.array([counts[r["race_id"]] for r in rows])
+    ratios = targets[nonzero] / extrapolations[nonzero]
+    # Each absolute residual is |target / VMG - scale| times |VMG|.
+    weights = np.abs(extrapolations[nonzero]) / race_sizes[nonzero]
+    order = np.argsort(ratios)
+    cumulative = np.cumsum(weights[order])
+    center = np.searchsorted(cumulative, cumulative[-1] / 2)
+    return float(np.clip(ratios[order[center]], 0.0, 1.0))
+
+
+def bootstrap_improvement(race_event, candidate_errors, baseline_errors):
+    import numpy as np
+
+    errors_by_event = defaultdict(list)
+    for id, error in candidate_errors.items():
+        errors_by_event[race_event[id]].append(baseline_errors[id] - error)
+    events = sorted(errors_by_event)
+    rng = np.random.default_rng(1729)
+    improvements = [
+        np.mean(
+            [
+                d
+                for e in rng.choice(events, len(events), replace=True)
+                for d in errors_by_event[e]
+            ]
+        )
+        for _ in range(2000)
+    ]
+    return dict(
+        unit="meters of macro-race MAE reduction; positive is better",
+        resampling_unit="championship",
+        seed=1729,
+        repetitions=2000,
+        events=len(events),
+        percentile_95=np.percentile(improvements, [2.5, 97.5]).tolist(),
+    )
+
+
 def train(records, output):
     import numpy as np
     import sklearn
@@ -312,9 +365,17 @@ def train(records, output):
     models["train_median"] = {
         p: np.full(len(rows), np.median(y["train"])) for p, rows in parts.items()
     }
-    models["constant_relative_vmg"] = {
-        p: np.array([30 * r["features"]["relative_fleet_vmg_mps"] for r in rows])
+    extrapolations = {
+        p: (HORIZON_MS / 1000)
+        * np.array([r["features"]["relative_fleet_vmg_mps"] for r in rows])
         for p, rows in parts.items()
+    }
+    models["constant_relative_vmg"] = extrapolations
+    vmg_scale = fit_damped_vmg_scale(
+        parts["train"], extrapolations["train"], y["train"]
+    )
+    models["damped_relative_vmg"] = {
+        p: vmg_scale * forecasts for p, forecasts in extrapolations.items()
     }
     scores = {
         name: {p: evaluate(parts[p], predictions[p]) for p in parts}
@@ -326,23 +387,7 @@ def train(records, output):
     )
     # Descriptive uncertainty, resampling whole championships rather than rows.
     race_event = {r["race_id"]: r["event_id"] for r in parts["test"]}
-    errors_by_event = defaultdict(list)
-    for id, error in scores[selected]["test"]["per_race_mae_m"].items():
-        errors_by_event[race_event[id]].append(
-            scores["zero"]["test"]["per_race_mae_m"][id] - error
-        )
-    events = sorted(errors_by_event)
-    rng = np.random.default_rng(1729)
-    improvements = [
-        np.mean(
-            [
-                d
-                for e in rng.choice(events, len(events), replace=True)
-                for d in errors_by_event[e]
-            ]
-        )
-        for _ in range(2000)
-    ]
+    selected_errors = scores[selected]["test"]["per_race_mae_m"]
     with (output / "test_predictions.csv").open(
         "w", encoding="utf-8", newline=""
     ) as stream:
@@ -369,13 +414,20 @@ def train(records, output):
     return dict(
         models=scores,
         selected_by_validation=selected,
-        test_improvement_vs_zero_bootstrap=dict(
-            unit="meters of macro-race MAE reduction; positive is better",
-            resampling_unit="championship",
-            seed=1729,
-            repetitions=2000,
-            events=len(events),
-            percentile_95=np.percentile(improvements, [2.5, 97.5]).tolist(),
+        baseline_parameters=dict(
+            damped_relative_vmg=dict(
+                scale=vmg_scale,
+                training_partition="train",
+                fit_metric="macro_race_mae_m",
+            )
+        ),
+        test_improvement_vs_zero_bootstrap=bootstrap_improvement(
+            race_event, selected_errors, scores["zero"]["test"]["per_race_mae_m"]
+        ),
+        test_improvement_vs_damped_vmg_bootstrap=bootstrap_improvement(
+            race_event,
+            selected_errors,
+            scores["damped_relative_vmg"]["test"]["per_race_mae_m"],
         ),
         validation_candidates=validation,
         partitions={
@@ -421,6 +473,7 @@ def run(local, output):
         limitations=[
             "Retrospective backend-derived target, not an independently measured outcome.",
             "First upwind only; valid targets and reported initial controls select a subset.",
+            "Reruns on the original test championships are exploratory because those championships were already evaluated.",
             "Wind recomputed from past raw GPS on a 30 s grid with existing domain rules; differs from replay inputs.",
             "Source timestamps are treated as availability times; reception latency is unknown.",
             "Offline pilot; no deployment, causal tactical recommendation or measured wind validation.",
