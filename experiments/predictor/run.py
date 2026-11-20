@@ -48,6 +48,7 @@ def write_json(path, data):
     path.write_text(
         json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
         encoding="utf-8",
+        newline="\n",
     )
 
 
@@ -458,7 +459,7 @@ def predict_saved(model, features):
 def run(local, output):
     output.mkdir(parents=True, exist_ok=False)
     paths = [*Path(__file__).parent.glob("*.py"), *(ROOT / "sail_data").glob("*.py")]
-    code = {str(p.relative_to(ROOT)): digest(p) for p in sorted(paths)}
+    code = {p.relative_to(ROOT).as_posix(): digest(p) for p in sorted(paths)}
     records, provenance = prepare(local, output)
     result = train(records, output)
     result.update(
@@ -479,7 +480,7 @@ def run(local, output):
             "Offline pilot; no deployment, causal tactical recommendation or measured wind validation.",
         ],
     )
-    if code != {str(p.relative_to(ROOT)): digest(p) for p in sorted(paths)}:
+    if code != {p.relative_to(ROOT).as_posix(): digest(p) for p in sorted(paths)}:
         raise ValueError("Code changed during execution")
     write_json(output / "report.json", result)
     print(
