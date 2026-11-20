@@ -1,3 +1,5 @@
+import { legSummaryHtml } from './leg-summary-view.js';
+import { legReplayTime, legSummaryCsv } from './leg-summary.js';
 import { demoSession } from './demo.js';
 import { escapeHtml as h, finite, number, signed, clock, sampleAt, mean, findMoments, validateSession, csvSummary, windAt, isBackend, gainHorizon, isGpsOnly } from './domain.js';
 import { groupCatalog, previewSvg, statusLabel } from './catalog.js';
@@ -6,7 +8,7 @@ import { mapSvg, chartSvg } from './visuals.js';
 import { loadConnectedSession, loadCatalog, loadCatalogRace } from './session.js';
 
 let raceLoadAttempt=0;
-const state = { catalog:null, pendingRace:null, eventFilter:'all', statusFilter:'all', libraryError:'', races:[], raceId:null, boatId:null, selected:[], time:0, playing:false, speed:8, view:'analysis', leg:'all', colorMode:'boat', chartMetric:'speed', zoom:1, showFleet:true, boatSearch:'', raceSearch:'' };
+const state = { legReference:null, catalog:null, pendingRace:null, eventFilter:'all', statusFilter:'all', libraryError:'', races:[], raceId:null, boatId:null, selected:[], time:0, playing:false, speed:8, view:'analysis', leg:'all', colorMode:'boat', chartMetric:'speed', zoom:1, showFleet:true, boatSearch:'', raceSearch:'' };
 const $ = selector => document.querySelector(selector);
 const race = () => state.races.find(r=>r.id===state.raceId);
 const boat = () => race().boats.find(b=>b.id===state.boatId);
@@ -49,7 +51,7 @@ function render() {
   renderBoats();
   if(state.view==='library') {renderLibrary();return;}
   $('#main').innerHTML=`<section class="page-heading"><div><div class="eyebrow"><span class="tiny-line"></span> ${h(r.event)}</div><h1>${h(r.name)}<span class="title-divider">/</span><span class="title-class">${h(r.className)}</span></h1><div class="page-meta"><span>${icon('pin',14)}${h(r.location)}</span><span>${icon('clock',14)}${clock(r.duration)} de registro GPS</span><span>${icon('sail',14)}${r.boats.length} barcos${isBackend(r)?` con GPS · ${r.source.fleetSize} en la flota`:''}</span></div></div><button class="button" data-action="export">${icon('download',16)}<span>Exportar resumen</span></button></section>
-  <div class="view-bar"><div class="view-tabs" role="tablist" aria-label="Vista de análisis"><button role="tab" aria-selected="${state.view==='analysis'}" data-action="analysis" class="${state.view==='analysis'?'active':''}">${icon('map',16)}Recorrido</button><button role="tab" aria-selected="${state.view==='compare'}" data-action="compare" class="${state.view==='compare'?'active':''}">${icon('compare',16)}Comparación</button><button role="tab" aria-selected="${state.view==='quality'}" data-action="quality" class="${state.view==='quality'?'active':''}">${icon('shield',16)}Calidad de datos</button></div><button class="view-note text-button" data-action="chart">${icon('chart',14)} Ver gráfico</button></div>
+  <div class="view-bar"><div class="view-tabs" role="tablist" aria-label="Vista de análisis"><button role="tab" aria-selected="${state.view==='analysis'}" data-action="analysis" class="${state.view==='analysis'?'active':''}">${icon('map',16)}Recorrido</button><button role="tab" aria-selected="${state.view==='compare'}" data-action="compare" class="${state.view==='compare'?'active':''}">${icon('compare',16)}Comparación</button><button role="tab" aria-selected="${state.view==='legs'}" data-action="legs" class="${state.view==='legs'?'active':''}">${icon('flag',16)}Resumen por pierna</button><button role="tab" aria-selected="${state.view==='quality'}" data-action="quality" class="${state.view==='quality'?'active':''}">${icon('shield',16)}Calidad de datos</button></div><button class="view-note text-button" data-action="chart" ${state.view==='legs'?'hidden':''}>${icon('chart',14)} Ver gráfico</button></div>
   ${isGpsOnly(r)?`<div class="gps-status-note" role="note"><strong>GPS y piernas disponibles.</strong> ${analysisIssue(r)?h(pendingExplanation(r)):'Los puestos, las ganancias y el viento quedan pendientes de confirmar una ceñida de referencia para esta regata.'}</div>`:''}<div class="metrics-row" id="metrics"></div>
   <div id="view-content"></div>
   <section class="timeline-card timeline-overview" aria-label="Controles de reproducción"><div class="timeline-top"><div class="play-buttons">${btn('restart','back','Volver al inicio')}<button class="play-button" data-action="play" id="play-button" aria-label="Reproducir">${icon('play',19)}</button><button class="speed-button" data-action="speed" aria-label="Cambiar velocidad de reproducción">${state.speed}×</button></div><div class="time-display"><strong id="time-current">${clock(state.time)}</strong><span>/ <span id="time-end">${clock(r.duration)}</span></span></div><div id="leg-indicator" class="leg-indicator"></div><span class="keyboard-hint"><kbd>espacio</kbd> para reproducir</span></div><label class="sr-only" for="timeline">Tiempo de la sesión, en segundos</label><input id="timeline" class="timeline" type="range" min="0" max="${r.duration}" step="1" value="${state.time}"/><div class="timeline-labels"><span id="range-start">00:00</span><span id="session-clock">Tiempo de registro GPS</span><span id="range-end">${clock(r.duration)}</span></div></section>
@@ -58,6 +60,8 @@ function render() {
   if(state.view==='analysis')renderAnalysis();
   if(state.view==='compare')renderComparison();
   if(state.view==='quality')renderQuality();
+  if(state.view==='legs')renderLegSummary();
+  for(const element of [$('#metrics'),$('.timeline-card'),$('#chart-section'),$('.gps-status-note')].filter(Boolean)) element.hidden=state.view==='legs';
   $('#timeline').addEventListener('input',event=>{state.playing=false;setTime(Number(event.target.value));});
   updateTimeBounds();updateDynamic();
 }
@@ -84,6 +88,16 @@ function renderMoments() {
 
 function renderComparison() {
   $('#view-content').innerHTML=`<section class="comparison-card"><div class="comparison-intro"><div><span class="eyebrow">LADO A LADO</span><h2>Distintos recorridos. El mismo instante.</h2><p>Compará hasta tres barcos seleccionándolos en la flota.</p></div><span class="subtle-badge">${state.selected.length} / 3 barcos</span></div><div id="comparison-grid" class="comparison-grid"></div><div class="comparison-note">${icon('info',16)} Las diferencias observadas describen el recorrido. No prueban el efecto de una decisión táctica.</div></section>`;
+}
+
+function renderLegSummary() {
+  if(!state.selected.includes(state.legReference))state.legReference=state.selected.includes(state.boatId)?state.boatId:state.selected[0];
+  $('#view-content').innerHTML=legSummaryHtml(race(),state.selected,state.legReference);
+  $('#leg-reference')?.addEventListener('change',event=>{
+    const open=[...document.querySelectorAll('[data-summary-leg][open]')].map(el=>el.dataset.summaryLeg);
+    state.legReference=event.target.value;renderLegSummary();
+    document.querySelectorAll('[data-summary-leg]').forEach(el=>{el.open=open.includes(el.dataset.summaryLeg);});
+  });
 }
 
 function renderQuality() {
@@ -148,7 +162,7 @@ function renderWind(r,p) {
 }
 
 function updateDynamic() {
-  if(!race()||state.view==='library')return;
+  if(!race()||['library','legs'].includes(state.view))return;
   const r=race(),b=boat(),p=current();
   let metrics=[{label:'Velocidad actual',value:number(p?.speedKnots),unit:'kn',foot:'Sobre el fondo',icon:'chart'},{label:`Ganancia · últimos ${gainHorizon(r)} s`,value:signed(p?.gainM),unit:finite(p?.gainM)?'m':'',foot:finite(p?.gainM)?(r.source.kind==='demo'?'Valor ilustrativo':`${isBackend(r)?'Rivales fijos':'Frente a la mediana'} · ${p.gainPeers??'—'} ${isBackend(r)?'rivales':'barcos'}`):'Sin dato para esta ventana',icon:'gain',tone:finite(p?.gainM)?(p.gainM>=0?'positive':'negative'):''},{label:'Rumbo GPS',value:number(p?.courseDeg,0),unit:finite(p?.courseDeg)?'°':'',foot:'Respecto del norte',icon:'wind'},{label:'Pierna actual',value:finite(p?.leg)?String(p.leg+1).padStart(2,'0'):'—',unit:'',foot:finite(p?.leg)?'Dentro del recorrido':'Fuera de piernas confirmadas',icon:'flag'}];
   if (isBackend(r)) {
@@ -193,7 +207,7 @@ function selectBoat(id) {
 }
 function activateRace(id) {
   if(!state.races.some(r=>r.id===id))return;
-  state.raceId=id;state.boatId=race().boats[0].id;state.selected=race().boats.slice(0,3).map(b=>b.id);state.time=Math.min(210,race().duration);state.leg=race().source.kind==='local'&&boat().points.some(p=>finite(p.leg))?'confirmed':'all';state.zoom=1;state.boatSearch='';state.chartMetric='speed';state.colorMode=boat().points.some(p=>finite(p.gainM))?'gain':'boat';state.playing=false;state.view='analysis';document.body.classList.remove('sidebar-open');shell();window.scrollTo(0,0);
+  state.raceId=id;state.legReference=null;state.boatId=race().boats[0].id;state.selected=race().boats.slice(0,3).map(b=>b.id);state.time=Math.min(210,race().duration);state.leg=race().source.kind==='local'&&boat().points.some(p=>finite(p.leg))?'confirmed':'all';state.zoom=1;state.boatSearch='';state.chartMetric='speed';state.colorMode=boat().points.some(p=>finite(p.gainM))?'gain':'boat';state.playing=false;state.view='analysis';document.body.classList.remove('sidebar-open');shell();window.scrollTo(0,0);
 }
 async function openRace(id) {
   const attempt=++raceLoadAttempt;
@@ -238,7 +252,13 @@ function showDialog(kind) {
 }
 
 document.addEventListener('click',event=>{
-  const target=event.target.closest('[data-action],[data-boat],[data-race],[data-time],[data-leg],[data-metric],[data-chart]');if(!target)return;
+  const target=event.target.closest('[data-action],[data-boat],[data-race],[data-time],[data-leg],[data-metric],[data-chart],[data-leg-replay]');if(!target)return;
+  if(target.dataset.legReplay!=null){
+    const index=Number(target.dataset.legReplay),id=target.dataset.replayBoat;
+    const time=legReplayTime(race(),id,index);if(time==null)return;
+    state.boatId=id;state.leg=String(index);state.time=time;state.playing=false;state.view='analysis';render();
+    $('#map-card').scrollIntoView({block:'start'});return;
+  }
   if(target.dataset.boat){selectBoat(target.dataset.boat);return;}
   if(target.dataset.race){openRace(target.dataset.race);return;}
   if(target.dataset.time){state.leg='all';state.playing=false;render();setTime(Number(target.dataset.time));return;}
@@ -248,7 +268,7 @@ document.addEventListener('click',event=>{
   const action=target.dataset.action;
   if(action==='retry'){connectSession();return;}
   if(action==='demo'){connectionAttempt++;useSession(demoSession);return;}
-  if(['analysis','library','compare','quality'].includes(action)){setView(action);return;}
+  if(['analysis','library','compare','quality','legs'].includes(action)){setView(action);return;}
   if(action==='play'){if(state.time>=timeBounds()[1])state.time=timeBounds()[0];state.playing=!state.playing;updateDynamic();}
   if(action==='restart'){state.playing=false;setTime(timeBounds()[0]);}
   if(action==='speed'){state.speed=({1:4,4:8,8:16,16:1})[state.speed];target.textContent=`${state.speed}×`;}
@@ -262,7 +282,12 @@ document.addEventListener('click',event=>{
   if(action==='close-dialog')$('#info-dialog').close();
   if(action==='choose-file')$('#file-input').click();
   if(action==='example')download('sail-data-demo.json',JSON.stringify(demoSession),'application/json');
-  if(action==='export'){download(`sail-data-${race().id.replace(/[^a-z0-9-]/gi,'')}-resumen.csv`,csvSummary(race(),state.selected),'text/csv;charset=utf-8');toast('Resumen exportado para los barcos seleccionados.');}
+  if(action==='export'){
+    const legs=state.view==='legs';
+    if(legs&&!race().legSummary){toast('Esta sesión todavía no tiene resumen por pierna.');return;}
+    download(`sail-data-${race().id.replace(/[^a-z0-9-]/gi,'')}-${legs?'piernas':'resumen'}.csv`,legs?legSummaryCsv(race(),state.selected,state.legReference):csvSummary(race(),state.selected),'text/csv;charset=utf-8');
+    toast('Resumen exportado para los barcos seleccionados.');
+  }
 });
 document.addEventListener('change',event=>{
   const id=event.target.dataset.select;if(!id)return;
@@ -272,7 +297,7 @@ document.addEventListener('change',event=>{
 });
 document.addEventListener('keydown',event=>{
   if(event.key==='Enter'&&event.target.matches('.map-boat')){selectBoat(event.target.dataset.boat);return;}
-  if(!race()||$('#info-dialog').open||event.target.closest('input,select,textarea,button')||state.view==='library')return;
+  if(!race()||$('#info-dialog').open||event.target.closest('input,select,textarea,button')||['library','legs'].includes(state.view))return;
   if(event.code==='Space'){event.preventDefault();state.playing=!state.playing;updateDynamic();}
   if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();state.playing=false;setTime(state.time+(event.key==='ArrowRight'?5:-5));}
 });

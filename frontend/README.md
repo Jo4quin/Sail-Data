@@ -1,5 +1,12 @@
 # Sail-Data · biblioteca de regatas y replay
 
+La pestaña **Resumen por pierna** compara duración, distancia medida, velocidad
+media, cobertura GPS y puesto de paso. Muestra las diferencias frente a un barco
+elegido y frente al primero de la clase, con acceso al replay y exportación CSV.
+La primera pierna se mide desde la señal de largada. Ver
+[definiciones, límites y actualización de bibliotecas](../docs/leg_summary.md).
+Para una biblioteca ya preparada: `npm run summarize:library`.
+
 La biblioteca permite abrir **99 regatas de 22 campeonatos**, con búsqueda y
 filtros por campeonato o disponibilidad. El análisis de **viento, puestos por
 pierna y ganancias** se puede ejecutar para todo el histórico, con la primera

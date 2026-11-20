@@ -1,0 +1,77 @@
+import { test, expect } from '@playwright/test';
+import { summarySession } from './fixtures/leg-summary.mjs';
+import { existsSync, readFileSync } from 'node:fs';
+
+test('leg summary compares both references, preserves expanded legs and opens the replay',async({page})=>{
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/api/catalog',r=>r.fulfill({status:404,json:{}}));
+  await page.route('**/api/session',r=>r.fulfill({json:summarySession()}));
+  await page.goto('/');
+  await page.getByRole('tab',{name:'Resumen por pierna',exact:true}).click();
+  await expect(page.locator('.leg-summary-card')).toHaveCount(2);
+  await expect(page.locator('#metrics')).toBeHidden();
+  await expect(page.locator('.timeline-card')).toBeHidden();
+  const first=page.locator('[data-summary-leg="0"]');
+  await expect(first).toContainText('80,0 %');
+  await expect(first).toContainText('Diferencia con Barco A');
+  const second=page.locator('[data-summary-leg="1"]');
+  await second.locator('summary').click();
+  await expect(second).toContainText('Recuperó 3,0 s');
+  await expect(second).toContainText('Recuperó 2,0 s');
+  await page.locator('#leg-reference').selectOption('b');
+  await expect(second).toHaveAttribute('open','');
+  await expect(second).toContainText('Diferencia con Barco B');
+  await expect(second).toContainText('Perdió 3,0 s');
+  const downloadEvent=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Exportar resumen',exact:true}).click();
+  expect((await downloadEvent).suggestedFilename()).toBe('sail-data-summary-race-piernas.csv');
+  await page.locator('[data-leg-replay="1"][data-replay-boat="b"]').click();
+  await expect(page.getByRole('tab',{name:'Recorrido',exact:true})).toHaveAttribute('aria-selected','true');
+  await expect(page.locator('[data-leg="1"]')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#timeline')).toHaveValue('12');
+  await expect(page.locator('#course-map svg')).toBeVisible();
+  await page.getByRole('tab',{name:'Resumen por pierna',exact:true}).click();
+  await page.setViewportSize({width:390,height:844});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await expect(page.locator('#leg-reference')).toBeVisible();
+  await page.screenshot({path:'.local/leg-summary-mobile.png',fullPage:true});
+  await page.setViewportSize({width:1440,height:1000});
+  await page.screenshot({path:'.local/leg-summary-desktop.png',fullPage:true});
+  expect(errors).toEqual([]);
+});
+
+test('old sessions explain unavailable summary while keeping replay usable',async({page})=>{
+  const session=summarySession();delete session.races[0].legSummary;
+  await page.route('**/api/catalog',r=>r.fulfill({status:404,json:{}}));
+  await page.route('**/api/session',r=>r.fulfill({json:session}));
+  await page.goto('/');
+  await page.getByRole('tab',{name:'Resumen por pierna',exact:true}).click();
+  await expect(page.locator('.leg-summary-panel')).toContainText('todavía no incluye');
+  await page.getByRole('tab',{name:'Recorrido',exact:true}).click();
+  await expect(page.locator('#course-map svg')).toBeVisible();
+});
+
+test('@real full library summary and replay use prepared race data',async({page})=>{
+  const path=new URL('../.local/catalog.json',import.meta.url);
+  test.skip(!existsSync(path),'Requires the prepared library');
+  const catalog=JSON.parse(readFileSync(path,'utf8'));
+  const session=JSON.parse(readFileSync(new URL(`../.local/library/${catalog.generation}/${catalog.defaultRaceId}.json`,import.meta.url),'utf8'));
+  const race=session.races[0];
+  test.skip(!race.legSummary,'Requires leg summaries');
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('/');
+  await page.locator(`[data-race="${race.id}"]`).click();
+  await page.getByRole('tab',{name:'Resumen por pierna',exact:true}).click();
+  const first=race.legSummary.boats.find(b=>b.boatId===race.boats[0].id).legs[0];
+  await expect(page.locator('.leg-summary-card').first()).toContainText(`${first.passageRank} / ${first.rankedBoats}`);
+  await expect(page.locator('#leg-reference option')).toHaveCount(3);
+  await page.screenshot({path:'.local/leg-summary-real.png',fullPage:true});
+  await page.setViewportSize({width:390,height:844});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.screenshot({path:'.local/leg-summary-real-mobile.png',fullPage:true,animations:'disabled'});
+  await page.setViewportSize({width:1440,height:1000});
+  await page.locator('[data-leg-replay="0"]').first().click();
+  await expect(page.locator('[data-leg="0"]')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#course-map svg')).toBeVisible();
+  expect(errors).toEqual([]);
+});

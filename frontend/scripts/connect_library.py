@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from export_silver import MAX_SESSION_BYTES, coordinates, digest, project, utc_string
 
+from sail_data.leg_summary import build_leg_summary
 from sail_data.pipeline import _read_control_blocks, process_race
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -39,7 +40,17 @@ def table(path):
         ]
 
 
-def gps_session(records, meta, boats, classes, source_hashes, active_count):
+def gps_session(
+    records,
+    meta,
+    boats,
+    classes,
+    source_hashes,
+    active_count,
+    *,
+    route=None,
+    passings=None,
+):
     """Display existing prepared observations; no inferred wind, ranks or gains."""
     valid = [r for r in records if coordinates(r) is not None]
     if not valid:
@@ -125,6 +136,11 @@ def gps_session(records, meta, boats, classes, source_hashes, active_count):
                 raceStartUtc=meta["race_start_utc"],
                 origin=dict(latitude=origin[0], longitude=origin[1]),
                 boats=output,
+                legSummary=build_leg_summary(
+                    records, meta=meta, boats=boats, route=route, passings=passings
+                )
+                if route is not None and passings is not None
+                else None,
                 marks=[],
                 controls=[],
                 wind=None,
@@ -269,6 +285,12 @@ def build_library(dataset, local):
                             grouped["classes.csv"][race_id],
                             hashes,
                             len(active),
+                            route=[
+                                r
+                                for r in grouped["routes.csv"][race_id]
+                                if r["route_id"] == meta["route_id"]
+                            ],
+                            passings=grouped["control_passings.csv"][race_id],
                         )
                         status = "gps_ready"
                     content = json.dumps(

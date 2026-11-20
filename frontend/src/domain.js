@@ -1,3 +1,5 @@
+import { validateLegSummary } from './leg-summary.js';
+
 export const PALETTE = ['#137a69', '#e49c48', '#6b76ba', '#d57983', '#4988ae', '#8c9c63', '#aa7955', '#6c9b94'];
 export const finite = value => typeof value === 'number' && Number.isFinite(value);
 export const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
@@ -89,6 +91,7 @@ export function validateSession(input) {
     return {
       id: race.id, name: String(race.name ?? 'Regata importada').slice(0,100), event: String(race.event ?? 'Sesión local').slice(0,150), date: String(race.date ?? '').slice(0,40), location: String(race.location ?? 'Recorrido local').slice(0,100), className: String(race.className ?? 'Vela').slice(0,50),
       startUtc: String(race.startUtc ?? '').slice(0,40), raceStartUtc: String(race.raceStartUtc ?? '').slice(0,40),
+      legSummary: validateLegSummary(race.legSummary),
       source: { kind: race.source.kind, label: String(race.source.label ?? 'Archivo local').slice(0,200), processingMode: String(race.source.processingMode ?? 'retrospective').slice(0,100), schema: String(race.source.schema ?? '').slice(0,100), backendCommit: String(race.source.backendCommit ?? '').slice(0,40), silverSha256: String(race.source.silverSha256 ?? '').slice(0,64), bronzeTelemetrySha256: String(race.source.bronzeTelemetrySha256 ?? '').slice(0,64), datasetGeneratedAt: String(race.source.datasetGeneratedAt ?? '').slice(0,40), datasetRaceCount: Number.isInteger(race.source.datasetRaceCount) ? race.source.datasetRaceCount : null, fleetSize: Number.isInteger(race.source.fleetSize) ? race.source.fleetSize : null, synchronizationSeconds: finite(race.source.synchronizationSeconds) ? race.source.synchronizationSeconds : null, samplingSeconds: finite(race.source.samplingSeconds) ? race.source.samplingSeconds : null },
       boats, marks, controls, windEstimates, backendWind, analysis:['gps-descriptive-1','backend-fleet-30s-v1','gps-prepared-v1'].includes(race.analysis?.version)?{version:race.analysis.version,description:String(race.analysis.description??'').slice(0,300),reference:race.analysis.reference&&Number.isInteger(race.analysis.reference.leg_index)&&race.analysis.reference.leg_index>=0?{leg_index:race.analysis.reference.leg_index,confirmation:String(race.analysis.reference.confirmation??'').slice(0,500)}:null}:null, duration: Math.max(...boats.map(b => b.points.at(-1).t)),
       wind: race.source.kind === 'demo' && finite(race.wind?.axisDeg) ? { axisDeg: race.wind.axisDeg, status: 'demo' } : null,

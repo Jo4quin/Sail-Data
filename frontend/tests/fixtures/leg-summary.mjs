@@ -1,0 +1,5 @@
+export function summarySession() {
+  const base = Date.parse('2026-01-01T12:00:00Z');
+  const leg = (index,start,end,rank,gap,change,coverage=1)=>({leg:index,fromLabel:index?'Boya 1':'Largada',toLabel:index?'Llegada':'Boya 1',startMs:base+start*1000,endMs:base+end*1000,durationS:end-start,observedS:(end-start)*coverage,coverage,distanceM:(end-start)*coverage*2,meanSpeedKnots:2*3600/1852,passageRank:rank,rankedBoats:2,leaderGapS:gap,leaderGapChangeS:change,status:coverage===1?'complete':'partial_gps'});
+  return {schemaVersion:1,races:[{id:'summary-race',name:'Regata de prueba',source:{kind:'local'},startUtc:new Date(base).toISOString(),raceStartUtc:new Date(base).toISOString(),boats:['a','b'].map((id,i)=>({id,name:i?'Barco B':'Barco A',sail:id,points:[0,5,10,15,20].map(t=>({t,x:t*2,y:i*10,leg:t<10?0:1,speedKnots:4}))})),legSummary:{version:'leg-summary-1',firstLegStart:'gun',maxGpsGapS:10,boats:[{boatId:'a',classId:'c',legs:[leg(0,0,10,1,0,0),leg(1,10,20,2,1,1)]},{boatId:'b',classId:'c',legs:[leg(0,0,12,2,2,2,.8),leg(1,12,19,1,0,-2)]}]}}]};
+}
