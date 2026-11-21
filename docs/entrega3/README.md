@@ -4,6 +4,26 @@ Auditoría del 21/11/2026. Esta lista conserva el orden acordado por Joaquín y
 Julia. Es un registro de evidencia y trabajo pendiente; no declara terminada la
 entrega ni aprueba cambios de alcance.
 
+## Lista para ir cerrando de a un punto
+
+- [x] **1. Revisar el PRD y explicar la evolución:** matriz y registro de cambios
+  documentados. Los requisitos faltantes conservan su estado pendiente.
+- [ ] **2. Ciclo de vida y preparación cloud.**
+- [ ] **3. Requisitos no funcionales, observabilidad y operación.**
+- [ ] **4. Entrenamiento reproducible, actualización y serving del modelo.**
+- [ ] **5. Arranque local del sistema completo.**
+- [ ] **6. ADRs de las decisiones de esta etapa.**
+- [ ] **7. SRD con ML, serving y monitoreo.**
+
+El cierre del punto 1 es documental: se revisaron todos los requisitos y se
+explicaron las decisiones existentes. No significa que todos esos requisitos
+ya estén implementados. Los cambios técnicos tienen sus fuentes; los alcances
+limitados de los pilotos y los faltantes no se convierten en recortes del MVP.
+
+La prioridad siguiente es el punto 2. Si necesita un componente aún no entregado
+(por ejemplo el modelo definitivo), se avanza con lo independiente y se conserva
+la dependencia explícita, sin marcar el punto completo.
+
 ## Versiones revisadas
 
 | Parte | Versión publicada | Situación al revisar |
@@ -20,27 +40,37 @@ Las pruebas individuales tampoco prueban su combinación. Antes de la entrega
 hay que elegir un único commit y ejecutar sobre él el procedimiento final.
 
 La [matriz del PRD](requisitos.md) identifica requisitos, evidencia y diferencias.
+El [registro de evolución](cambios-prd.md) explica por qué se tomaron las decisiones
+ya documentadas y proporciona un texto para incorporar al SRD.
 La [revisión técnica](revision-prs.md) registra qué se probó y qué no.
 
 ## 1. Revisar el PRD original y justificar los cambios
 
-**Estado: matriz preparada; decisiones de alcance pendientes.**
+**Estado: revisión documental completada el 21/11/2026.**
 
 - [x] Localizar y leer el PRD/Roadmap de Entrega 1, de Joaquín y Julia.
 - [x] Mapear sus once requisitos imprescindibles y siete no funcionales.
 - [x] Identificar diferencias: predicción sin acción, primera ceñida a 30 s,
   muestra de corrección de dos regatas y validación pendiente del viento.
-- [ ] Acordar qué se implementará y qué recorte se justificará; registrar motivo,
-  impacto y responsable de aceptación. No convertir un pendiente en un recorte
-  aprobado solo porque está documentado.
-- [ ] Confirmar con la cátedra el tratamiento de cambios en los imprescindibles
-  cuando corresponda. La contingencia del PRD para un predictor sin mejora no
-  equivale por sí sola a una aceptación docente de la entrega final.
+- [x] Explicar las decisiones existentes con sus ADRs/documentación, distinguiendo
+  refinamientos técnicos, alcances de piloto y requisitos aún pendientes.
+- [x] Mantener los imprescindibles originales mientras no exista un cambio de
+  alcance acordado; no declarar recortes en nombre del equipo o la cátedra.
+- [x] Asignar cada pendiente a los puntos de ejecución/verificación 2–7.
+- [x] Preparar el texto de evolución para el SRD y el formato para documentar
+  cualquier cambio de alcance que se acuerde después.
 
 El PRD 3.5 propone relacionar estado **y acción** con ganancia futura y comparar
 acciones. El piloto publicado predice ganancia, sin una entrada de acción ni una
-comparación de alternativas. También faltan la confianza calibrada del viento y
-su validación; soporte y antigüedad son diagnósticos, no confianza validada.
+comparación de alternativas. Esa capacidad sigue pendiente en el punto 4. El PRD
+también pide una medida de confianza y validar el viento; definir y verificar esa
+medida queda en el punto 3. No exige literalmente un intervalo probabilístico
+calibrado: ese formato no se impone como requisito nuevo.
+
+Si luego se decide retirar un imprescindible, se reabre su fila para registrar
+el motivo, el impacto y quién lo acordó, además del tratamiento docente cuando
+corresponda. La contingencia del PRD para un predictor sin mejora no equivale por
+sí sola a una aceptación docente de la entrega final.
 
 ## 2. Completar el ciclo de vida y demostrar preparación cloud
 
@@ -70,6 +100,9 @@ con cambiar la dirección de escucha para declarar listo un servicio compartido.
 - [x] Registrar criterios originales y evidencia disponible en la matriz.
 - [x] Verificar integridad de datos, repetición local y ausencia de resultados
   inventados para las regatas del ensayo.
+- [ ] Definir y verificar la medida de confianza del viento y ejecutar su
+  protocolo de validación. Registrar qué significa y qué evidencia la sostiene;
+  los conteos y la antigüedad no demuestran por sí solos exactitud física.
 - [ ] Medir tiempo y memoria con una muestra representativa de 50–100 regatas;
   los tiempos de dos regatas no acreditan esa capacidad.
 - [ ] Agregar salud del proceso y disponibilidad de datos/modelo, errores y
@@ -97,6 +130,9 @@ batch actuales aportan trazabilidad, pero no cubren todo ese circuito.
   aún está local. No reemplazarlo ni seleccionar otro modelo en su nombre.
 - [ ] Fijar el modelo candidato, su objetivo, alcance, features, semilla cuando
   corresponda, partición, dependencias y comparación de referencia.
+- [ ] Cubrir la entrada de acción y comparación de alternativas del PRD 3.5,
+  o registrar expresamente un cambio de alcance acordado. Comparar predicciones
+  condicionadas a acciones no acredita por sí solo causalidad.
 - [ ] Entregar el conjunto de entrenamiento o un acceso reproducible, con hashes,
   además de la muestra pequeña para abrir la app.
 - [ ] Repetir entrenamiento con la misma configuración y verificar predicciones,
@@ -179,13 +215,16 @@ selección de rivales, puestos, ganancias ni detección de maniobras.
 Joaquín indicó que estaba trabajando en el SRD. Esta auditoría entrega insumos
 para ese documento; no crea una segunda especificación que compita con él.
 
-## Orden de ejecución propuesto
+## Cómo avanzar y tachar
 
-1. Revisar/integrar los PR abiertos y ubicar el modelo de árboles; resolver los
-   recortes de alcance usando la matriz (puntos 1 y 4).
-2. Fijar contrato del modelo y completar serving más un arranque único (4 y 5).
-3. Agregar operación/monitoreo y demostrar empaquetado/despliegue (2 y 3).
-4. Actualizar ADRs y SRD en cada cambio, no al final (6 y 7).
+Se conserva el orden 1–7. La siguiente tarea es el punto 2: partir del trabajo
+de reproducción del #13, preparar el empaquetado y automatizar su verificación.
+Lo que dependa de integrar otros PR o del modelo definitivo queda identificado
+y abierto hasta verificarlo; no bloquea las tareas independientes.
+
+Al completar implementación y evidencia de un punto, se marca su casilla.
+Los ADRs y el SRD reciben los cambios correspondientes durante el trabajo;
+los puntos 6 y 7 cierran su revisión conjunta sobre la versión integrada.
 
 La entrega se cierra con una ejecución de punta a punta del commit acordado y
 evidencia por requisito, no sumando checks de ramas incompatibles.
