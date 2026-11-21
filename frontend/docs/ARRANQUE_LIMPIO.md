@@ -1,5 +1,9 @@
 # Reproducir Sail-Data desde un clon limpio
 
+> **Preparación para `develop`.** El ensayo usa el resumen por pierna y las
+> maniobras del [PR #10](https://github.com/Jo4quin/Sail-Data/pull/10). Quedan
+> pendientes la distribución remota del paquete y la validación en otra computadora.
+
 Este procedimiento usa un paquete de **datos reales de entrada**, sin sesiones,
 cachés ni resultados precalculados. Prepara GPS y piernas, viento/puestos/ganancias,
 resumen por pierna y maniobras; verifica los resultados y construye la aplicación.
@@ -8,9 +12,9 @@ Race 6 y Irish National Optimist Championships 2026 Junior R9.
 
 ## 1. Obtener código y paquete
 
-El equipo debe entregar al evaluador:
+Para repetir el ensayo, el equipo debe compartir:
 
-- Acceso al repositorio y el SHA exacto de la entrega, integrado en `main`.
+- Acceso al repositorio y el SHA exacto del código que se desea verificar.
 - `sail-data-poc-v1.zip`, distribuido por separado del repositorio.
 - Esta guía y el enlace al video de la entrega.
 
@@ -20,12 +24,12 @@ El paquete local se genera en `output/reproduction/sail-data-poc-v1.zip`.
 No hay todavía una ubicación remota publicada. El ZIP puede entregarse por el
 canal privado acordado o descargarse de S3 como se explica más abajo.
 
-Clonar y seleccionar la versión entregada (reemplazar `SHA_ENTREGA`):
+Clonar y seleccionar la versión del ensayo (reemplazar `SHA_DEL_ENSAYO`):
 
 ```sh
 git clone https://github.com/Jo4quin/Sail-Data.git Sail-Data
 cd Sail-Data
-git checkout SHA_ENTREGA
+git checkout SHA_DEL_ENSAYO
 ```
 
 Se necesitan Python 3.12 o posterior, Node.js 22.16 o posterior (recomendado: 24),
