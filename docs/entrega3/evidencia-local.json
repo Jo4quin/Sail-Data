@@ -1,0 +1,441 @@
+{
+  "schemaVersion": 1,
+  "auditDate": "2026-11-21",
+  "scope": "Local review of published PR heads; no merge, cloud deployment or new full-history training.",
+  "prd": {
+    "filename": "Entrega1_PRD_Roadmap_revisado_Google_Docs.pdf",
+    "sha256": "6f1a19756d371e14c409dbe544893292015198dce236237d067c4fa89a504ed6",
+    "pages": 4
+  },
+  "reviewedHeads": {
+    "main": "4e06e083c89ca798c7edb32d0c945efb70fcf276",
+    "10": "c1ba2a6907e978dac71012951c3f9da55b70b2aa",
+    "11": "436a07e3221a67032deb3eeca8bfb29da66dd7e5",
+    "12": "d669972c9e286bb983bb4e7f7cde77bdd9d31963",
+    "13": "ca84dfd5627ccbb553df606d3ce3e3783c2f79ba",
+    "14": "c27f606ce0faec6deceaee0d1cfd70b90b7b09a5"
+  },
+  "reproduction": {
+    "checkoutType": "clean isolated git worktree; shared Git objects, fresh venv/node_modules/data",
+    "firstRun": {
+      "artifacts": {
+        "6258aa40-7b55-013f-6a2f-04421a259aad.json": "93cf1dd325fe6e6f5b02daf11cd4e927f8cd3ea9a7b230a0c3a2aa3fa8ad456a",
+        "6258aa40-7b55-013f-6a2f-04421a259aad.maneuvers.json": "ea7a9e312f15bda33376be68889e7121cfce91d9b0258b0f53ce557f9f205386",
+        "d336b280-786c-013f-5e61-04421a259aad.json": "bc42968ee2d502b77a8172378512d7d5d916ad5f7f5b16ee30c798202eff0034",
+        "d336b280-786c-013f-5e61-04421a259aad.maneuvers.json": "c6c8aee7b56f2e3d4c62b35cf2bc226ad98bf501ce2e42d8c421146487a98ff2"
+      },
+      "browser_verified": true,
+      "bundle_sha256": "e9b0f777f3f89f3ae6f211a0d803b63035456a087ec91270ec1ffd4f0523e40c",
+      "commit": "ca84dfd5627ccbb553df606d3ce3e3783c2f79ba",
+      "counts": {
+        "analysis_ready": 2,
+        "gps_ready": 0,
+        "unavailable": 0
+      },
+      "runtime": {
+        "node": "v24.15.0",
+        "platform": "macOS-27.2.1-arm64-arm-64bit",
+        "python": "3.12.16"
+      },
+      "schemaVersion": 1,
+      "source_sha256": {
+        "frontend/config/reproduction-bundle.json": "308f322cd4648ea966fd581e5ad141a1e6cf4bd2c3ea71721ec4a4b8c5686e40",
+        "frontend/config/upwind-references.json": "2eb5efcdf4a2c8222d10bd5610f7e43b5538d9461d76a603e73f5763039a9a04",
+        "frontend/index.html": "8ce22af8de760f8ec38ba137c3626bf6befe2b53a0d0b6e9208e66e94171d512",
+        "frontend/package-lock.json": "878cfaec3c59a61ca593491691aee9e68457d58ba8057febc9e4c15122eb6faf",
+        "frontend/package.json": "a6e8926e61c2bac3b76b9148ae04ae7379286cc101e34b95862640c651427d73",
+        "frontend/playwright.reproduction.config.mjs": "545aa2618491f4348962ddef2847caf4c9e1b483b87b2b95e2edaad81cc78a6d",
+        "frontend/scripts/analytics.py": "b4f34b0288c2c510fd4aa1238b95d74a460e3745aa3d045d2b5f25ca6e7a7a7d",
+        "frontend/scripts/analyze_library.py": "783976b53cb57ea7f7970d50f3ed22907e982fb6b6f32b54ffca61fcdeec7fce",
+        "frontend/scripts/backend_replay.py": "784c84bc94e50b04e85196ac743fe8aa8be633f66fe562127e3b52bce991c813",
+        "frontend/scripts/build.mjs": "16a82d100c795aa9b273bd90a9b9a523e7a0c5efde0c56cfe7d49f60f7dc0142",
+        "frontend/scripts/connect_backend.py": "1e14b837bb2acc16fa4648d77bc29eac5052f3bf26787a5307ac3b772e0e0999",
+        "frontend/scripts/connect_data.py": "3eb338cce49cc993837ca8a72666c553164fda6f214eb2d3c7411f27a22ce2c5",
+        "frontend/scripts/connect_library.py": "c8d6ee2258f1be572fae2b9757c836b5a977264ee28e186ed29f6cc4eb1c9656",
+        "frontend/scripts/data_bundle.py": "a0ed75a3ef758f04ebc50195fbaa9a70eb139f0f8e07902a8ddc5f7778ca9123",
+        "frontend/scripts/export_silver.py": "51ede4d060722b6b9b540a85d3dbee59252f0ed69e4a3ed7283fe7d14cd70f60",
+        "frontend/scripts/library_api.mjs": "d8ccfe7815a256e722a94d5088f5d7101c4686be88fb04b45310d05b72c77ada",
+        "frontend/scripts/prepare_maneuvers.py": "43e6199db2d843dbbafc8f567f338aebbd358c03ac45f0886c72c85459092204",
+        "frontend/scripts/reproduce.py": "89d4e3a497ef694f19ccc1ee4b69a0117c2dc5877211f034440c6ed5babf50cb",
+        "frontend/scripts/review_api.mjs": "8bd636a20e1f78fbae7d0158794d9748c729071cf79ed2cafc4c8959e0206cdd",
+        "frontend/scripts/serve.mjs": "6f46f35d1293e25b5d2f4a5a598c7a297b650ece01dd116afe1418e2538b68fc",
+        "frontend/scripts/summarize_library.py": "97da5dc5df965d964c71b44245e9c3812fd4a5d4e39c64b421d1cdda0794d7e0",
+        "frontend/scripts/test-real.mjs": "99d830ad5b375b8ab3b60a4e3e4c6dd546d22f3a72250bc118199e1210af42b9",
+        "frontend/scripts/verify_backend.py": "c7e45b0ecd408315b71e1bb4e979c4c2379b687fcbc53fdabd6c5b02327be870",
+        "frontend/scripts/verify_connection.py": "3804e244adc1c67110f58612850b828ccca57b8c527d64e335ba275b60848e94",
+        "frontend/scripts/verify_library.mjs": "b8d7b46b3a2b9b16b043218d085f994cbed716233b6a6fa9d36fe877df1b438c",
+        "frontend/scripts/verify_library_analysis.py": "0792f5abd90e3a26f5c802e2664cc552fb9de8f40ffffd2cc54f9d0cf5214d23",
+        "frontend/src/app.js": "8b44b1d1e83c7090c9ffdd7a7fa2f241ca3918006f945603b53136694993752c",
+        "frontend/src/catalog.js": "da1755d583c7aacfc94871338e714273c6b44b30eff7bbdee9b2fd095701cbd0",
+        "frontend/src/demo.js": "465fe8a286a541f232cf9cda538596598820735b358c9176187ef0f01c290c66",
+        "frontend/src/domain.js": "197f6dfa3811079d520c90eb70a6f4c4fb63984ba0383926c3b521818158023a",
+        "frontend/src/icons.js": "289b442fac3d7585f112242394a8fd91d358fad93072d0f7545c81ba75575538",
+        "frontend/src/leg-summary-view.js": "1a50d5f993bb75ee6d12b77347a2526bd09ce5c706739565e5223bde5f28a219",
+        "frontend/src/leg-summary.js": "7201f1eaeb2d9eb4ddcad0c4377b8efd983256511a75685ebe9a16551b4e6edd",
+        "frontend/src/maneuver-ui.js": "4aeaf5d74ea5419feaf206aa2ab40605472a14e6b209df579f8cdf9552e1b7ef",
+        "frontend/src/maneuvers.js": "cba46f698342dd50cfacb1837a5431e9b554d77e05ae759da81a0c86d43664dc",
+        "frontend/src/review.js": "7c6e48a62ad30cd72fa26730873ac6fbd33f9c3354bfe3fbd1bd82a641d6d924",
+        "frontend/src/session.js": "38b23f2de77c13464237ce43d8a012d69adcab487fa402f120c90feda81e983f",
+        "frontend/src/styles.css": "b1ee91259cb588f61db470b31c9104e6ffd6099b4af5b6015248258530f06eca",
+        "frontend/src/visuals.js": "7bbca4315b8bc4220a916196f27f659893d25544cf756ebb1c8dd4091567c32a",
+        "frontend/tests/reproduction.e2e.mjs": "4023bca9f7fe6947d984b254d05f41e05e5ee7146c54d1a874782f11ee010664",
+        "requirements-dev.txt": "effc0f2f33d038f11c32d30c9e64b5ed0db200c9672c4e4391daf1ad0e7b5950",
+        "sail_data/__init__.py": "52aefd3ae203196d0c008e3b26aecdc19fd6fda0cdfdfe7b9b05820a25f22daf",
+        "sail_data/cleaning.py": "795db39031f38dcb845790926711940a055f3abacc2121a0c39cc27809df9a67",
+        "sail_data/control_estimation.py": "6724cf9d998e64307b72bb69c4a9fac42224082fd87f42a49a1eddc67b45feb6",
+        "sail_data/control_review.py": "2a97443f46a77c4ec0213c76f531fd0157b5965925820c02ae667bb86a930823",
+        "sail_data/course_geometry.py": "a9a24aae08a3b2ee69d81b57c2f044cc65cda54365c83d5d4a836396d1390e0e",
+        "sail_data/diagnostics.py": "b879a4f060b1f532fcd2975682f649458c958c367d11ef20904a8bff5044b47d",
+        "sail_data/fleet_ranking.py": "bad092011b69f2856b2b4cc0b9c9ccd182d46fabec7b5740009add37b7370134",
+        "sail_data/gps.py": "ee2b3b98c908e9dbf7794f18830dad1e3320e96d370f229daa4079572a199a99",
+        "sail_data/leg_summary.py": "b1a38e3fe145e9891e6aa505007bcd7c8ceb93d175bdabe278973f0f2fb33fa9",
+        "sail_data/leg_types.py": "d26e3eea0920bc9a590b5c4abf8eb25fbfadcf2efeac1c38e6045d5563dadc22",
+        "sail_data/legs.py": "7e0308e674ad65d80cdfed94a634a0f13552ec02d884b57adff6f84ee1a4218e",
+        "sail_data/maneuvers.py": "169074ea449f133968b5fbff7fc227cbcaf2af8eccf1549eb7b39f8530969f48",
+        "sail_data/normalization.py": "8aec3a5fc979cc6e89e3aff6e78892acbb59ebba1e143182a3bb7995f41455bb",
+        "sail_data/pipeline.py": "d21fcf4a0e4234f5c77dfafeeafeb6735597e898d72a2abb4ec68dc7fdf85cf7",
+        "sail_data/ranking.py": "324856a48066d72d3946b278b5f69f25c6407abf4d399bde5dedd342c3a2d7a3",
+        "sail_data/relative_gain.py": "5dc67b16bfd8bfd8b6ebcf32da2471f187e7a9c3097aa3d4c3506c8b729c61c4",
+        "sail_data/synchronization.py": "5420a9f040bc3f9394bc028e6e1421ecb475817cc84d46578ed8aa237a087f13",
+        "sail_data/wind.py": "924917089a29756bddc96c54293c25a81c858b370f748e98be77d4730db0bc16",
+        "sail_data/wind_baseline.py": "a77dce686cf8d000be776e45c918c19705f027604a34e23134e9d5c085a9d424"
+      },
+      "stages": {
+        "extract": {
+          "seconds": 0
+        },
+        "fleet_analysis": {
+          "seconds": 44.92
+        },
+        "gps_and_legs": {
+          "seconds": 6.26
+        },
+        "maneuvers": {
+          "seconds": 8.74
+        }
+      }
+    },
+    "repeatRun": {
+      "artifacts": {
+        "6258aa40-7b55-013f-6a2f-04421a259aad.json": "93cf1dd325fe6e6f5b02daf11cd4e927f8cd3ea9a7b230a0c3a2aa3fa8ad456a",
+        "6258aa40-7b55-013f-6a2f-04421a259aad.maneuvers.json": "ea7a9e312f15bda33376be68889e7121cfce91d9b0258b0f53ce557f9f205386",
+        "d336b280-786c-013f-5e61-04421a259aad.json": "bc42968ee2d502b77a8172378512d7d5d916ad5f7f5b16ee30c798202eff0034",
+        "d336b280-786c-013f-5e61-04421a259aad.maneuvers.json": "c6c8aee7b56f2e3d4c62b35cf2bc226ad98bf501ce2e42d8c421146487a98ff2"
+      },
+      "browser_verified": false,
+      "bundle_sha256": "e9b0f777f3f89f3ae6f211a0d803b63035456a087ec91270ec1ffd4f0523e40c",
+      "commit": "ca84dfd5627ccbb553df606d3ce3e3783c2f79ba",
+      "counts": {
+        "analysis_ready": 2,
+        "gps_ready": 0,
+        "unavailable": 0
+      },
+      "runtime": {
+        "node": "v24.15.0",
+        "platform": "macOS-27.2.1-arm64-arm-64bit",
+        "python": "3.12.16"
+      },
+      "schemaVersion": 1,
+      "source_sha256": {
+        "frontend/config/reproduction-bundle.json": "308f322cd4648ea966fd581e5ad141a1e6cf4bd2c3ea71721ec4a4b8c5686e40",
+        "frontend/config/upwind-references.json": "2eb5efcdf4a2c8222d10bd5610f7e43b5538d9461d76a603e73f5763039a9a04",
+        "frontend/index.html": "8ce22af8de760f8ec38ba137c3626bf6befe2b53a0d0b6e9208e66e94171d512",
+        "frontend/package-lock.json": "878cfaec3c59a61ca593491691aee9e68457d58ba8057febc9e4c15122eb6faf",
+        "frontend/package.json": "a6e8926e61c2bac3b76b9148ae04ae7379286cc101e34b95862640c651427d73",
+        "frontend/playwright.reproduction.config.mjs": "545aa2618491f4348962ddef2847caf4c9e1b483b87b2b95e2edaad81cc78a6d",
+        "frontend/scripts/analytics.py": "b4f34b0288c2c510fd4aa1238b95d74a460e3745aa3d045d2b5f25ca6e7a7a7d",
+        "frontend/scripts/analyze_library.py": "783976b53cb57ea7f7970d50f3ed22907e982fb6b6f32b54ffca61fcdeec7fce",
+        "frontend/scripts/backend_replay.py": "784c84bc94e50b04e85196ac743fe8aa8be633f66fe562127e3b52bce991c813",
+        "frontend/scripts/build.mjs": "16a82d100c795aa9b273bd90a9b9a523e7a0c5efde0c56cfe7d49f60f7dc0142",
+        "frontend/scripts/connect_backend.py": "1e14b837bb2acc16fa4648d77bc29eac5052f3bf26787a5307ac3b772e0e0999",
+        "frontend/scripts/connect_data.py": "3eb338cce49cc993837ca8a72666c553164fda6f214eb2d3c7411f27a22ce2c5",
+        "frontend/scripts/connect_library.py": "c8d6ee2258f1be572fae2b9757c836b5a977264ee28e186ed29f6cc4eb1c9656",
+        "frontend/scripts/data_bundle.py": "a0ed75a3ef758f04ebc50195fbaa9a70eb139f0f8e07902a8ddc5f7778ca9123",
+        "frontend/scripts/export_silver.py": "51ede4d060722b6b9b540a85d3dbee59252f0ed69e4a3ed7283fe7d14cd70f60",
+        "frontend/scripts/library_api.mjs": "d8ccfe7815a256e722a94d5088f5d7101c4686be88fb04b45310d05b72c77ada",
+        "frontend/scripts/prepare_maneuvers.py": "43e6199db2d843dbbafc8f567f338aebbd358c03ac45f0886c72c85459092204",
+        "frontend/scripts/reproduce.py": "89d4e3a497ef694f19ccc1ee4b69a0117c2dc5877211f034440c6ed5babf50cb",
+        "frontend/scripts/review_api.mjs": "8bd636a20e1f78fbae7d0158794d9748c729071cf79ed2cafc4c8959e0206cdd",
+        "frontend/scripts/serve.mjs": "6f46f35d1293e25b5d2f4a5a598c7a297b650ece01dd116afe1418e2538b68fc",
+        "frontend/scripts/summarize_library.py": "97da5dc5df965d964c71b44245e9c3812fd4a5d4e39c64b421d1cdda0794d7e0",
+        "frontend/scripts/test-real.mjs": "99d830ad5b375b8ab3b60a4e3e4c6dd546d22f3a72250bc118199e1210af42b9",
+        "frontend/scripts/verify_backend.py": "c7e45b0ecd408315b71e1bb4e979c4c2379b687fcbc53fdabd6c5b02327be870",
+        "frontend/scripts/verify_connection.py": "3804e244adc1c67110f58612850b828ccca57b8c527d64e335ba275b60848e94",
+        "frontend/scripts/verify_library.mjs": "b8d7b46b3a2b9b16b043218d085f994cbed716233b6a6fa9d36fe877df1b438c",
+        "frontend/scripts/verify_library_analysis.py": "0792f5abd90e3a26f5c802e2664cc552fb9de8f40ffffd2cc54f9d0cf5214d23",
+        "frontend/src/app.js": "8b44b1d1e83c7090c9ffdd7a7fa2f241ca3918006f945603b53136694993752c",
+        "frontend/src/catalog.js": "da1755d583c7aacfc94871338e714273c6b44b30eff7bbdee9b2fd095701cbd0",
+        "frontend/src/demo.js": "465fe8a286a541f232cf9cda538596598820735b358c9176187ef0f01c290c66",
+        "frontend/src/domain.js": "197f6dfa3811079d520c90eb70a6f4c4fb63984ba0383926c3b521818158023a",
+        "frontend/src/icons.js": "289b442fac3d7585f112242394a8fd91d358fad93072d0f7545c81ba75575538",
+        "frontend/src/leg-summary-view.js": "1a50d5f993bb75ee6d12b77347a2526bd09ce5c706739565e5223bde5f28a219",
+        "frontend/src/leg-summary.js": "7201f1eaeb2d9eb4ddcad0c4377b8efd983256511a75685ebe9a16551b4e6edd",
+        "frontend/src/maneuver-ui.js": "4aeaf5d74ea5419feaf206aa2ab40605472a14e6b209df579f8cdf9552e1b7ef",
+        "frontend/src/maneuvers.js": "cba46f698342dd50cfacb1837a5431e9b554d77e05ae759da81a0c86d43664dc",
+        "frontend/src/review.js": "7c6e48a62ad30cd72fa26730873ac6fbd33f9c3354bfe3fbd1bd82a641d6d924",
+        "frontend/src/session.js": "38b23f2de77c13464237ce43d8a012d69adcab487fa402f120c90feda81e983f",
+        "frontend/src/styles.css": "b1ee91259cb588f61db470b31c9104e6ffd6099b4af5b6015248258530f06eca",
+        "frontend/src/visuals.js": "7bbca4315b8bc4220a916196f27f659893d25544cf756ebb1c8dd4091567c32a",
+        "frontend/tests/reproduction.e2e.mjs": "4023bca9f7fe6947d984b254d05f41e05e5ee7146c54d1a874782f11ee010664",
+        "requirements-dev.txt": "effc0f2f33d038f11c32d30c9e64b5ed0db200c9672c4e4391daf1ad0e7b5950",
+        "sail_data/__init__.py": "52aefd3ae203196d0c008e3b26aecdc19fd6fda0cdfdfe7b9b05820a25f22daf",
+        "sail_data/cleaning.py": "795db39031f38dcb845790926711940a055f3abacc2121a0c39cc27809df9a67",
+        "sail_data/control_estimation.py": "6724cf9d998e64307b72bb69c4a9fac42224082fd87f42a49a1eddc67b45feb6",
+        "sail_data/control_review.py": "2a97443f46a77c4ec0213c76f531fd0157b5965925820c02ae667bb86a930823",
+        "sail_data/course_geometry.py": "a9a24aae08a3b2ee69d81b57c2f044cc65cda54365c83d5d4a836396d1390e0e",
+        "sail_data/diagnostics.py": "b879a4f060b1f532fcd2975682f649458c958c367d11ef20904a8bff5044b47d",
+        "sail_data/fleet_ranking.py": "bad092011b69f2856b2b4cc0b9c9ccd182d46fabec7b5740009add37b7370134",
+        "sail_data/gps.py": "ee2b3b98c908e9dbf7794f18830dad1e3320e96d370f229daa4079572a199a99",
+        "sail_data/leg_summary.py": "b1a38e3fe145e9891e6aa505007bcd7c8ceb93d175bdabe278973f0f2fb33fa9",
+        "sail_data/leg_types.py": "d26e3eea0920bc9a590b5c4abf8eb25fbfadcf2efeac1c38e6045d5563dadc22",
+        "sail_data/legs.py": "7e0308e674ad65d80cdfed94a634a0f13552ec02d884b57adff6f84ee1a4218e",
+        "sail_data/maneuvers.py": "169074ea449f133968b5fbff7fc227cbcaf2af8eccf1549eb7b39f8530969f48",
+        "sail_data/normalization.py": "8aec3a5fc979cc6e89e3aff6e78892acbb59ebba1e143182a3bb7995f41455bb",
+        "sail_data/pipeline.py": "d21fcf4a0e4234f5c77dfafeeafeb6735597e898d72a2abb4ec68dc7fdf85cf7",
+        "sail_data/ranking.py": "324856a48066d72d3946b278b5f69f25c6407abf4d399bde5dedd342c3a2d7a3",
+        "sail_data/relative_gain.py": "5dc67b16bfd8bfd8b6ebcf32da2471f187e7a9c3097aa3d4c3506c8b729c61c4",
+        "sail_data/synchronization.py": "5420a9f040bc3f9394bc028e6e1421ecb475817cc84d46578ed8aa237a087f13",
+        "sail_data/wind.py": "924917089a29756bddc96c54293c25a81c858b370f748e98be77d4730db0bc16",
+        "sail_data/wind_baseline.py": "a77dce686cf8d000be776e45c918c19705f027604a34e23134e9d5c085a9d424"
+      },
+      "stages": {
+        "extract": {
+          "seconds": 0
+        },
+        "fleet_analysis": {
+          "seconds": 44.72
+        },
+        "gps_and_legs": {
+          "seconds": 6.48
+        },
+        "maneuvers": {
+          "seconds": 8.59
+        }
+      }
+    },
+    "identicalSourceHashes": true,
+    "identicalArtifacts": true,
+    "crossPlatformBinaryEqualityClaimed": false
+  },
+  "tests": {
+    "backend_10_13": 379,
+    "adapters_13": 38,
+    "node_10_13": 22,
+    "browser_synthetic_10_13": 10,
+    "browser_real_13": 1,
+    "backend_and_pilot_11": 375,
+    "node_12": 12,
+    "browser_synthetic_12": 7
+  },
+  "modelArtifactChecks": {
+    "gps_model.json": {
+      "sha256": "d1fecd390397f6e25f4fda659908c1ef41955417c7e382bf3cf9f487f3caec93",
+      "matches_report": true
+    },
+    "gps_wind_model.json": {
+      "sha256": "559b55235f8be000700d6a181c4708883f7a2bc4350b7088c828a8edc032642b",
+      "matches_report": true
+    }
+  },
+  "modelTreeSearch": {
+    "branches_checked": [
+      "origin",
+      "origin/chore/configuracion-ci",
+      "origin/codex/integracion-frontend-silver",
+      "origin/develop",
+      "origin/feat/analisis-maniobras",
+      "origin/feat/clasificacion-piernas",
+      "origin/feat/frontend-poc",
+      "origin/feat/integracion-regatas",
+      "origin/feat/mapa-viento-debrief",
+      "origin/feat/muestra-datos-entrega-2",
+      "origin/feat/predictor-piloto-30s",
+      "origin/feat/preprocesamiento-datos",
+      "origin/feat/puestos-explicitos",
+      "origin/feat/reproduccion-clon-limpio",
+      "origin/feat/viento-promedio-piernas",
+      "origin/feat/viento-temporal",
+      "origin/main",
+      "origin/revert-1-chore/configuracion-ci"
+    ],
+    "pattern": "RandomForest|DecisionTree|ExtraTrees|HistGradientBoosting|GradientBoosting|XGBoost|XGBRegressor|LightGBM|LGBMRegressor|CatBoost|árboles|arboles|decision_tree|random_forest",
+    "matches": []
+  },
+  "localLogSha256": {
+    "e3-backend-tests.log": "660af9d49adf9d6934afd349c421935ae435a863b9a86afdff83ca6943ebdfb2",
+    "e3-adapter-tests.log": "03fb358cc69d4d4f46b9c94072a6e187e2da3fcbc5ae90233f0b99c9db2e43ff",
+    "e3-node-tests.log": "5d791016729da8475a2519ef49e49cc271d5f1aabf6816d032f9843c61ab3443",
+    "e3-analysis-browser-tests.log": "26c4b1ac9a4077c967b0a1d7597bcfec4657fb88d365ecc9232801afdbe13708",
+    "e3-ml-tests.log": "ce35cc0dd3f7d1140c08b4d4447db3b552f7fe170aa1d1ebcb335f098bcbf246",
+    "e3-map-browser-tests.log": "1f938914252744291a871e2041fa614b810431e9f1a83d3951ab44c96698b192",
+    "e3-reproduction-macos.log": "94b8e9b27133c34ef44f1553239dd50a7198ba2c78fa0f9057e706cc7e524aac",
+    "e3-reproduction-repeat.log": "0637fca926d4bd776a7166cf6cf3f68aa0b5b6af6c57b69090c3b5e73975876c"
+  },
+  "limitations": [
+    "No full-history ML retraining in this audit.",
+    "Two-race bundle has two events; current ML split requires at least five.",
+    "No real-data browser test of PR12 specifically.",
+    "PR10 domain and UI tested in PR13 where those files are unchanged.",
+    "No test of final integration of all PRs.",
+    "No independent nautical or instrumental-wind validation.",
+    "No formal PR comments, approvals or merges submitted."
+  ],
+  "githubChecks": [
+    {
+      "pr": 14,
+      "head": "c27f606ce0faec6deceaee0d1cfd70b90b7b09a5",
+      "checks": [
+        {
+          "name": "Biblioteca en Windows sin modo UTF-8",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/44853719185/job/136690834385"
+        },
+        {
+          "name": "Tests",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/44853719185/job/136690834268"
+        },
+        {
+          "name": "Frontend",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/44853719185/job/136690834241"
+        },
+        {
+          "name": "Calidad de código",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/44853719185/job/136690833955"
+        }
+      ]
+    },
+    {
+      "pr": 13,
+      "head": "ca84dfd5627ccbb553df606d3ce3e3783c2f79ba",
+      "checks": [
+        {
+          "name": "Tests",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/44848959543/job/136675492057"
+        },
+        {
+          "name": "Frontend",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/44848959543/job/136675492037"
+        },
+        {
+          "name": "Calidad de código",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/44848959543/job/136675492009"
+        },
+        {
+          "name": "Biblioteca en Windows sin modo UTF-8",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/44848959543/job/136675491750"
+        }
+      ]
+    },
+    {
+      "pr": 12,
+      "head": "d669972c9e286bb983bb4e7f7cde77bdd9d31963",
+      "checks": [
+        {
+          "name": "Frontend",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/44848957009/job/136675484158"
+        },
+        {
+          "name": "Tests",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/44848957009/job/136675484113"
+        },
+        {
+          "name": "Calidad de código",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/44848957009/job/136675484073"
+        },
+        {
+          "name": "Biblioteca en Windows sin modo UTF-8",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/44848957009/job/136675483878"
+        }
+      ]
+    },
+    {
+      "pr": 11,
+      "head": "436a07e3221a67032deb3eeca8bfb29da66dd7e5",
+      "checks": [
+        {
+          "name": "Calidad de código",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/44848956101/job/136675481657"
+        },
+        {
+          "name": "Tests",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/44848956101/job/136675481633"
+        },
+        {
+          "name": "Frontend",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/44848956101/job/136675481583"
+        },
+        {
+          "name": "Biblioteca en Windows sin modo UTF-8",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/44848956101/job/136675481561"
+        },
+        {
+          "name": "Piloto predictivo sin dataset externo",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/44848956101/job/136675481323"
+        }
+      ]
+    },
+    {
+      "pr": 10,
+      "head": "c1ba2a6907e978dac71012951c3f9da55b70b2aa",
+      "checks": [
+        {
+          "name": "Calidad de código",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/44783463064/job/136451982795"
+        },
+        {
+          "name": "Tests",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/44783463064/job/136451982637"
+        },
+        {
+          "name": "Biblioteca en Windows sin modo UTF-8",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/44783463064/job/136451982528"
+        },
+        {
+          "name": "Frontend",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/44783463064/job/136451981994"
+        }
+      ]
+    }
+  ]
+}
