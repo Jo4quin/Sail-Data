@@ -7,6 +7,7 @@ numeración. El prefijo `F` identifica decisiones de integración y visualizaci�
 - [F001: módulos y adaptación al frontend](F001-modulos-y-adaptador.md).
 - [F002: persistencia e intercambio local](F002-persistencia-local.md).
 - [F003: ejecución local y evolución a cloud](F003-ejecucion-y-cloud.md).
+- [F004: paquete reproducible de entrada](F004-paquete-reproducible-de-entrada.md).
 
 Las decisiones documentan la integración local de la POC. Sus alternativas y
 consecuencias deberán revisarse al consolidar el procesamiento y evolucionar a E3.

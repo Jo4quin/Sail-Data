@@ -1,0 +1,203 @@
+{
+  "schemaVersion": 1,
+  "verificationDate": "2026-11-20",
+  "scope": "Two complete real races; isolated local Git clone; fresh venv and npm ci; Windows only",
+  "snapshotIsLocal": true,
+  "identicalArtifacts": true,
+  "firstRun": {
+    "artifacts": {
+      "6258aa40-7b55-013f-6a2f-04421a259aad.json": "b258c55651d2dd110b036984695cfe3302bd568d1265dfbad701e4a88dce6380",
+      "6258aa40-7b55-013f-6a2f-04421a259aad.maneuvers.json": "91fdda501db1056735c991ca3f90fde5e1398f3d98f095883783d73bd5b17f0e",
+      "d336b280-786c-013f-5e61-04421a259aad.json": "f0e6e250e8103cca130f6bede74fa7cf6a6c09a440c5ebbfdf1549a0ccda2262",
+      "d336b280-786c-013f-5e61-04421a259aad.maneuvers.json": "cc043b5ab68a7389e3905ab56af0f1464342691918c3568705a4748ae55e9a7d"
+    },
+    "browser_verified": true,
+    "bundle_sha256": "e9b0f777f3f89f3ae6f211a0d803b63035456a087ec91270ec1ffd4f0523e40c",
+    "commit": "fae8f3dc6a9a70c8ae5fd0b883b0da93bc08635f",
+    "counts": {
+      "analysis_ready": 2,
+      "gps_ready": 0,
+      "unavailable": 0
+    },
+    "runtime": {
+      "node": "v24.22.1",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "python": "3.15.2"
+    },
+    "schemaVersion": 1,
+    "source_sha256": {
+      "frontend/config/reproduction-bundle.json": "e1ae6404597f35459ebacce3057939658896466fa2a56ede82d6be276122bd21",
+      "frontend/config/upwind-references.json": "9e044cd18b2e0f3fed3b97bcae6262badb99c7d1eed36c2d39287d7864660613",
+      "frontend/index.html": "bb595162f240ab1fd5409591b978cd3962d86916a318d189b676454c7b39c05f",
+      "frontend/package-lock.json": "99ca4dbcb5c019e6413250b71b4c0be5895cdd8b35e2d78015f68d62c6cd7456",
+      "frontend/package.json": "dfa0c8339eabe3faee753460f70c5cda970a7e37cf437e68d44dd21322309a94",
+      "frontend/playwright.reproduction.config.mjs": "d8833d9b41a8060b786b5a788b16151931114597fbb9589d84398b67475cb87c",
+      "frontend/scripts/analytics.py": "bc2108980b36af7e913186531ea35d42d5b2dab4d8fcfcf625246cf0b72aeb98",
+      "frontend/scripts/analyze_library.py": "2142a67a2a84ad4bc1fe3c3fb6504364d73566c3baa13415e6e12c3b9433ec58",
+      "frontend/scripts/backend_replay.py": "5618e0646ff2543f2cefa545a9058213d42f788d880910b1b4ba4b440e224aa9",
+      "frontend/scripts/build.mjs": "7b22af45221624806d2432e82b9ab2f4cd76195146599d832687e1fca91286b6",
+      "frontend/scripts/connect_backend.py": "048d626f191ece764f09377f36075ad4b55ad323278c9e1bb145e6c406083b31",
+      "frontend/scripts/connect_data.py": "98e8c22a78ad0ae3d377da9e11ae1d7a4c84b31206e333ce7c3abbec6f8362bf",
+      "frontend/scripts/connect_library.py": "69b95e95bda816e64d5cc0ea2ab31675bf286150fb2be20970f5d08e5df451fd",
+      "frontend/scripts/data_bundle.py": "78a3163ee03fc1d7db33ebc63cc11a5084c8dcee9efffa231656312b9d6f2dab",
+      "frontend/scripts/export_silver.py": "71225e849ce9ef31c004c2bb2cc986ef6138a51b611de573138982a690eefe7f",
+      "frontend/scripts/library_api.mjs": "72af50c29e18a7d2ec18232670fdfa4aec9d4d52ee15ccced165902fc8d0c058",
+      "frontend/scripts/prepare_maneuvers.py": "fa2d11a00bfe13e2aae1da3cf545c98948f8fc962701dd927e8c74b64a034d2a",
+      "frontend/scripts/reproduce.py": "e73e0dabd65609337840c8b6ff82816bceffae5841d32dfb59264cbecbcf7736",
+      "frontend/scripts/review_api.mjs": "9b84a0a7f64f76139573ff0d7e5cb7a07d0b9b89a574e656c3e1b55bf8541f3c",
+      "frontend/scripts/serve.mjs": "0343df117499c673f851192247aee290d80e7ccc470e4befc0e99dd0095788dd",
+      "frontend/scripts/summarize_library.py": "ff8144b232682882160c8e34cd7721a10c5b1d254852ba15251bd9d068e2cccb",
+      "frontend/scripts/test-real.mjs": "f7daae70581846bc75598f64dec4f1fa215f870a5eb999e574fa557bf725e7cc",
+      "frontend/scripts/verify_backend.py": "fd2f0ed897dda0f99d361336f680d0c788d7a9c3fe676620baeefa2cb38aed15",
+      "frontend/scripts/verify_connection.py": "9c757fda13d258ea77ee949acc1c872cc8000a0f26f27a300abcbd5f849a2857",
+      "frontend/scripts/verify_library.mjs": "18027f5d440a670fdf3caa6e2cae3e65997239012cf21542ee73c34c9a0294bc",
+      "frontend/scripts/verify_library_analysis.py": "15787e52fdee34ae4e3a507c12ddc12196b49c4a1e894ec1433b510eb60564f9",
+      "frontend/src/app.js": "7ca98969001bf0b24c72bd8198e69e3e2c0e057fca33372acf06ace41ed774c1",
+      "frontend/src/catalog.js": "22fda4d584baaffbbcffa6671061fb23795f14a3a4d072bef2e32ac5eb457c59",
+      "frontend/src/demo.js": "b3c7cd388d7f7b07b1a5ed1baca547ff8293be652960c74485336f09c3a5140e",
+      "frontend/src/domain.js": "78c61c5a42b4d86e0ed30c3ea98f0fe97c401a765d445529525da13a6c462130",
+      "frontend/src/icons.js": "2ebe5e3b4e59dd3a2a2df966b758dfe58b5252f455173234513362c7d7d2e72d",
+      "frontend/src/leg-summary-view.js": "2275f7e6baae0c964f956c1cafe956c1703ef0e63c4b74f47fa09369b8b95e5a",
+      "frontend/src/leg-summary.js": "66896843b900e94d83d0b9da258f77a6e10affbd80edd277d8367bfd05cd754d",
+      "frontend/src/maneuver-ui.js": "b1d4be02a37d9b3295f78f0d1e6d735a818521815d1dcf75180ff862d2c916e1",
+      "frontend/src/maneuvers.js": "032a6b2dc0421ff6fd90ae6c1012fae008936df6ef653f07ba42ead2167c0aff",
+      "frontend/src/review.js": "1091015112344b7702119b31d4ffc7b37d084b7827d58d4243ff65d8d75f69f3",
+      "frontend/src/session.js": "5bad95a5ab4fefb3215e36a88fab9fa5ac2758da0c9f5ed8a07acbbfd3bb547c",
+      "frontend/src/styles.css": "f658c0fbc4cf2303bd3fdb4375407aa8480e4a262fe32744bf05aca6bebaa987",
+      "frontend/src/visuals.js": "40c33e72af33620b0adee8a9389afa867dd615c6e82f9a6dbd7ed05ca91a9936",
+      "frontend/tests/reproduction.e2e.mjs": "327a90475df60138d3161af73ae87953a59a14b46daedf8e2b21e415d0a32ed7",
+      "requirements-dev.txt": "c9110b61324b510cd9391c78ab722c9c8ac530f34f8343958e24ec8e35c4e49c",
+      "sail_data/__init__.py": "dfd3f59cba3e04f41aa876d9f621452847829ca0dcf0e13e94c6e0120ae285ab",
+      "sail_data/cleaning.py": "fccc74acae4c941ae247b357b2c25c214b94b847ec317fe69d347b8d3644b73b",
+      "sail_data/control_estimation.py": "3fd7232532c19227fea3b3113590c2ba57f7681bcfd922cbb9c8460d0a3a02f5",
+      "sail_data/control_review.py": "abbbb45f35fe370fc87211322fcfcedc6fd38ffb68e2855faea56e95d3b1f531",
+      "sail_data/course_geometry.py": "f01881ed3a0749d64e63c1495521edaafbb32cce2ae8d14e203efc75a9834449",
+      "sail_data/diagnostics.py": "6762d2c08402d5c1f82c72a32a9d82d483d3d9d4d0f58b9a56877af8ac804bc4",
+      "sail_data/fleet_ranking.py": "9e8c12d42cc81226bd685731bcc14dbbb4eb9e7173df72a6d8ca0c6556214a2f",
+      "sail_data/gps.py": "82bacaf281f5b7fd2efe0996e30c2836555026dd2c233bd1e6690cc8613d85c3",
+      "sail_data/leg_summary.py": "4a2946dfcfc846401e0e94be8e0d7d0997c0e0ded89a42cf64eb52f577116ac0",
+      "sail_data/leg_types.py": "87b7a86236c62a0653fb05428068a42e323415492b13e712a02e5f141928a903",
+      "sail_data/legs.py": "a8b3eb293af8c542309f2ea020956dc54d1461798c5158fe53a63f845dc68de5",
+      "sail_data/maneuvers.py": "866ff71b46fd957e2088c0de61c9fbb197429b11eb6e1a9625ff05c43e44db2f",
+      "sail_data/normalization.py": "5707c5bc6ced02a5d712aa96e39d60939d979db3c6d178ef4553c6714ebca996",
+      "sail_data/pipeline.py": "908c14cf6b1b10509d4bc81778013ede36144e0265e860cfa3de6865219a803e",
+      "sail_data/ranking.py": "24a469b0158beec3c2b821bac548a67de37504a4c02c222fcf1db8981cf7fa12",
+      "sail_data/relative_gain.py": "e5ae4078456dd1e2319dfa9399b378add25ba0359467b4e1c07e94b0959ba72d",
+      "sail_data/synchronization.py": "0d03bb9340d5af6d6128237cc81c4ebd3f5f4aaf8c82a303250e97bc094a5ae6",
+      "sail_data/wind.py": "438fe3e50323e2bb0698bffa68d01fd0cb724dc5d052301458b5416c0c68513a",
+      "sail_data/wind_baseline.py": "a7b3ac17a7ae86c940a22f50c1d7989b3ceab58da070254f4ffc89566e61761f"
+    },
+    "stages": {
+      "extract": {
+        "seconds": 0
+      },
+      "fleet_analysis": {
+        "seconds": 97.73
+      },
+      "gps_and_legs": {
+        "seconds": 14.72
+      },
+      "maneuvers": {
+        "seconds": 23.77
+      }
+    }
+  },
+  "repeatRun": {
+    "artifacts": {
+      "6258aa40-7b55-013f-6a2f-04421a259aad.json": "b258c55651d2dd110b036984695cfe3302bd568d1265dfbad701e4a88dce6380",
+      "6258aa40-7b55-013f-6a2f-04421a259aad.maneuvers.json": "91fdda501db1056735c991ca3f90fde5e1398f3d98f095883783d73bd5b17f0e",
+      "d336b280-786c-013f-5e61-04421a259aad.json": "f0e6e250e8103cca130f6bede74fa7cf6a6c09a440c5ebbfdf1549a0ccda2262",
+      "d336b280-786c-013f-5e61-04421a259aad.maneuvers.json": "cc043b5ab68a7389e3905ab56af0f1464342691918c3568705a4748ae55e9a7d"
+    },
+    "browser_verified": false,
+    "bundle_sha256": "e9b0f777f3f89f3ae6f211a0d803b63035456a087ec91270ec1ffd4f0523e40c",
+    "commit": "fae8f3dc6a9a70c8ae5fd0b883b0da93bc08635f",
+    "counts": {
+      "analysis_ready": 2,
+      "gps_ready": 0,
+      "unavailable": 0
+    },
+    "runtime": {
+      "node": "v24.22.1",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "python": "3.15.2"
+    },
+    "schemaVersion": 1,
+    "source_sha256": {
+      "frontend/config/reproduction-bundle.json": "e1ae6404597f35459ebacce3057939658896466fa2a56ede82d6be276122bd21",
+      "frontend/config/upwind-references.json": "9e044cd18b2e0f3fed3b97bcae6262badb99c7d1eed36c2d39287d7864660613",
+      "frontend/index.html": "bb595162f240ab1fd5409591b978cd3962d86916a318d189b676454c7b39c05f",
+      "frontend/package-lock.json": "99ca4dbcb5c019e6413250b71b4c0be5895cdd8b35e2d78015f68d62c6cd7456",
+      "frontend/package.json": "dfa0c8339eabe3faee753460f70c5cda970a7e37cf437e68d44dd21322309a94",
+      "frontend/playwright.reproduction.config.mjs": "d8833d9b41a8060b786b5a788b16151931114597fbb9589d84398b67475cb87c",
+      "frontend/scripts/analytics.py": "bc2108980b36af7e913186531ea35d42d5b2dab4d8fcfcf625246cf0b72aeb98",
+      "frontend/scripts/analyze_library.py": "2142a67a2a84ad4bc1fe3c3fb6504364d73566c3baa13415e6e12c3b9433ec58",
+      "frontend/scripts/backend_replay.py": "5618e0646ff2543f2cefa545a9058213d42f788d880910b1b4ba4b440e224aa9",
+      "frontend/scripts/build.mjs": "7b22af45221624806d2432e82b9ab2f4cd76195146599d832687e1fca91286b6",
+      "frontend/scripts/connect_backend.py": "048d626f191ece764f09377f36075ad4b55ad323278c9e1bb145e6c406083b31",
+      "frontend/scripts/connect_data.py": "98e8c22a78ad0ae3d377da9e11ae1d7a4c84b31206e333ce7c3abbec6f8362bf",
+      "frontend/scripts/connect_library.py": "69b95e95bda816e64d5cc0ea2ab31675bf286150fb2be20970f5d08e5df451fd",
+      "frontend/scripts/data_bundle.py": "78a3163ee03fc1d7db33ebc63cc11a5084c8dcee9efffa231656312b9d6f2dab",
+      "frontend/scripts/export_silver.py": "71225e849ce9ef31c004c2bb2cc986ef6138a51b611de573138982a690eefe7f",
+      "frontend/scripts/library_api.mjs": "72af50c29e18a7d2ec18232670fdfa4aec9d4d52ee15ccced165902fc8d0c058",
+      "frontend/scripts/prepare_maneuvers.py": "fa2d11a00bfe13e2aae1da3cf545c98948f8fc962701dd927e8c74b64a034d2a",
+      "frontend/scripts/reproduce.py": "e73e0dabd65609337840c8b6ff82816bceffae5841d32dfb59264cbecbcf7736",
+      "frontend/scripts/review_api.mjs": "9b84a0a7f64f76139573ff0d7e5cb7a07d0b9b89a574e656c3e1b55bf8541f3c",
+      "frontend/scripts/serve.mjs": "0343df117499c673f851192247aee290d80e7ccc470e4befc0e99dd0095788dd",
+      "frontend/scripts/summarize_library.py": "ff8144b232682882160c8e34cd7721a10c5b1d254852ba15251bd9d068e2cccb",
+      "frontend/scripts/test-real.mjs": "f7daae70581846bc75598f64dec4f1fa215f870a5eb999e574fa557bf725e7cc",
+      "frontend/scripts/verify_backend.py": "fd2f0ed897dda0f99d361336f680d0c788d7a9c3fe676620baeefa2cb38aed15",
+      "frontend/scripts/verify_connection.py": "9c757fda13d258ea77ee949acc1c872cc8000a0f26f27a300abcbd5f849a2857",
+      "frontend/scripts/verify_library.mjs": "18027f5d440a670fdf3caa6e2cae3e65997239012cf21542ee73c34c9a0294bc",
+      "frontend/scripts/verify_library_analysis.py": "15787e52fdee34ae4e3a507c12ddc12196b49c4a1e894ec1433b510eb60564f9",
+      "frontend/src/app.js": "7ca98969001bf0b24c72bd8198e69e3e2c0e057fca33372acf06ace41ed774c1",
+      "frontend/src/catalog.js": "22fda4d584baaffbbcffa6671061fb23795f14a3a4d072bef2e32ac5eb457c59",
+      "frontend/src/demo.js": "b3c7cd388d7f7b07b1a5ed1baca547ff8293be652960c74485336f09c3a5140e",
+      "frontend/src/domain.js": "78c61c5a42b4d86e0ed30c3ea98f0fe97c401a765d445529525da13a6c462130",
+      "frontend/src/icons.js": "2ebe5e3b4e59dd3a2a2df966b758dfe58b5252f455173234513362c7d7d2e72d",
+      "frontend/src/leg-summary-view.js": "2275f7e6baae0c964f956c1cafe956c1703ef0e63c4b74f47fa09369b8b95e5a",
+      "frontend/src/leg-summary.js": "66896843b900e94d83d0b9da258f77a6e10affbd80edd277d8367bfd05cd754d",
+      "frontend/src/maneuver-ui.js": "b1d4be02a37d9b3295f78f0d1e6d735a818521815d1dcf75180ff862d2c916e1",
+      "frontend/src/maneuvers.js": "032a6b2dc0421ff6fd90ae6c1012fae008936df6ef653f07ba42ead2167c0aff",
+      "frontend/src/review.js": "1091015112344b7702119b31d4ffc7b37d084b7827d58d4243ff65d8d75f69f3",
+      "frontend/src/session.js": "5bad95a5ab4fefb3215e36a88fab9fa5ac2758da0c9f5ed8a07acbbfd3bb547c",
+      "frontend/src/styles.css": "f658c0fbc4cf2303bd3fdb4375407aa8480e4a262fe32744bf05aca6bebaa987",
+      "frontend/src/visuals.js": "40c33e72af33620b0adee8a9389afa867dd615c6e82f9a6dbd7ed05ca91a9936",
+      "frontend/tests/reproduction.e2e.mjs": "327a90475df60138d3161af73ae87953a59a14b46daedf8e2b21e415d0a32ed7",
+      "requirements-dev.txt": "c9110b61324b510cd9391c78ab722c9c8ac530f34f8343958e24ec8e35c4e49c",
+      "sail_data/__init__.py": "dfd3f59cba3e04f41aa876d9f621452847829ca0dcf0e13e94c6e0120ae285ab",
+      "sail_data/cleaning.py": "fccc74acae4c941ae247b357b2c25c214b94b847ec317fe69d347b8d3644b73b",
+      "sail_data/control_estimation.py": "3fd7232532c19227fea3b3113590c2ba57f7681bcfd922cbb9c8460d0a3a02f5",
+      "sail_data/control_review.py": "abbbb45f35fe370fc87211322fcfcedc6fd38ffb68e2855faea56e95d3b1f531",
+      "sail_data/course_geometry.py": "f01881ed3a0749d64e63c1495521edaafbb32cce2ae8d14e203efc75a9834449",
+      "sail_data/diagnostics.py": "6762d2c08402d5c1f82c72a32a9d82d483d3d9d4d0f58b9a56877af8ac804bc4",
+      "sail_data/fleet_ranking.py": "9e8c12d42cc81226bd685731bcc14dbbb4eb9e7173df72a6d8ca0c6556214a2f",
+      "sail_data/gps.py": "82bacaf281f5b7fd2efe0996e30c2836555026dd2c233bd1e6690cc8613d85c3",
+      "sail_data/leg_summary.py": "4a2946dfcfc846401e0e94be8e0d7d0997c0e0ded89a42cf64eb52f577116ac0",
+      "sail_data/leg_types.py": "87b7a86236c62a0653fb05428068a42e323415492b13e712a02e5f141928a903",
+      "sail_data/legs.py": "a8b3eb293af8c542309f2ea020956dc54d1461798c5158fe53a63f845dc68de5",
+      "sail_data/maneuvers.py": "866ff71b46fd957e2088c0de61c9fbb197429b11eb6e1a9625ff05c43e44db2f",
+      "sail_data/normalization.py": "5707c5bc6ced02a5d712aa96e39d60939d979db3c6d178ef4553c6714ebca996",
+      "sail_data/pipeline.py": "908c14cf6b1b10509d4bc81778013ede36144e0265e860cfa3de6865219a803e",
+      "sail_data/ranking.py": "24a469b0158beec3c2b821bac548a67de37504a4c02c222fcf1db8981cf7fa12",
+      "sail_data/relative_gain.py": "e5ae4078456dd1e2319dfa9399b378add25ba0359467b4e1c07e94b0959ba72d",
+      "sail_data/synchronization.py": "0d03bb9340d5af6d6128237cc81c4ebd3f5f4aaf8c82a303250e97bc094a5ae6",
+      "sail_data/wind.py": "438fe3e50323e2bb0698bffa68d01fd0cb724dc5d052301458b5416c0c68513a",
+      "sail_data/wind_baseline.py": "a7b3ac17a7ae86c940a22f50c1d7989b3ceab58da070254f4ffc89566e61761f"
+    },
+    "stages": {
+      "extract": {
+        "seconds": 0
+      },
+      "fleet_analysis": {
+        "seconds": 78.74
+      },
+      "gps_and_legs": {
+        "seconds": 12.33
+      },
+      "maneuvers": {
+        "seconds": 17.83
+      }
+    }
+  }
+}

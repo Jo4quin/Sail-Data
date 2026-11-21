@@ -1,5 +1,12 @@
 # Sail-Data · biblioteca de regatas y replay
 
+Para una **instalación desde cero**, usar la
+[guía de reproducción desde un clon limpio](docs/ARRANQUE_LIMPIO.md).
+Incluye paquete de dos regatas reales con checksum, preparación automática,
+verificación en navegador y alternativa de distribución privada por S3.
+Los comandos individuales de esta página sirven para trabajar sobre un dataset
+que ya está disponible.
+
 La pestaña **Resumen por pierna** compara duración, distancia medida, velocidad
 media, cobertura GPS y puesto de paso. Muestra las diferencias frente a un barco
 elegido y frente al primero de la clase, con acceso al replay y exportación CSV.

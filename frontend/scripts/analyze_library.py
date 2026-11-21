@@ -31,7 +31,7 @@ from sail_data.pipeline import _read_control_blocks, process_race, synchronize_f
 def atomic_output(path):
     """Replace a cache entry without modifying any published hardlink to it."""
     with NamedTemporaryFile(
-        dir=path.parent, prefix=f".{path.name}.", suffix=".partial", delete=False
+        dir=path.parent, prefix=".tmp-", suffix=".partial", delete=False
     ) as stream:
         temporary = Path(stream.name)
     try:

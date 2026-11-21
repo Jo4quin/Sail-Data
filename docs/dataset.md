@@ -130,6 +130,14 @@ ni targets futuros. Esas definiciones pertenecen al código analítico del proye
 
 ### Copia de la extracción histórica
 
+Para reproducir la POC ya se puede generar y entregar un paquete de dos regatas
+completas mediante `frontend/scripts/data_bundle.py`. Su checksum está en
+`frontend/config/reproduction-bundle.json`; consultar la
+[guía de reproducción](../frontend/docs/ARRANQUE_LIMPIO.md). El mismo empaquetador
+admite `--all` para las 99 regatas. El paquete se distribuye por separado del
+código y todavía no tiene una ubicación remota publicada. No hace falta el
+decodificador del visor para consumir estos paquetes de entradas ya extraídas.
+
 El dataset completo no forma parte de los archivos versionados de Sail-Data.
 Está pendiente definir una ubicación compartida para el equipo y publicar su
 identificador de versión y checksums. Hasta entonces no hay un enlace de

@@ -2,6 +2,17 @@
 
 Proyecto de análisis táctico de regatas a partir de telemetría GPS.
 
+## Reproducción de la POC desde un clon limpio
+
+La [guía de arranque vigente](frontend/docs/ARRANQUE_LIMPIO.md) prepara y verifica
+dos regatas reales completas desde un ZIP de entradas con SHA-256 versionado.
+No requiere copiar `.local/`, sesiones ni cachés de otra instalación. El paquete
+se entrega separado del código; el mismo procedimiento admite las 99 regatas.
+El comando `frontend/scripts/reproduce.py` instala dependencias, ejecuta el
+procesamiento, verifica evidencia y construye el frontend. `--browser` comprueba
+el flujo real y el guardado de una revisión en un servidor exclusivo del clon.
+Consultar [el ensayo y sus límites](frontend/docs/REPRODUCCION_VERIFICADA.md).
+
 ## Biblioteca y replay con puestos y ganancias
 
 La biblioteca permite abrir las 99 regatas activas de 22 campeonatos, con
