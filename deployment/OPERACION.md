@@ -5,6 +5,13 @@ Usa el Compose y las variables de la [guía de despliegue](README.md). Mantener 
 acceso privado; no agrega usuarios autenticados, un dashboard público ni alertas
 externas. El monitoreo de calidad del modelo se completa cuando exista serving.
 
+Verificación local del 21/11/2026: el commit limpio `1ed2728` pasó el ensayo Docker
+con las dos regatas reales, incluyendo registros/métricas ante catálogo inválido,
+recuperación y restauración de revisión. Los cuatro hashes de sesiones/maniobras
+son idénticos a los del ensayo anterior (`202830c`). También pasaron 27 pruebas
+Node, 10 de interfaz y cuatro de respaldo. La [evidencia](evidence-operations.json)
+registra versiones, alcance y límites; CI de esta rama queda pendiente del push.
+
 ## Consultar estado y versión
 
 Con el servicio arrancado (reemplazar el puerto si se configuró otro):

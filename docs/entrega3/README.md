@@ -139,6 +139,11 @@ batch aportan trazabilidad de preparación; el
 [procedimiento operativo](../../deployment/OPERACION.md) agrega diagnóstico y
 recuperación del servicio y las revisiones. No acredita los pendientes científicos.
 
+El [ensayo operativo](../../deployment/evidence-operations.json) pasó con las dos
+regatas reales y el commit limpio `1ed2728`; los cuatro archivos de análisis
+mantienen los mismos hashes que en el punto 2. La verificación remota de esta
+rama aún no se ejecutó; la evidencia CI existente corresponde al #15.
+
 ## 4. Pipeline reproducible de ML, actualización y serving
 
 **Estado: piloto offline publicado; modelo de árboles por ubicar; serving pendiente.**

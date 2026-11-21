@@ -1,7 +1,8 @@
 # F006 — Diagnóstico HTTP y respaldo verificable de revisiones
 
 Fecha: 21/11/2026. Estado: implementado en `feat/observabilidad-entrega3` sobre #15;
-pendiente de integración. Complementa F005, sin cambiar los cálculos náuticos.
+verificado localmente con dos regatas reales; pendiente de integración.
+Complementa F005, sin cambiar los cálculos náuticos.
 
 ## Contexto y alternativas
 
@@ -45,6 +46,8 @@ vez, cardinalidad acotada, y recuperación de revisiones. El ensayo Docker incor
 los registros/métricas de un catálogo dañado, su recuperación y la restauración
 de un respaldo en un directorio nuevo. El procedimiento está en
 [operación](../../../deployment/OPERACION.md).
+La [evidencia del ensayo](../../../deployment/evidence-operations.json) identifica
+el commit limpio, las métricas observadas y la conservación de los hashes de análisis.
 
 Siguen pendientes la evaluación de confianza/calidad del viento, rendimiento de
 50–100 regatas y monitoreo del modelo definitivo. Esta decisión cubre diagnóstico
