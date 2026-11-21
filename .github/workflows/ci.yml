@@ -2,9 +2,9 @@ name: CI
 
 on:
   pull_request:
-    branches: [main, develop]
+    branches: [main, develop, feat/reproduccion-clon-limpio]
   push:
-    branches: [main, develop]
+    branches: [main, develop, feat/ciclo-vida-entrega3]
   workflow_dispatch:
 
 permissions:

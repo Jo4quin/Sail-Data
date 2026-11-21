@@ -8,7 +8,8 @@ entrega ni aprueba cambios de alcance.
 
 - [x] **1. Revisar el PRD y explicar la evolución:** matriz y registro de cambios
   documentados. Los requisitos faltantes conservan su estado pendiente.
-- [ ] **2. Ciclo de vida y preparación cloud.**
+- [ ] **2. Ciclo de vida y preparación cloud:** empaquetado y ensayo local
+  implementados; faltan CI remoto e integración del producto completo.
 - [ ] **3. Requisitos no funcionales, observabilidad y operación.**
 - [ ] **4. Entrenamiento reproducible, actualización y serving del modelo.**
 - [ ] **5. Arranque local del sistema completo.**
@@ -74,24 +75,28 @@ sí sola a una aceptación docente de la entrega final.
 
 ## 2. Completar el ciclo de vida y demostrar preparación cloud
 
-**Estado: CI y preparación local existentes; despliegue pendiente.**
+**Estado: empaquetado y ensayo local implementados; CI remoto e integración pendientes.**
 
 - [x] Identificar CI de calidad, backend, adaptadores y navegador, con trabajo de
   Windows; el PR #11 agrega pruebas del piloto.
 - [x] Ejecutar preparación de entradas, análisis, build y verificadores del #13.
 - [ ] Integrar los PR y fijar un artefacto de entrega versionado.
-- [ ] Empaquetar la ejecución y parametrizar datos, host y puerto para el entorno
-  elegido, conservando el arranque local.
-- [ ] Automatizar build del artefacto, despliegue de prueba, chequeo de salud y
-  registro del resultado. Conservar instrucciones de apagado y reversión.
-- [ ] Demostrar el arranque en el entorno cloud elegido y adjuntar evidencia;
-  no se requiere dejarlo funcionando permanentemente.
+- [x] Empaquetar preparación y servicio, parametrizar datos/revisiones, host y
+  puerto, conservando el arranque local y las reglas del dominio.
+- [x] Automatizar build, despliegue de prueba, salud, fallo de datos, persistencia,
+  reversión y apagado. Conservar evidencia y comandos de operación.
+- [ ] Ejecutar el workflow nuevo en GitHub tras el push y conservar el resultado
+  Linux amd64 y las imágenes exportadas; la ejecución local usa Linux arm64.
+- [ ] Repetir el circuito sobre el producto integrado, incluido serving del modelo
+  cuando esté listo. No se requiere dejar un servicio permanentemente hosteado.
 
-El #13 verifica dos regatas y permite separar datos mediante `SAIL_DATA_DIR`.
-No crea infraestructura ni despliega la aplicación. S3, mencionado como canal
-de distribución, no ejecuta Node ni Python. El servidor actual escucha en
-`127.0.0.1`; las revisiones escritas están limitadas al origen local. No alcanza
-con cambiar la dirección de escucha para declarar listo un servicio compartido.
+La [guía de despliegue](../../deployment/README.md) extiende el #13 con Docker y
+Compose; el [ADR F005](../../frontend/docs/adr/F005-contenedores-y-despliegue-privado.md)
+registra el diseño. Los datos se preparan desde el ZIP, se sirven en solo lectura
+y las revisiones persisten aparte. El puerto del host sigue en `127.0.0.1`; en una
+VM se accede por SSH. No se habilitó un servicio público ni se cambió el origen
+permitido de las revisiones. El workflow permite una demostración efímera en un
+runner cloud de GitHub; hasta ejecutarlo no se declara evidencia remota.
 
 ## 3. Verificar los no funcionales, observar y operar
 

@@ -1,0 +1,165 @@
+# Preparación y despliegue privado de Sail-Data
+
+Esta entrega extiende el PR #13. Empaqueta su análisis y su aplicación; no cambia
+los cálculos de viento, puestos, ganancias o maniobras. La integración del modelo
+y de los otros PR continúa en los puntos 4 y 5 de Entrega 3.
+
+## Qué se entrega
+
+- Imagen `prepare`: Python 3.12 y Node, para ejecutar el pipeline existente desde
+  un ZIP con checksum. Sin instalación de dependencias en cada ejecución.
+- Imagen `web`: Node y frontend construido, sin datos ni Python. Verifica hashes
+  y contratos antes de servir; publica el catálogo, los análisis y las revisiones.
+- `compose.yaml`: arranque/paro, límites de recursos, datos de solo lectura y
+  revisiones persistentes separadas, chequeo de salud y logs con rotación.
+- Workflow `container.yml`: construye, despliega temporalmente en un runner Linux,
+  prueba recuperación y guarda evidencia. En push/manual también exporta las
+  imágenes verificadas como artefacto con SHA-256; no exige un registry ni secretos.
+
+Los runtimes base están fijados por digest. El ID de la imagen producida y el
+commit identifican el artefacto que se despliega: reconstruir un Dockerfile no
+promete el mismo ID, porque el repositorio de paquetes del sistema puede cambiar.
+Se promueve la imagen probada, sin reconstruirla en el servidor.
+
+## Prueba automática, sin cuenta cloud
+
+Requisitos: Git, Python 3.12+ y Docker con Compose v2 (`up --wait`). Ejecutar desde
+la raíz de este checkout. La salida debe ser nueva; no se reutiliza una biblioteca
+del usuario. Puede usar unos cientos de MB para las imágenes.
+
+```bash
+python3 deployment/smoke.py --output tmp/deployment-check
+```
+
+Por defecto usa una regata sintética creada por los fixtures existentes. Para
+recalcular y probar las dos regatas completas del paquete de Joaco:
+
+```bash
+python3 deployment/smoke.py --output tmp/deployment-real \
+  --bundle /ruta/absoluta/sail-data-poc-v1.zip
+```
+
+El checksum esperado está en `frontend/config/reproduction-bundle.json`. Para
+otro paquete verificado, agregar `--sha256 HASH`. La prueba no descarga datos.
+Windows: usar `py -3.12` en lugar de `python3`, o ejecutar desde WSL con Docker.
+La evidencia de plataformas realmente probadas se registra por separado.
+
+La prueba construye ambas imágenes, prepara datos, levanta un puerto local libre,
+verifica catálogo/sesiones/maniobras, guarda una revisión de prueba, reemplaza el
+contenedor, fuerza un fallo de datos y restaura la combinación anterior. Se detiene
+y elimina únicamente su proyecto Compose al terminar. Conserva imágenes, entradas,
+salidas, `deployment-report.json` y `commands.log` en la carpeta indicada. La revisión
+de prueba se guarda allí, nunca en una biblioteca previa.
+
+Un checkout con cambios lleva sufijo `-dirty` y conserva hashes de los archivos.
+La evidencia final de entrega debe corresponder al commit limpio y a las imágenes
+exactas que se usen. El reporte incluye runtimes, IDs, hash del ZIP, preparación,
+salud y verificaciones realizadas; no demuestra exactitud náutica ni calidad de ML.
+
+## Mantener la aplicación encendida localmente
+
+Usar los nombres exactos de `imageTags` del informe. Crear una carpeta para las
+revisiones de uso real, independiente de las revisiones de prueba:
+
+```bash
+mkdir -p tmp/reviews-demo
+export SAIL_WEB_IMAGE=sail-data-web:COMMIT
+export SAIL_DATA_DIR="$PWD/tmp/deployment-real/runtime/prepared"
+export SAIL_REVIEWS_DIR="$PWD/tmp/reviews-demo"
+export SAIL_UID="$(id -u)"
+export SAIL_GID="$(id -g)"
+export SAIL_PORT=5173
+docker compose -p sail-data up -d --wait --wait-timeout 90
+docker compose -p sail-data logs --tail 100
+```
+
+Abrir `http://127.0.0.1:5173`. Para detenerlo:
+
+```bash
+docker compose -p sail-data down
+```
+
+Conservar esas variables en la misma terminal o en un archivo privado externo al
+repositorio usado con `docker compose --env-file /ruta/release.env ...`. Las rutas
+son absolutas y deben existir; no se crean directorios silenciosamente. En Windows
+sin WSL, definir las variables con PowerShell y omitir `id`; los UID por defecto
+son 1000. No se requiere un servidor Python permanente.
+
+## Una máquina cloud Linux, con acceso privado
+
+El mismo Compose corre en una VM con Docker/Compose y disco persistente. El
+proveedor queda abierto; no se crea infraestructura ni se contrata una cuenta.
+La primera demostración cloud automatizada es el runner Linux del workflow.
+
+1. Descargar el artefacto de imágenes del commit aprobado y verificar `SHA256SUMS`.
+   En la VM: `docker load -i images.tar.gz`. Usar la etiqueta/ID del `release.json`.
+   Para otra arquitectura, construir/probar esa arquitectura y conservar su ID;
+   la imagen de CI es Linux amd64 y la prueba local de una Mac ARM no la sustituye.
+2. Copiar el ZIP autorizado y su checksum por un canal privado. Crear un directorio
+   de salida nuevo y ejecutar la imagen de preparación con el UID del operador:
+
+   ```bash
+   mkdir -p "$PWD/releases/COMMIT"
+   docker run --rm --user "$(id -u):$(id -g)" \
+     --mount "type=bind,source=$PWD/inputs,target=/input,readonly" \
+     --mount "type=bind,source=$PWD/releases/COMMIT,target=/data" \
+     sail-data-prepare:COMMIT --bundle /input/sail-data-poc-v1.zip \
+     --output /data/prepared
+   ```
+
+3. Crear el directorio persistente de revisiones. Guardar imagen, ruta de datos,
+   ruta de revisiones, UID/GID y puerto en `release.env`. Ejecutar el Compose del
+   mismo commit con `up -d --wait --wait-timeout 90`; guardar informe/logs.
+4. Mantener el puerto enlazado a `127.0.0.1`. Acceder por el SSH autenticado de la VM:
+
+   ```bash
+   ssh -N -L 5173:127.0.0.1:5173 usuario@servidor
+   ```
+
+   Abrir `http://127.0.0.1:5173` localmente. El túnel conserva el origen permitido
+   de las revisiones. No abrir 5173/8080 a Internet: no existe autenticación de
+   aplicación; los nombres de revisores siguen siendo etiquetas. Un servicio
+   público/multiusuario requiere una decisión e implementación adicionales.
+
+## Actualización, reversión y fallos
+
+Guardar cada pareja **imagen + datos preparados** con su commit, ID y checksum;
+no sobrescribirla. Las revisiones comparten un directorio persistente que debe
+respaldarse antes de una actualización. No se cambió su contrato en esta entrega.
+
+Para actualizar, preparar la nueva pareja, conservar `release-anterior.env`,
+seleccionar la nueva y ejecutar:
+
+```bash
+docker compose -p sail-data --env-file /ruta/release-nueva.env up -d --wait --wait-timeout 90
+```
+
+Si falla, consultar logs y volver a la pareja anterior:
+
+```bash
+docker compose -p sail-data --env-file /ruta/release-nueva.env logs --tail 100
+docker compose -p sail-data --env-file /ruta/release-anterior.env up -d --wait --wait-timeout 90
+```
+
+Las variables exportadas prevalecen sobre `--env-file`: usar una terminal sin esas
+variables al alternar archivos. La prueba automática ejercita un despliegue con
+datos inválidos y esta restauración, conservando revisiones. No es despliegue sin
+interrupciones ni una migración automática entre futuros esquemas incompatibles.
+
+- `/health/live`: el proceso HTTP responde, con versión y tiempo activo.
+- `/health/ready`: catálogo/UI y archivos de las regatas disponibles presentes;
+  503 si faltan o el catálogo no es válido. Cero regatas disponibles es un catálogo
+  válido que debe mostrar sus motivos. `model: not_integrated` informa el alcance.
+- Al iniciar se verifican contratos y hashes de todas las sesiones y maniobras.
+  El chequeo periódico comprueba disponibilidad; no vuelve a hashear todo ni
+  valida la calidad del viento. Docker marca un proceso no saludable, pero no
+  lo reinicia solo por esa marca: el operador consulta logs y restaura los datos.
+- Los datos preparados se montan en solo lectura; restaurarlos o regenerarlos
+  requiere una nueva salida. Las revisiones viven en su directorio separado.
+- Para apagar, usar `down` con el archivo de entorno activo; los bind mounts se
+  conservan. Respaldar y restaurar revisiones con el servicio detenido para evitar
+  una copia inconsistente.
+
+Referencias de implementación: [Docker: imágenes fijadas y CI](https://docs.docker.com/build/building/best-practices/),
+[Compose: salud y arranque](https://docs.docker.com/compose/how-tos/startup-order/) y
+[GitHub: artefactos de workflows](https://docs.github.com/en/actions/concepts/workflows-and-actions/workflow-artifacts).
