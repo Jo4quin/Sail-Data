@@ -13,6 +13,15 @@ procesamiento, verifica evidencia y construye el frontend. `--browser` comprueba
 el flujo real y el guardado de una revisión en un servidor exclusivo del clon.
 Consultar [el ensayo y sus límites](frontend/docs/REPRODUCCION_VERIFICADA.md).
 
+## Entrega 3: empaquetado y operación
+
+La [guía de despliegue](deployment/README.md) construye dos imágenes, prepara las
+entradas verificadas y prueba arranque, salud, persistencia y reversión con Docker.
+Conserva el acceso privado y los cálculos del PR #13. Consultar la
+[evidencia local](deployment/evidence-local.json) y el
+[seguimiento de los siete puntos](docs/entrega3/README.md): CI remoto y la
+integración del modelo y de los demás PR siguen pendientes.
+
 ## Biblioteca y replay con puestos y ganancias
 
 La biblioteca permite abrir las 99 regatas activas de 22 campeonatos, con

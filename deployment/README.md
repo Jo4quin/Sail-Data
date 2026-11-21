@@ -4,6 +4,23 @@ Esta entrega extiende el PR #13. Empaqueta su análisis y su aplicación; no cam
 los cálculos de viento, puestos, ganancias o maniobras. La integración del modelo
 y de los otros PR continúa en los puntos 4 y 5 de Entrega 3.
 
+## Evidencia local y pendiente remoto
+
+El commit `202830c21f1bd1e4d80b7ba40d23fb2bc74e4524`, limpio, pasó el circuito
+completo con las dos regatas reales: 30.072 puntos, 19.484 ganancias, 747 cuadros
+de viento, 1.770 detecciones de maniobras y 447 pasos. Se comprobaron persistencia,
+datos de solo lectura, fallo y recuperación. Chrome comprobó catálogo, replay,
+resumen por pierna, maniobras y confirmación persistente de una revisión.
+
+También pasaron 24 pruebas Node en Linux y 10 pruebas sintéticas de navegador.
+Las imágenes se exportaron y cargaron desde el archivo comprimido de 177.181.431
+bytes. IDs, runtimes y hashes están en [evidence-local.json](evidence-local.json).
+El entorno probado es Linux arm64 en Docker Desktop; Windows y el runner Linux
+amd64 no se presentan como verificados. Este último se ejecutará tras el push.
+
+Los cambios posteriores a ese commit que registran esta evidencia son solo
+documentación. No se publicaron imágenes, datos ni servicios externos.
+
 ## Qué se entrega
 
 - Imagen `prepare`: Python 3.12 y Node, para ejecutar el pipeline existente desde

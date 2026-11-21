@@ -98,6 +98,12 @@ VM se accede por SSH. No se habilitó un servicio público ni se cambió el orig
 permitido de las revisiones. El workflow permite una demostración efímera en un
 runner cloud de GitHub; hasta ejecutarlo no se declara evidencia remota.
 
+Ensayo local completado: dos regatas, 30.072 puntos, 19.484 ganancias, 747 cuadros
+de viento; persistencia y reversión verificadas, junto con el flujo real en Chrome.
+Las imágenes se exportaron y volvieron a cargar correctamente. La
+[evidencia del punto 2](../../deployment/evidence-local.json) fija commit, IDs y
+plataforma. No se marca el punto entero hasta completar los pendientes anteriores.
+
 ## 3. Verificar los no funcionales, observar y operar
 
 **Estado: evidencia parcial; operación y observabilidad pendientes.**
