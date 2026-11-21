@@ -37,7 +37,33 @@ test('map and chart break at segment changes; missing metrics do not become zero
   const map=mapSvg(r,{leg:'all',zoom:1,time:15,selected:['a'],boatId:'a',showFleet:true,colorMode:'boat'});
   const tracks=[...map.matchAll(/<path d="([^"]*)" fill="none" stroke="#137a69"/g)];
   assert.equal(tracks.length,2);for(const track of tracks)assert.equal((track[1].match(/M/g)||[]).length,2);
+  assert.match(map,/Norte hacia arriba/);
   assert.match(chartSvg(r,['a'],15,'gain'),/Todavía no hay ganancias/);
+});
+
+test('wind-up map rotates tracks, controls and headings with the replay',()=>{
+  const raw=input(),race=raw.races[0];
+  race.analysis={version:'backend-fleet-30s-v1'};
+  race.boats[0].points=[
+    {t:0,x:0,y:0,leg:0,courseDeg:90},
+    {t:5,x:200,y:0,leg:0,courseDeg:90},
+    {t:15,x:200,y:0,leg:0,courseDeg:90},
+  ];
+  race.controls=[{id:'start',type:'start',positions:[{t:5,x:0,y:0,endpoints:[{x:0,y:-50},{x:0,y:50}]}]}];
+  race.backendWind=[{t:5,fromDeg:90,avgFromDeg:35,boatCount:2},{t:10,fromDeg:null,boatCount:0},{t:15,fromDeg:180,boatCount:2}];
+  const r=validateSession(raw).races[0];
+  const state={leg:'all',zoom:1,time:5,selected:['a'],boatId:'a',showFleet:true,colorMode:'boat'};
+  const map=mapSvg(r,state);
+  assert.match(map,/Viento estimado hacia arriba/);
+  assert.match(map,/M460\.0,470\.0 L460\.0,70\.0/);
+  assert.match(map,/M560\.0,470\.0L360\.0,470\.0/);
+  assert.match(map,/class="map-boat"[^>]*transform="translate\(460,70\)"/);
+  assert.match(map,/M0-9 5 6 0 4-5 6Z" transform="rotate\(0\)"/);
+  assert.match(map,/>N<\/text><path[^>]*transform="rotate\(-90\)"/);
+  assert.match(mapSvg(r,{...state,time:0}),/Norte hacia arriba/);
+  assert.match(mapSvg(r,{...state,time:10}),/Último viento estimado hacia arriba/);
+  assert.match(mapSvg(r,{...state,time:15}),/>N<\/text><path[^>]*transform="rotate\(-180\)"/);
+  assert.match(mapSvg(r,state,true),/Norte hacia arriba/);
 });
 
 test('confirmed legs omit post-race tracking from chart scale and map framing',()=>{

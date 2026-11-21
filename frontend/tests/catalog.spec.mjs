@@ -74,6 +74,54 @@ test('catalog groups championships, opens one GPS race and recovers from load er
   expect(calls).toEqual(['a','b','b']);expect(errors).toEqual([]);
 });
 
+test('the debrief selects the active boat and leg and opens moments within that leg',async({page})=>{
+  const catalog=structuredClone(fixture);
+  Object.assign(catalog.races[0],{status:'analysis_ready',boatCount:2});
+  const data=session('a'),race=data.races[0];
+  race.analysis={version:'backend-fleet-30s-v1'};
+  const point=(t,leg)=>({t,x:t,y:t,leg});
+  const gain=(t,leg,gainM)=>({...point(t,leg),gainM,gainStatus:'computed',timestampMs:t*1000,gainStartMs:(t-30)*1000,gainEndMs:t*1000});
+  race.boats=[
+    {id:'boat',name:'Julio',sail:'ESP 1',points:[
+      {...point(0,null),turnCandidate:true,turnAngleDeg:120},
+      gain(30,0,40),gain(35,0,-30),gain(60,1,6),gain(65,1,-4),
+      {...point(70,1),turnCandidate:true,turnAngleDeg:40},point(75,2),
+    ]},
+    {id:'other',name:'José',sail:'ESP 295',points:[gain(30,0,50),gain(60,1,9),gain(65,1,-8),point(75,2)]},
+  ];
+  await page.route('**/api/catalog',r=>r.fulfill({json:catalog}));
+  await page.route('**/api/races/*',r=>r.fulfill({json:data}));
+  await page.goto('/');
+  await page.locator('[data-race="a"]').click();
+  const scope=page.locator('#debrief-scope'), moments=page.locator('#moments-list');
+  await expect(scope).toHaveText('ESP 1 · Piernas confirmadas');
+  await expect(moments.locator('.moment.turn')).toContainText('40°');
+  await page.getByRole('button',{name:'Todo el GPS',exact:true}).click();
+  await expect(moments.locator('.moment.turn')).toContainText('120°');
+  await expect(moments.locator('.moment.gain')).toContainText('+40');
+
+  const p2=page.getByRole('button',{name:'P2',exact:true});
+  await p2.click();
+  await expect(scope).toHaveText('ESP 1 · Pierna 2');
+  await expect(moments.locator('.moment')).toHaveCount(3);
+  await expect(moments.locator('.moment.gain')).toContainText('+6');
+  await expect(moments.locator('.moment.loss')).toContainText('-4');
+  await expect(moments.locator('.moment.turn')).toContainText('40°');
+  await expect(moments).not.toContainText('Pierna 1');
+  await moments.locator('.moment.loss').click();
+  await expect(page.locator('#timeline')).toHaveValue('65');
+  await expect(p2).toHaveAttribute('aria-pressed','true');
+
+  await page.locator('.boat-main[data-boat="other"]').click();
+  await expect(scope).toHaveText('ESP 295 · Pierna 2');
+  await expect(moments.locator('.moment.gain')).toContainText('+9');
+  await expect(moments.locator('.moment.loss')).toContainText('-8');
+  await page.getByRole('button',{name:'P3',exact:true}).click();
+  await expect(scope).toHaveText('ESP 295 · Pierna 3');
+  await expect(moments).toContainText('Sin momentos en esta selección');
+  await expect(moments.locator('.moment')).toHaveCount(0);
+});
+
 test('@real all active races are listed and GPS from another championship loads on demand',async({page})=>{
   test.skip(!real,'Requires the prepared historical library.');
   const requests=[],errors=[];
@@ -138,6 +186,8 @@ test('@real Japan 2023 Race3 shows calculated wind and ranks from its own sessio
   await page.locator(`[data-boat="${boat.id}"]`).first().click();
   await page.locator('#timeline').fill(String(point.t));
   await expect(page.locator('#wind-card')).toContainText(wind.fromDeg.toLocaleString('es-AR',{minimumFractionDigits:1,maximumFractionDigits:1})+'°');
+  await expect(page.locator('#course-map svg')).toHaveAccessibleName(/Viento estimado hacia arriba/);
+  await expect(page.locator('#course-map .map-north path')).toHaveAttribute('transform',`rotate(${-wind.fromDeg})`);
   await expect(page.locator('#metrics .metric').first().locator('.metric-value')).toHaveText(`${point.legRank}/ ${point.rankComparedBoats}`);
   await expect(page.locator('.gps-status-note')).toHaveCount(0);
   await page.screenshot({path:'.local/japan-race3-analysis.png',animations:'disabled'});
