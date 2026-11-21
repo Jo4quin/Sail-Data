@@ -2,16 +2,19 @@ import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { libraryApi } from './library_api.mjs';
+import { reviewApi } from './review_api.mjs';
 
 const root = resolve(import.meta.dirname, '..', process.argv.includes('--dist') ? 'dist' : '.');
 const sessionFile = resolve(import.meta.dirname, '..', '.local', 'session.json');
 const serveLibrary = libraryApi(resolve(import.meta.dirname, '..', '.local'));
+const serveReview = reviewApi(resolve(import.meta.dirname, '..', '.local'));
 const portArg = process.argv.indexOf('--port');
 const port = Number(portArg >= 0 ? process.argv[portArg + 1] : process.env.PORT || 5173);
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png' };
 const server = http.createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    if (await serveReview(req,res,new URL(req.url,'http://localhost'))) return;
     if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405, { Allow: 'GET, HEAD' }).end(); return; }
     if (await serveLibrary(req,res,new URL(req.url,'http://localhost'))) return;
     if (pathname === '/api/session') {

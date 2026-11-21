@@ -94,8 +94,22 @@ class LibraryTests(unittest.TestCase):
                 ],
                 "boats.csv": [dict(race_id=id, competitor_id="a") for id in ids],
                 "classes.csv": [dict(race_id=id, class_name="Optimist") for id in ids],
-                "routes.csv": [dict(race_id=id, route_id="route") for id in ids],
-                "control_passings.csv": [dict(race_id=id) for id in ids],
+                "routes.csv": [
+                    dict(race_id=id, route_id="route", sequence=i, control_id=str(i))
+                    for id in ids
+                    for i in range(2)
+                ],
+                "control_passings.csv": [
+                    dict(
+                        race_id=id,
+                        competitor_id="a",
+                        sequence=i,
+                        control_id=str(i),
+                        timestamp_unix_ms=1786881600000 + i * 10000,
+                    )
+                    for id in ids
+                    for i in range(2)
+                ],
                 "control_positions.csv.gz": [dict(race_id=id) for id in ids],
                 "telemetry.csv.gz": [dict(race_id=id) for id in ids[:2]],
             }

@@ -1,5 +1,12 @@
 # Sail-Data · biblioteca de regatas y replay
 
+La pestaña **Resumen por pierna** compara duración, distancia medida, velocidad
+media, cobertura GPS y puesto de paso. Muestra las diferencias frente a un barco
+elegido y frente al primero de la clase, con acceso al replay y exportación CSV.
+La primera pierna se mide desde la señal de largada. Ver
+[definiciones, límites y actualización de bibliotecas](../docs/leg_summary.md).
+Para una biblioteca ya preparada: `npm run summarize:library`.
+
 La biblioteca permite abrir **99 regatas de 22 campeonatos**, con búsqueda y
 filtros por campeonato o disponibilidad. El análisis de **viento, puestos por
 pierna y ganancias** se puede ejecutar para todo el histórico, con la primera
@@ -67,6 +74,17 @@ a silver y su analítica provisional siguen disponibles para reproducir la POC:
 `npm run connect:legacy -- --dataset /ruta --max-races 2`. No producen las métricas
 nuevas y se identifican con una versión de análisis distinta. Si existe un
 catálogo, la interfaz lo prioriza sobre esa sesión individual.
+
+## Maniobras y pasos de boya
+
+Después de preparar el análisis de la biblioteca, ejecutar
+`npm run maneuvers:library` para habilitar la pestaña **Maniobras**.
+En Windows, desde la raíz: `.venv/Scripts/python.exe frontend/scripts/prepare_maneuvers.py`.
+Incluye detecciones revisables, ejecución y comparación con rivales, velocidades
+de paso de boya con parámetros ajustables y señalamientos con respuestas.
+Entrenadores y regatistas pueden confirmar o descartar. La revisión se guarda
+localmente; cuentas compartidas y sincronización quedan para una etapa futura.
+Consultar [definiciones, persistencia y regeneración](docs/MANIOBRAS.md).
 
 ## Verificación
 

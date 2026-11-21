@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createServer } from 'node:http';
+import { reviewApi } from '../scripts/review_api.mjs';
+import { defaultReview } from '../src/review.js';
+
+test('local review persists independently of generations and rejects concurrent stale writes',async t=>{
+  const directory=await mkdtemp(join(tmpdir(),'sail-review-'));
+  let handler=reviewApi(directory);
+  const server=createServer(async(req,res)=>{if(!await handler(req,res,new URL(req.url,'http://localhost')))res.writeHead(404).end();});
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  t.after(async()=>{await new Promise(resolve=>server.close(resolve));await rm(directory,{recursive:true,force:true});});
+  const url=`http://127.0.0.1:${server.address().port}`,endpoint=`${url}/api/reviews/r`;
+  const catalog={generation:'1',races:[{id:'r',status:'gps_ready',duration:100}]};
+  await writeFile(join(directory,'catalog.json'),JSON.stringify(catalog));
+  assert.deepEqual(await (await fetch(endpoint)).json(),defaultReview());
+  const review=defaultReview(),now=new Date().toISOString();
+  review.decisions['v1:a:123']={status:'confirmed',role:'sailor',author:'Juan',updatedAt:now};
+  review.notes=[{id:'note-1',boatId:'a',eventId:'v1:a:123',start:10,end:20,text:'Revisar salida',author:'Ana',role:'coach',recipients:['Juan'],status:'pending',createdAt:now,updatedAt:now,replies:[]}];
+  const put=(body,origin=url)=>fetch(endpoint,{method:'PUT',headers:{origin,'content-type':'application/json'},body:JSON.stringify(body)});
+  assert.equal((await put(review,'https://example.org')).status,403);
+  assert.equal((await put({...review,notes:[{...review.notes[0],end:101}]})).status,400);
+  const results=await Promise.all([put(review),put(review)]);
+  assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
+  const saved=await (await fetch(endpoint)).json();
+  assert.equal(saved.revision,1);
+  assert.deepEqual(saved.notes,review.notes);
+  handler=reviewApi(directory);
+  await writeFile(join(directory,'catalog.json'),JSON.stringify({...catalog,generation:'2'}));
+  assert.deepEqual(await (await fetch(endpoint)).json(),saved);
+  assert.equal((await fetch(`${url}/api/reviews/unknown`)).status,404);
+  assert.deepEqual(JSON.parse(await readFile(join(directory,'reviews/r.json'),'utf8')),saved);
+  await writeFile(join(directory,'reviews/r.json'),'invalid');
+  assert.equal((await fetch(endpoint)).status,500);
+});
