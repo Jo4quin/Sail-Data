@@ -9,6 +9,7 @@ numeración. El prefijo `F` identifica decisiones de integración y visualizaci�
 - [F003: ejecución local y evolución a cloud](F003-ejecucion-y-cloud.md).
 - [F004: paquete reproducible de entrada](F004-paquete-reproducible-de-entrada.md).
 - [F005: contenedores y despliegue privado](F005-contenedores-y-despliegue-privado.md).
+- [F006: observabilidad y respaldo local](F006-observabilidad-y-respaldo-local.md).
 
 Las decisiones documentan la integración local de la POC. Sus alternativas y
 consecuencias deberán revisarse al consolidar el procesamiento y evolucionar a E3.

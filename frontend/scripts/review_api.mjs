@@ -2,6 +2,7 @@ import { readFile, mkdir, writeFile, rename, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { defaultReview, validateReview } from '../src/review.js';
+import { errorCode, setGeneration } from './observability.mjs';
 
 // Local-only review. TODO(team-collaboration): authenticated teams/invitations,
 // shared permissions for coach and sailor, synchronization and notifications.
@@ -17,6 +18,7 @@ export function reviewApi(directory, reviewDirectory = join(directory, 'reviews'
     if(!/^[a-zA-Z0-9_-]{1,100}$/.test(id)){send(req,res,404,{error:'race_not_found'});return true;}
     try{
       const catalog=JSON.parse(await readFile(join(directory,'catalog.json'),'utf8'));
+      setGeneration(res,catalog.generation);
       const entry=catalog.races.find(r=>r.id===id&&['gps_ready','analysis_ready'].includes(r.status));
       if(!entry||catalog.exclusions?.some(r=>r.id===id)){send(req,res,404,{error:'race_not_found'});return true;}
       const file=join(reviewDirectory,`${id}.json`);
@@ -41,7 +43,7 @@ export function reviewApi(directory, reviewDirectory = join(directory, 'reviews'
       });
       queues.set(id,operation);
       try{await operation;}finally{if(queues.get(id)===operation)queues.delete(id);}
-    }catch(e){send(req,res,e.code==='ENOENT'?404:500,{error:e.code==='ENOENT'?'library_not_connected':'review_unavailable'});}
+    }catch(e){res.sailErrorCode=errorCode(e);send(req,res,e.code==='ENOENT'?404:500,{error:e.code==='ENOENT'?'library_not_connected':'review_unavailable'});}
     return true;
   };
 }

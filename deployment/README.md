@@ -4,7 +4,7 @@ Esta entrega extiende el PR #13. Empaqueta su análisis y su aplicación; no cam
 los cálculos de viento, puestos, ganancias o maniobras. La integración del modelo
 y de los otros PR continúa en los puntos 4 y 5 de Entrega 3.
 
-## Evidencia local y pendiente remoto
+## Evidencia local y remota
 
 El commit `202830c21f1bd1e4d80b7ba40d23fb2bc74e4524`, limpio, pasó el circuito
 completo con las dos regatas reales: 30.072 puntos, 19.484 ganancias, 747 cuadros
@@ -15,11 +15,16 @@ resumen por pierna, maniobras y confirmación persistente de una revisión.
 También pasaron 24 pruebas Node en Linux y 10 pruebas sintéticas de navegador.
 Las imágenes se exportaron y cargaron desde el archivo comprimido de 177.181.431
 bytes. IDs, runtimes y hashes están en [evidence-local.json](evidence-local.json).
-El entorno probado es Linux arm64 en Docker Desktop; Windows y el runner Linux
-amd64 no se presentan como verificados. Este último se ejecutará tras el push.
+El entorno real probado es Linux arm64 en Docker Desktop. El workflow del commit
+`5b84b43` también pasó en Linux amd64 con entradas sintéticas y exportó las imágenes;
+la [evidencia remota](evidence-ci.json) conserva ejecución y artefactos. No se
+presenta el empaquetado en Windows como verificado.
 
-Los cambios posteriores a ese commit que registran esta evidencia son solo
-documentación. No se publicaron imágenes, datos ni servicios externos.
+Entre `202830c` y `5b84b43` solo cambió la documentación. Las imágenes del ensayo
+remoto están en artefactos privados de GitHub con la retención indicada por el
+workflow; no se desplegó un servicio público. El siguiente bloque de trabajo
+agrega [diagnóstico HTTP y respaldo de revisiones](OPERACION.md), conservando
+los cálculos del análisis.
 
 ## Qué se entrega
 

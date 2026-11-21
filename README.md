@@ -19,8 +19,9 @@ La [guía de despliegue](deployment/README.md) construye dos imágenes, prepara 
 entradas verificadas y prueba arranque, salud, persistencia y reversión con Docker.
 Conserva el acceso privado y los cálculos del PR #13. Consultar la
 [evidencia local](deployment/evidence-local.json) y el
-[seguimiento de los siete puntos](docs/entrega3/README.md): CI remoto y la
-integración del modelo y de los demás PR siguen pendientes.
+[seguimiento de los siete puntos](docs/entrega3/README.md): CI remoto del #15 aprobado,
+integración del modelo y de los demás PR pendiente. La [guía operativa](deployment/OPERACION.md)
+describe registros/métricas HTTP, diagnóstico y respaldo/restauración de revisiones.
 
 ## Biblioteca y replay con puestos y ganancias
 

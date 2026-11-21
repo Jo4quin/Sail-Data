@@ -12,6 +12,7 @@ test('health distinguishes process liveness from missing or malformed data witho
   async function request(path, method = 'GET') {
     const result = {};
     result.handled = await handler({ method }, {
+      setHeader(name, value) { result[name] = value; },
       writeHead(status, headers) { Object.assign(result, { status, headers }); return this; },
       end(body) { result.body = body; },
     }, path);

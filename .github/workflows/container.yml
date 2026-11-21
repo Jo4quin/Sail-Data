@@ -3,7 +3,7 @@ name: Empaquetado y despliegue de prueba
 on:
   pull_request:
   push:
-    branches: [main, develop, feat/ciclo-vida-entrega3]
+    branches: [main, develop, "feat/**"]
   workflow_dispatch:
 
 permissions:

@@ -1,6 +1,7 @@
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
+import { errorCode, setGeneration } from './observability.mjs';
 
 const jsonHeaders = { 'Content-Type':'application/json; charset=utf-8', 'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff' };
 const reply = (res, req, code, body) => {
@@ -17,6 +18,7 @@ export function libraryApi(directory) {
       const raw=await readFile(join(directory,'catalog.json'),'utf8');
       const catalog=JSON.parse(raw);
       if (catalog.schemaVersion!==1 || !/^\d{1,30}$/.test(catalog.generation) || !Array.isArray(catalog.races)) throw new Error('Invalid catalog');
+      setGeneration(res,catalog.generation);
       if (url.pathname==='/api/catalog') {reply(res,req,200,raw);return true;}
       const id=decodeURIComponent(url.pathname.slice((maneuvers?'/api/maneuvers/':'/api/races/').length));
       const entry=/^[a-zA-Z0-9_-]{1,100}$/.test(id)?catalog.races.find(r=>r.id===id):null;
@@ -34,6 +36,7 @@ export function libraryApi(directory) {
       }
       reply(res,req,200,content);
     } catch(error) {
+      res.sailErrorCode=errorCode(error);
       reply(res,req,error.code==='ENOENT'?404:500,JSON.stringify({error:error.code==='ENOENT'?'library_not_connected':'library_unavailable'}));
     }
     return true;

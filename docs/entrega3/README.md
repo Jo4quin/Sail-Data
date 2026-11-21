@@ -9,8 +9,9 @@ entrega ni aprueba cambios de alcance.
 - [x] **1. Revisar el PRD y explicar la evolución:** matriz y registro de cambios
   documentados. Los requisitos faltantes conservan su estado pendiente.
 - [ ] **2. Ciclo de vida y preparación cloud:** empaquetado y ensayo local
-  implementados; faltan CI remoto e integración del producto completo.
-- [ ] **3. Requisitos no funcionales, observabilidad y operación.**
+  verificados también en CI Linux; falta integración del producto completo.
+- [ ] **3. Requisitos no funcionales, observabilidad y operación:** diagnóstico HTTP
+  y respaldo implementados; calidad del viento, escala y monitoreo ML pendientes.
 - [ ] **4. Entrenamiento reproducible, actualización y serving del modelo.**
 - [ ] **5. Arranque local del sistema completo.**
 - [ ] **6. ADRs de las decisiones de esta etapa.**
@@ -21,20 +22,21 @@ explicaron las decisiones existentes. No significa que todos esos requisitos
 ya estén implementados. Los cambios técnicos tienen sus fuentes; los alcances
 limitados de los pilotos y los faltantes no se convierten en recortes del MVP.
 
-La prioridad siguiente es el punto 2. Si necesita un componente aún no entregado
-(por ejemplo el modelo definitivo), se avanza con lo independiente y se conserva
-la dependencia explícita, sin marcar el punto completo.
+La infraestructura del punto 2 pasó CI. Se avanza con operación del punto 3
+mientras se integra el producto y se ubica el modelo definitivo. Las dependencias
+se conservan explícitas, sin marcar completos los puntos que aún las tienen.
 
 ## Versiones revisadas
 
 | Parte | Versión publicada | Situación al revisar |
 | --- | --- | --- |
 | Aplicación integrada | `main` en `4e06e083c89ca798c7edb32d0c945efb70fcf276` | PR #9 integrado |
-| Resumen y maniobras | [PR #10](https://github.com/Jo4quin/Sail-Data/pull/10), `c1ba2a6` | Abierto, hacia `develop` |
+| Resumen y maniobras | [PR #10](https://github.com/Jo4quin/Sail-Data/pull/10), `c1ba2a6` | Integrado en `develop` el 21/11/2026 |
 | Predictor | [PR #11](https://github.com/Jo4quin/Sail-Data/pull/11), `436a07e` | Abierto, hacia `main` |
 | Mapa y debrief | [PR #12](https://github.com/Jo4quin/Sail-Data/pull/12), `d669972` | Abierto, hacia `main` |
-| Reproducción | [PR #13](https://github.com/Jo4quin/Sail-Data/pull/13), `ca84dfd` | Borrador hacia `develop`; incluye #10 |
+| Reproducción | [PR #13](https://github.com/Jo4quin/Sail-Data/pull/13), `ca84dfd` | Integrado en `develop` (`058218a`) el 21/11/2026 |
 | Muestra de datos | [PR #14](https://github.com/Jo4quin/Sail-Data/pull/14), `c27f606` | Abierto, hacia `main` |
+| Ciclo de vida | [PR #15](https://github.com/Jo4quin/Sail-Data/pull/15), `5b84b43` | Abierto; base corregida a `develop`, CI aprobado |
 
 Los PR abiertos no constituyen todavía una versión integrada del producto.
 Las pruebas individuales tampoco prueban su combinación. Antes de la entrega
@@ -75,7 +77,7 @@ sí sola a una aceptación docente de la entrega final.
 
 ## 2. Completar el ciclo de vida y demostrar preparación cloud
 
-**Estado: empaquetado y ensayo local implementados; CI remoto e integración pendientes.**
+**Estado: empaquetado, ensayo local y CI Linux verificados; integración completa pendiente.**
 
 - [x] Identificar CI de calidad, backend, adaptadores y navegador, con trabajo de
   Windows; el PR #11 agrega pruebas del piloto.
@@ -85,8 +87,9 @@ sí sola a una aceptación docente de la entrega final.
   puerto, conservando el arranque local y las reglas del dominio.
 - [x] Automatizar build, despliegue de prueba, salud, fallo de datos, persistencia,
   reversión y apagado. Conservar evidencia y comandos de operación.
-- [ ] Ejecutar el workflow nuevo en GitHub tras el push y conservar el resultado
-  Linux amd64 y las imágenes exportadas; la ejecución local usa Linux arm64.
+- [x] Ejecutar el workflow nuevo en GitHub tras el push y conservar el resultado
+  Linux amd64 y la identificación de imágenes/artefactos exportados. Se descargó
+  y verificó el archivo de evidencia; la ejecución local usa Linux arm64.
 - [ ] Repetir el circuito sobre el producto integrado, incluido serving del modelo
   cuando esté listo. No se requiere dejar un servicio permanentemente hosteado.
 
@@ -95,8 +98,10 @@ Compose; el [ADR F005](../../frontend/docs/adr/F005-contenedores-y-despliegue-pr
 registra el diseño. Los datos se preparan desde el ZIP, se sirven en solo lectura
 y las revisiones persisten aparte. El puerto del host sigue en `127.0.0.1`; en una
 VM se accede por SSH. No se habilitó un servicio público ni se cambió el origen
-permitido de las revisiones. El workflow permite una demostración efímera en un
-runner cloud de GitHub; hasta ejecutarlo no se declara evidencia remota.
+permitido de las revisiones. El workflow pasó en un runner Linux de GitHub; la
+[evidencia remota](../../deployment/evidence-ci.json) registra el commit exacto,
+la ejecución y los artefactos. Usa entradas sintéticas, sin afirmar validación
+náutica o entrenamiento del modelo.
 
 Ensayo local completado: dos regatas, 30.072 puntos, 19.484 ganancias, 747 cuadros
 de viento; persistencia y reversión verificadas, junto con el flujo real en Chrome.
@@ -106,7 +111,8 @@ plataforma. No se marca el punto entero hasta completar los pendientes anteriore
 
 ## 3. Verificar los no funcionales, observar y operar
 
-**Estado: evidencia parcial; operación y observabilidad pendientes.**
+**Estado: diagnóstico HTTP y recuperación implementados; validación de dominio,
+rendimiento del histórico y monitoreo ML pendientes.**
 
 - [x] Registrar criterios originales y evidencia disponible en la matriz.
 - [x] Verificar integridad de datos, repetición local y ausencia de resultados
@@ -116,17 +122,22 @@ plataforma. No se marca el punto entero hasta completar los pendientes anteriore
   los conteos y la antigüedad no demuestran por sí solos exactitud física.
 - [ ] Medir tiempo y memoria con una muestra representativa de 50–100 regatas;
   los tiempos de dos regatas no acreditan esa capacidad.
-- [ ] Agregar salud del proceso y disponibilidad de datos/modelo, errores y
-  duración de solicitudes o trabajos, con versión de datos, código y modelo.
-- [ ] Definir qué debe hacer el operador ante fallos: consultar registros,
-  reintentar, restaurar datos/revisiones y volver a una versión anterior.
-- [ ] Probar al menos un fallo de datos y un modelo ausente o incompatible;
-  comprobar que el problema se detecte y la recuperación funcione.
+- [x] Agregar salud, versión de código/generación, IDs de solicitud, registros
+  de errores/duración y contadores/memoria del proceso HTTP. Estado ML explícito:
+  `not_integrated`, sin inventar disponibilidad ni métricas del modelo.
+- [x] Documentar diagnóstico, reinicio/reversión y respaldo/restauración de
+  revisiones en un directorio nuevo, con verificación de hashes.
+- [x] Probar catálogo inválido, registros/contadores del fallo, recuperación y
+  lectura de una revisión restaurada desde su respaldo.
+- [ ] Extender disponibilidad, errores, versiones y calidad al serving del
+  modelo definitivo; probar ausencia/incompatibilidad cuando exista su contrato.
 
 **Observar** significa poder saber qué versión corre, si responde, qué falló y
 con qué frecuencia/latencia. **Operar** significa poder arrancar, detener,
 actualizar, recuperar y revertir usando un procedimiento probado. Los reportes
-batch actuales aportan trazabilidad, pero no cubren todo ese circuito.
+batch aportan trazabilidad de preparación; el
+[procedimiento operativo](../../deployment/OPERACION.md) agrega diagnóstico y
+recuperación del servicio y las revisiones. No acredita los pendientes científicos.
 
 ## 4. Pipeline reproducible de ML, actualización y serving
 
@@ -228,10 +239,10 @@ para ese documento; no crea una segunda especificación que compita con él.
 
 ## Cómo avanzar y tachar
 
-Se conserva el orden 1–7. La siguiente tarea es el punto 2: partir del trabajo
-de reproducción del #13, preparar el empaquetado y automatizar su verificación.
-Lo que dependa de integrar otros PR o del modelo definitivo queda identificado
-y abierto hasta verificarlo; no bloquea las tareas independientes.
+Se conserva el orden 1–7. La infraestructura del punto 2 ya pasó la prueba remota;
+su cierre completo depende de la integración. El bloque operativo del punto 3
+avanza en una rama separada del #15. Siguen abiertas calidad/confianza del viento,
+rendimiento del histórico y las tareas del modelo definitivo.
 
 Al completar implementación y evidencia de un punto, se marca su casilla.
 Los ADRs y el SRD reciben los cambios correspondientes durante el trabajo;
