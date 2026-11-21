@@ -1,50 +1,40 @@
-# Resultado del piloto de predictor — 17/11/2026
+# Reevaluación exploratoria del predictor a 30 s · 20/11/2026
 
-**Primera prueba ejecutada y reproducida. La utilidad del predictor todavía no está validada.**
-
-Objetivo: ganancia relativa en metros en los próximos 30 s, solo en la primera ceñida. Los labels son los del backend de Joaco; sus reglas no se modificaron.
+Se volvió a ejecutar el piloto con la biblioteca local `1795188566361772900` y con los mismos campeonatos que ya se habían evaluado. La [corrida original](https://github.com/Jo4quin/Sail-Data/blob/e8c0e02662f5df42ca9c09643f6c6af12329ae66/experiments/predictor/results/README.md) queda como antecedente.
 
 ## Datos y separación
 
-152.965 ejemplos de 84 regatas. Los campeonatos se separaron cronológicamente antes de entrenar; ningún evento ni regata aparece en dos particiones.
+El objetivo es la ganancia relativa en metros a 30 s. Se conservan labels de la pierna 0 cuando el backend clasificó el inicio de la ventana como ceñida. El filtro retiró **3.000 ejemplos de test** de «Gold Race 7 - primer intento». Esa regata conserva 451 ejemplos. Los conjuntos de entrenamiento y validación conservaron sus recuentos.
 
 | Uso | Ejemplos | Regatas | Campeonatos con ejemplos |
 | --- | ---: | ---: | ---: |
-| Entrenar | 85.700 | 48 | 12 |
-| Elegir parámetros | 30.652 | 17 | 4 |
-| Evaluación final | 36.613 | 19 | 4 |
+| Entrenamiento | 85.700 | 48 | 12 |
+| Validación | 30.652 | 17 | 4 |
+| Test histórico | 33.613 | 19 | 4 |
 
-Se partió de las 89 regatas con análisis. Tres de Torrevieja no tenían controles reportados utilizables a la largada bajo el filtro del piloto; dos regatas por equipos no aportaron ventanas que combinaran entrada elegible y target. Las otras 10 del catálogo seguían sin análisis y no se utilizaron. El manifiesto conserva también los eventos reservados que terminaron sin ejemplos.
+El filtro inicial de controles excluyó tres regatas de Torrevieja. Dos regatas por equipos quedaron sin ventanas con entrada elegible y label. El informe conserva las 89 regatas con análisis de las que partió el piloto y el detalle de cada exclusión.
 
-## Resultado en las 19 regatas reservadas
+## Resultado
 
-El criterio principal fijado fue el promedio del error absoluto medio de cada regata (MAE por regata). La última columna agrupa todos los ejemplos, dando más peso a regatas con más datos. En ambas, menor es mejor.
+El criterio principal es el MAE promedio por regata. La última columna calcula el MAE de todos los ejemplos de test juntos. Menor es mejor.
 
-| Método | MAE promedio por regata, m | MAE de todos los ejemplos, m |
-| --- | ---: | ---: |
-| Predecir cero ganancia | 3.069 | 3.080 |
-| Mediana de entrenamiento | 3.069 | 3.080 |
-| Extrapolación simple de VMG | 4.640 | 4.853 |
-| Ridge con GPS | 2.974 | 3.003 |
-| Ridge con GPS + viento | 3.015 | 3.095 |
+| Método | Validación, MAE por regata (m) | Test, MAE por regata (m) | Test, MAE por ejemplo (m) |
+| --- | ---: | ---: | ---: |
+| Predecir cero ganancia | 3,408 | 3,381 | 3,032 |
+| Mediana de entrenamiento | 3,408 | 3,381 | 3,032 |
+| Extrapolación completa de VMG | 4,670 | 4,885 | 4,493 |
+| **VMG relativa atenuada** | **3,221** | **3,200** | **2,842** |
+| Ridge con GPS | 3,346 | 3,270 | 2,913 |
+| Ridge con GPS + viento | 3,313 | 3,308 | 2,939 |
 
-Validación eligió **GPS + viento** (alpha=100). Su mejora en el criterio principal frente a cero es **1.76%**. No alcanza la mejora del 10% propuesta en el protocolo, que no era una condición docente confirmada. Al agrupar todos los ejemplos, esta variante tiene un error ligeramente mayor que cero.
+La VMG atenuada conservó el **22,07 %** de la extrapolación a 30 s, ajustado solo con entrenamiento. Obtuvo el menor MAE en validación y en el test histórico. Su mejora en el criterio principal frente a predecir cero fue del **5,35 %** en test.
 
-La variante GPS sin viento tuvo menos error en test, pero **no se cambia la selección después de ver el test**. Agregar estas features de viento no mostró una ventaja consistente fuera de validación.
+Entre las dos variantes Ridge, validación eligió GPS + viento (`alpha=100`). En el test histórico, esa variante registró **0,107 m más de MAE por regata** que la VMG atenuada. El intervalo descriptivo del 95 % para la reducción de MAE de Ridge frente a esa referencia va de −0,210 a −0,004 m, con 2.000 remuestreos de los cuatro campeonatos. Una comparación confirmatoria requiere campeonatos reservados nuevos.
 
-El intervalo descriptivo del 95% para la reducción de MAE del modelo elegido frente a cero es [-0.142, 0.269] m, remuestreando campeonatos completos (2.000 repeticiones, semilla 1729). Solo hay cuatro campeonatos con ejemplos de test: no hay evidencia suficiente para prometer una mejora general.
+## Evidencia
 
-## Evidencia y límites
+- Pasaron 375 pruebas, incluidas las del tipo de tramo al inicio de la ventana y el ajuste de VMG con igual peso por regata.
+- Se verificaron el conjunto de 33.613 ejemplos de test, sus valores objetivo, las predicciones de ambos modelos y de la VMG atenuada, los MAE por regata y los hashes de código y archivos generados.
+- Quedaron versionados el [informe completo](report.json), el [modelo GPS](gps_model.json) y el [modelo GPS + viento](gps_wind_model.json). Los ejemplos y las predicciones individuales se conservan en la salida local, con hashes en el informe.
 
-- Código, entrenamiento, modelos, predicciones y evaluación completados. La repetición produjo los mismos archivos de modelos, predicciones de test y particiones, byte por byte.
-- 373 pruebas locales pasan, incluidas las que alteran datos futuros y las que verifican que cambiar labels de test no afecte modelos, escaladores ni selección.
-- Se guardan [informe completo](report.json), [modelo GPS](gps_model.json) y [modelo GPS + viento](gps_wind_model.json). Los ejemplos y predicciones individuales quedan en la carpeta local de salida; sus hashes están en el informe.
-- Target retrospectivo estimado por el backend, no resultado náutico independiente; evaluación condicionada a las ventanas con datos y labels disponibles.
-- Sin integración al replay ni recomendaciones de maniobra. El experimento no toca el PR #9.
-- La aprobación de Joaco y la revisión de dominio siguen pendientes. Para una nueva iteración, reservar otra evaluación final si se usan estos resultados para tomar decisiones.
-
-## Para compartir con Joaco
-
-> Ya hice una primera prueba del predictor a 30 segundos, sin cambiar tus cálculos. Lo entrené y evalué separando campeonatos. Probé GPS solo y GPS con viento; la mejora fue chica y el viento no dio una ventaja consistente. Dejé el código, los modelos y los resultados para revisarlos juntos.
-
-Comandos y decisiones: [protocolo del experimento](../README.md).
+Los comandos, supuestos y límites están en el [protocolo del experimento](../README.md).
