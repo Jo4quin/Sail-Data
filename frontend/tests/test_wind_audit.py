@@ -1,10 +1,12 @@
 """Check that diagnostics never turn historical support into fresh confidence."""
 
 import gzip
+import io
 import json
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "deployment"))
@@ -65,7 +67,13 @@ class WindAuditTests(unittest.TestCase):
             (generation / "report.json").write_text(
                 json.dumps(detail), encoding="utf-8"
             )
-            result = audit(local, root / "audit")
+            with io.TextIOWrapper(io.BytesIO(), encoding="cp1252") as console:
+                with redirect_stdout(console):
+                    result = audit(local, root / "audit")
+            persisted = json.loads(
+                (root / "audit/wind-audit.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(persisted["races"]["r"]["name"], "Regata 日本")
             self.assertEqual(result["counts"], dict(analyzed_races=1, pending_races=1))
             self.assertEqual(result["pending"][0]["reason"], "Sin geometría")
             self.assertEqual(result["races"]["r"]["evidence_frames"], 2)

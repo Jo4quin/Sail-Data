@@ -1,6 +1,7 @@
 # Entrega 3: seguimiento de los siete puntos
 
-Auditoría del 21/11/2026. Esta lista conserva el orden acordado por Joaquín y
+Auditoría iniciada el 21/11/2026, actualizada el 22/11/2026.
+Esta lista conserva el orden acordado por Joaquín y
 Julia. Es un registro de evidencia y trabajo pendiente; no declara terminada la
 entrega ni aprueba cambios de alcance.
 
@@ -30,15 +31,17 @@ se conservan explícitas, sin marcar completos los puntos que aún las tienen.
 
 | Parte | Versión publicada | Situación al revisar |
 | --- | --- | --- |
-| Aplicación integrada | `main` en `4e06e083c89ca798c7edb32d0c945efb70fcf276` | PR #9 integrado |
+| Aplicación en `main` | `0aa1605967ed6de5ac7c1d493d76cfa04fade21f` | PR #9 y, desde el 22/11, #11/#12/#14 integrados; #10/#13 están en `develop` |
 | Resumen y maniobras | [PR #10](https://github.com/Jo4quin/Sail-Data/pull/10), `c1ba2a6` | Integrado en `develop` el 21/11/2026 |
-| Predictor | [PR #11](https://github.com/Jo4quin/Sail-Data/pull/11), `436a07e` | Abierto, hacia `main` |
-| Mapa y debrief | [PR #12](https://github.com/Jo4quin/Sail-Data/pull/12), `d669972` | Abierto, hacia `main` |
+| Predictor | [PR #11](https://github.com/Jo4quin/Sail-Data/pull/11), `436a07e` | Integrado en `main` el 22/11/2026 |
+| Mapa y debrief | [PR #12](https://github.com/Jo4quin/Sail-Data/pull/12), `d669972` | Integrado en `main` el 22/11/2026 |
 | Reproducción | [PR #13](https://github.com/Jo4quin/Sail-Data/pull/13), `ca84dfd` | Integrado en `develop` (`058218a`) el 21/11/2026 |
-| Muestra de datos | [PR #14](https://github.com/Jo4quin/Sail-Data/pull/14), `c27f606` | Abierto, hacia `main` |
+| Muestra de datos | [PR #14](https://github.com/Jo4quin/Sail-Data/pull/14), `c27f606` | Integrado en `main` el 22/11/2026 |
 | Ciclo de vida | [PR #15](https://github.com/Jo4quin/Sail-Data/pull/15), `5b84b43` | Abierto; base corregida a `develop`, CI aprobado |
+| Operación | `feat/observabilidad-entrega3`, publicado `89fb3eb` | CI y contenedor Linux aprobados; extensiones de auditoría locales, aún sin push |
 
-Los PR abiertos no constituyen todavía una versión integrada del producto.
+Los cambios están repartidos entre `main`, `develop` y las ramas pendientes;
+no constituyen todavía una versión única verificada del producto.
 Las pruebas individuales tampoco prueban su combinación. Antes de la entrega
 hay que elegir un único commit y ejecutar sobre él el procedimiento final.
 
@@ -115,6 +118,9 @@ plataforma. No se marca el punto entero hasta completar los pendientes anteriore
 rendimiento del histórico y monitoreo ML pendientes.**
 
 - [x] Registrar criterios originales y evidencia disponible en la matriz.
+- [x] Documentar el [respaldo observable y el protocolo de revisión](no-funcionales.md),
+  distinguiendo apoyo nuevo de evidencia conservada. Preparar una auditoría por
+  regata y casos trazables; no asignar probabilidades ni niveles de confianza validados.
 - [x] Verificar integridad de datos, repetición local y ausencia de resultados
   inventados para las regatas del ensayo.
 - [ ] Definir y verificar la medida de confianza del viento y ejecutar su
@@ -141,8 +147,10 @@ recuperación del servicio y las revisiones. No acredita los pendientes científ
 
 El [ensayo operativo](../../deployment/evidence-operations.json) pasó con las dos
 regatas reales y el commit limpio `1ed2728`; los cuatro archivos de análisis
-mantienen los mismos hashes que en el punto 2. La verificación remota de esta
-rama aún no se ejecutó; la evidencia CI existente corresponde al #15.
+mantienen los mismos hashes que en el punto 2. La versión publicada `89fb3eb` pasó
+[CI](https://github.com/Jo4quin/Sail-Data/actions/runs/44962395526) y el
+[ensayo de contenedor Linux](https://github.com/Jo4quin/Sail-Data/actions/runs/44962395537).
+Los nuevos diagnósticos de este punto aún requieren push y su propia CI.
 
 ## 4. Pipeline reproducible de ML, actualización y serving
 

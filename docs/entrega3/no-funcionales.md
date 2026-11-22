@@ -38,7 +38,8 @@ verificadores. La selección de regatas y los motivos de falta de análisis son
 los del pipeline vigente. No se excluye una regata solo porque sea lenta o falle
 su geometría inicial.
 
-`benchmark-report.json` conserva commit, estado limpio al arrancar, hashes,+runtimes, comandos, códigos de salida y tiempos por etapa. Cada etapa tiene su
+`benchmark-report.json` conserva commit, estado limpio al arrancar, hashes,
+runtimes, comandos, códigos de salida y tiempos por etapa. Cada etapa tiene su
 propio `.log`. Si falla, se conserva un informe `failed` con las etapas ya medidas;
 no se informa éxito por haber generado algunos archivos. Para una medición nueva
 se usa otra salida, sin mezclar tiempo en frío con una reanudación desde caché.
@@ -47,7 +48,8 @@ La memoria se muestrea cada 0,5 s con `ps` en macOS/Linux. Se suma RSS del proce
 de la etapa y sus descendientes, incluidos los workers, excluyendo el coordinador
 del benchmark y otros procesos del equipo. El máximo observado puede omitir picos
 breves y contar páginas compartidas más de una vez: **no es memoria privada ni
-un máximo instantáneo garantizado**. Los errores del muestreo se registran. Los
+un máximo instantáneo garantizado**. Tampoco incluye la memoria no residente,
+por ejemplo páginas intercambiadas a disco. Los errores del muestreo se registran. Los
 tiempos incluyen la supervisión y el intervalo de sondeo al finalizar; excluyen
 instalación, descarga, build del frontend, navegador y entrenamiento/serving ML.
 El equipo puede tener otras aplicaciones abiertas: no es un laboratorio aislado.
@@ -72,6 +74,8 @@ para revisión, sin rechazarlo ni aumentar ese umbral. Cuando se conserva el vie
 los integrantes guardados en su estado son evidencia histórica: no suman apoyo
 nuevo. No se vuelve a introducir seguimiento con una sola bordada, actualización
 en reach/popa ni promedio temporal de 5 s.
+Una bordada con un solo barco tiene desviación cero por construcción; eso no
+significa que el viento sea preciso. Por eso se conserva también su cantidad de barcos.
 
 Este vector queda disponible en la auditoría. La interfaz ya muestra fuente,
 cantidad de barcos de apoyo nuevo y antigüedad; no se agregaron probabilidades ni

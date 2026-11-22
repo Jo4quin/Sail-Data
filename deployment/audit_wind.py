@@ -41,6 +41,7 @@ def support(wind):
         from_deg=wind["ins_wind_from_deg"],
         avg_from_deg=wind["avg_wind_from_deg"],
         age_s=wind["wind_age_s"],
+        reference_leg_index=wind.get("reference_leg_index"),
         fresh_boats=wind["used_boats"] if fresh else 0,
         min_boats_per_tack=min(t["boats"] for t in tacks) if len(tacks) == 2 else None,
         max_tack_deviation_deg=max(t["max_deviation_deg"] for t in tacks)
@@ -58,7 +59,15 @@ def summarize(events, *, reviewed_types=None):
         stamp, wind = event["timestamp_ms"], event["wind"]
         if previous_time is not None and stamp <= previous_time:
             raise ValueError("La evidencia debe avanzar en el tiempo")
-        point = dict(timestamp_ms=stamp, **support(wind))
+        assigned = [row for row in event["rows"] if row.get("leg_status") == "assigned"]
+        point = dict(
+            timestamp_ms=stamp,
+            assigned_boats=len(assigned),
+            observed_leg_types=sorted(
+                {row.get("leg_type") or "unclassified" for row in assigned}
+            ),
+            **support(wind),
+        )
         source = point["source"]
         sources[source] += 1
         direction = point["from_deg"]
@@ -194,6 +203,8 @@ def audit(local, output):
             reviews.append(
                 dict(
                     race_id=race_id,
+                    event=entry["event"],
+                    race_name=entry["name"],
                     reason=reason,
                     timestamp_utc=datetime.fromtimestamp(
                         case["timestamp_ms"] / 1000, timezone.utc
@@ -204,9 +215,8 @@ def audit(local, output):
                     review_notes="",
                 )
             )
-        print(
-            f"AUDITADA {len(results)} · {entry['event']} · {entry['name']}", flush=True
-        )
+        # Names stay in UTF-8 files; progress also works through a CP1252 pipe.
+        print(f"AUDITADA {len(results)}: {race_id}", flush=True)
     if catalog_hash != digest(catalog_file) or report_hash != digest(report_file):
         raise ValueError("La biblioteca cambió durante la auditoría")
     result = dict(
