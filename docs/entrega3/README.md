@@ -1,6 +1,6 @@
 # Entrega 3: seguimiento de los siete puntos
 
-Auditoría iniciada el 21/11/2026, actualizada el 22/11/2026.
+Auditoría iniciada el 21/11/2026, actualizada el 23/11/2026.
 Esta lista conserva el orden acordado por Joaquín y
 Julia. Es un registro de evidencia y trabajo pendiente; no declara terminada la
 entrega ni aprueba cambios de alcance.
@@ -12,7 +12,8 @@ entrega ni aprueba cambios de alcance.
 - [ ] **2. Ciclo de vida y preparación cloud:** empaquetado y ensayo local
   verificados también en CI Linux; falta integración del producto completo.
 - [ ] **3. Requisitos no funcionales, observabilidad y operación:** diagnóstico HTTP
-  y respaldo implementados; calidad del viento, escala y monitoreo ML pendientes.
+  y respaldo implementados, escala de 99 regatas medida; validación náutica y
+  monitoreo del modelo definitivo pendientes.
 - [ ] **4. Entrenamiento reproducible, actualización y serving del modelo.**
 - [ ] **5. Arranque local del sistema completo.**
 - [ ] **6. ADRs de las decisiones de esta etapa.**
@@ -38,7 +39,7 @@ se conservan explícitas, sin marcar completos los puntos que aún las tienen.
 | Reproducción | [PR #13](https://github.com/Jo4quin/Sail-Data/pull/13), `ca84dfd` | Integrado en `develop` (`058218a`) el 21/11/2026 |
 | Muestra de datos | [PR #14](https://github.com/Jo4quin/Sail-Data/pull/14), `c27f606` | Integrado en `main` el 22/11/2026 |
 | Ciclo de vida | [PR #15](https://github.com/Jo4quin/Sail-Data/pull/15), `5b84b43` | Abierto; base corregida a `develop`, CI aprobado |
-| Operación | `feat/observabilidad-entrega3`, publicado `89fb3eb` | CI y contenedor Linux aprobados; extensiones de auditoría locales, aún sin push |
+| Operación y diagnóstico | [PR #16](https://github.com/Jo4quin/Sail-Data/pull/16), publicado `db63863` | Abierto hacia `main`; el ensayo CI citado más abajo corresponde a `89fb3eb` |
 
 Los cambios están repartidos entre `main`, `develop` y las ramas pendientes;
 no constituyen todavía una versión única verificada del producto.
@@ -114,8 +115,8 @@ plataforma. No se marca el punto entero hasta completar los pendientes anteriore
 
 ## 3. Verificar los no funcionales, observar y operar
 
-**Estado: diagnóstico HTTP y recuperación implementados; validación de dominio,
-rendimiento del histórico y monitoreo ML pendientes.**
+**Estado: diagnóstico, recuperación, medición del histórico y auditoría técnica
+completados; validación náutica y monitoreo del modelo definitivo pendientes.**
 
 - [x] Registrar criterios originales y evidencia disponible en la matriz.
 - [x] Documentar el [respaldo observable y el protocolo de revisión](no-funcionales.md),
@@ -126,8 +127,15 @@ rendimiento del histórico y monitoreo ML pendientes.**
 - [ ] Definir y verificar la medida de confianza del viento y ejecutar su
   protocolo de validación. Registrar qué significa y qué evidencia la sostiene;
   los conteos y la antigüedad no demuestran por sí solos exactitud física.
-- [ ] Medir tiempo y memoria con una muestra representativa de 50–100 regatas;
-  los tiempos de dos regatas no acreditan esa capacidad.
+- [x] Medir tiempo y memoria: 99 regatas de 22 campeonatos, sin cachés previas;
+  49 min 35 s y máximo observado de 4,44 GiB RSS del árbol de procesos.
+  [Equipo, etapas, verificaciones y límites](../../deployment/evidence-history.json).
+- [x] Auditar 89 regatas analizadas y conservar los diez casos GPS con motivo.
+  Repetir Melilla a resolución completa: 101.877 filas clasificadas coinciden con
+  los tipos revisados, sin transiciones internas. No prueba exactitud angular.
+- [x] Preparar [12 casos de viento](revision-viento.md) para revisión con Joaquín,
+  incluyendo saltos grandes, apoyo escaso y valores conservados. Julia no dispone
+  de una medición independiente; su validación sigue abierta.
 - [x] Agregar salud, versión de código/generación, IDs de solicitud, registros
   de errores/duración y contadores/memoria del proceso HTTP. Estado ML explícito:
   `not_integrated`, sin inventar disponibilidad ni métricas del modelo.
@@ -150,11 +158,19 @@ regatas reales y el commit limpio `1ed2728`; los cuatro archivos de análisis
 mantienen los mismos hashes que en el punto 2. La versión publicada `89fb3eb` pasó
 [CI](https://github.com/Jo4quin/Sail-Data/actions/runs/44962395526) y el
 [ensayo de contenedor Linux](https://github.com/Jo4quin/Sail-Data/actions/runs/44962395537).
-Los nuevos diagnósticos de este punto aún requieren push y su propia CI.
+El diagnóstico ya está publicado en `db63863`; la evidencia del histórico y la
+revisión de viento se agregan después. La prueba de escala tuvo commit limpio
+`f608fda`, entradas verificadas y ambas verificaciones completas. Los detalles
+están en [rendimiento y respaldo del viento](no-funcionales.md).
 
 ## 4. Pipeline reproducible de ML, actualización y serving
 
-**Estado: piloto offline publicado; modelo de árboles por ubicar; serving pendiente.**
+**Estado: piloto offline publicado; Joaquín trabaja en la actualización del punto 4,
+todavía sin push según confirmó Julia el 23/11/2026.**
+
+No se reemplaza ni se duplica ese trabajo. Los pendientes siguientes describen
+lo que aún no se pudo verificar en el repositorio, no lo que Joaquín tiene o no
+tiene resuelto en su copia local. El cierre de 5–7 necesita revisar su publicación.
 
 - [x] Revisar el #11: features desde GPS previo, partición por campeonatos,
   entrenamiento, evaluación, modelos JSON, dependencias y hashes.

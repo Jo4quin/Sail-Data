@@ -49,6 +49,7 @@ de un respaldo en un directorio nuevo. El procedimiento está en
 La [evidencia del ensayo](../../../deployment/evidence-operations.json) identifica
 el commit limpio, las métricas observadas y la conservación de los hashes de análisis.
 
-Siguen pendientes la evaluación de confianza/calidad del viento, rendimiento de
-50–100 regatas y monitoreo del modelo definitivo. Esta decisión cubre diagnóstico
-y operación del servicio; no los declara completos por agregar un endpoint.
+El [punto 3](../../../docs/entrega3/no-funcionales.md) registra por separado la
+medición de las 99 regatas y la auditoría del viento. Siguen pendientes validar
+su confianza/calidad y el monitoreo del modelo definitivo. Esta decisión cubre
+diagnóstico y operación del servicio; no los declara completos por agregar un endpoint.

@@ -56,6 +56,43 @@ El equipo puede tener otras aplicaciones abiertas: no es un laboratorio aislado.
 Windows puede ejecutar el producto; este medidor de RSS usa `ps` y no acredita
 rendimiento nativo en Windows.
 
+## Resultado del histórico (22/11/2026)
+
+La [evidencia versionada](../../deployment/evidence-history.json) registra una
+corrida nueva del commit limpio `f608fda`, con Python 3.12.16 y Node 24.15.0 en
+macOS ARM64, Apple M2 Pro de 10 núcleos lógicos y 16 GiB de RAM. Se usaron dos
+workers de análisis. No se reutilizaron cachés de otras ejecuciones.
+
+| Etapa | Tiempo | Máximo RSS observado del árbol de procesos |
+| --- | ---: | ---: |
+| GPS y piernas | 417,27 s | 3,00 GiB |
+| Viento, puestos y ganancias | 1.823,25 s | 4,44 GiB |
+| Maniobras | 564,89 s | 3,33 GiB |
+| Verificación de contratos | 12,16 s | 0,97 GiB |
+| Contraste con evidencia del backend | 157,56 s | 0,58 GiB |
+| Total de etapas medidas | **2.975,13 s — 49 min 35 s** | **4,44 GiB, máximo entre etapas** |
+
+Se publicaron 99 regatas de 22 campeonatos: 89 con análisis y 10 con GPS y motivo
+de falta de geometría inicial. El catálogo contiene 2.007.789 puntos; se
+contrastaron los 1.772.993 puntos de las regatas analizadas, 1.309.385 ganancias y
+36.746 cuadros de viento con su evidencia. Los contratos y hashes pasaron para
+las 99 sesiones y sus análisis de maniobras. Hay 109.109 detecciones y 18.522
+pasos registrados: son resultados del detector, no confirmaciones humanas.
+La sesión más grande mide 18.830.888 bytes, por debajo del límite existente de
+32 MiB. Los motivos de las diez regatas pendientes se conservan en el informe.
+
+Es evidencia de ejecución en una computadora convencional, no un compromiso de
+latencia en cualquier equipo. Había otras aplicaciones abiertas; una comprobación
+intermedia registró presión de memoria y swap a nivel del sistema. No se atribuye
+todo ese consumo al benchmark. Los registros más largos llegan a 8.981 s de GPS;
+el cálculo incluye sus datos y los períodos conservados, sin recortarlos para
+mejorar el resultado. Para limitar procesos simultáneos se dispone de `--workers 1`;
+no se midió aquí una comparación controlada entre uno y dos workers.
+
+No se repite automáticamente este ensayo pesado en cada CI. El CI prueba las
+herramientas con casos pequeños, y el informe identifica la ejecución real.
+El rendimiento de entrenamiento/serving ML se verificará con el trabajo del punto 4.
+
 ## Qué significa el respaldo observable del viento
 
 La medida propuesta es una **descripción de evidencia**, no un porcentaje de
