@@ -17,6 +17,7 @@ from analyze_library import atomic_output
 from connect_library import ROOT, SOURCE_NAMES, table
 from export_silver import MAX_SESSION_BYTES, digest
 
+from experiments.predictor.pipeline import refresh_after_publication
 from sail_data.leg_summary import build_leg_summary
 from sail_data.pipeline import _read_control_blocks, process_race
 
@@ -137,6 +138,7 @@ def summarize_library(local):
     with atomic_output(pointer) as temporary:
         temporary.write_text(content, encoding="utf-8")
     print(f"PUBLICADOS {len(seen)} resúmenes; generación {generation}", flush=True)
+    refresh_after_publication(local, report)
     return report
 
 

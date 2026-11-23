@@ -1,8 +1,8 @@
 # Primera prueba predictiva: ganancia relativa a 30 segundos
 
-Experimento independiente del replay y del PR #9. No modifica `sail_data/`, la
-biblioteca publicada ni las reglas de Joaco. Predice un resultado de movimiento;
-no recomienda una maniobra ni mide su efecto causal.
+El modelo estima la ganancia relativa esperada de una ventana de 30 segundos
+en la primera ceñida. El replay usa esa estimación para valorar la ganancia
+observada de la misma ventana.
 
 Los [resultados de la reevaluación exploratoria](results/README.md) incluyen el
 filtro de ceñida corregido y la VMG atenuada como referencia principal.
@@ -73,7 +73,7 @@ histórico no permite validar el retraso real de recepción.
   mediana de la flota disponible por 30 s y por un factor entre 0 y 1. El factor
   minimiza el MAE promedio por regata en entrenamiento. Se conservan como
   referencias adicionales la extrapolación completa de VMG, ganancia cero y
-  mediana de entrenamiento.
+  mediana y la media de entrenamiento.
 - Se informa MAE por ejemplo y promedio de MAE por regata, resultados individuales,
   dispersión entre regatas e intervalos descriptivos frente a VMG atenuada y cero,
   por remuestreo de campeonatos. Menos error es mejor. Con pocos campeonatos de
@@ -94,14 +94,22 @@ python3 -m venv .venv
 source .venv/bin/activate
 # Windows PowerShell: .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements-dev.txt -r experiments/predictor/requirements.txt
-python experiments/predictor/run.py --library frontend/.local --output output/predictor-pilot-30s
+python -m experiments.predictor.run --library frontend/.local --output output/predictor-pilot-30s
+python -m experiments.predictor.results.verify output/predictor-pilot-30s
 python -m pytest tests/test_predictor_features.py experiments/predictor/tests -q
 ```
 
 Usar una carpeta de salida nueva. El comando verifica los hashes de la fuente y
 las sesiones. Puede indicarse una biblioteca en otra copia local del proyecto.
 No hace falta regenerar la aplicación ni los análisis para ejecutar este piloto.
-La corrida inicial usa Python 3.11; CI comprueba también Python 3.12.
+El comando `verify` coteja el dataset, sesiones, particiones, coeficientes y
+métricas con la biblioteca histórica registrada en el informe. Para evaluar
+otra biblioteca, usar el informe de su propia corrida.
+La referencia histórica usa Python 3.11.15. Las versiones numéricas están
+fijadas en `requirements.txt`. La reproducibilidad de los coeficientes y
+métricas se compara con tolerancia numérica por el redondeo de las operaciones
+de punto flotante. El informe conserva hashes para identificar los archivos
+exactos de cada corrida.
 
 Se guardan `split.json`, `examples.jsonl.gz`, `test_predictions.csv`, dos modelos
 JSON con coeficientes y escaladores, y `report.json` con métricas, versiones,
@@ -109,6 +117,49 @@ hashes, cobertura y causas de exclusión. `predict_saved` aplica el modelo JSON
 sin cargar un pickle. Estos archivos permiten revisar y reproducir la prueba.
 Los ejemplos con identificadores y las predicciones individuales quedan locales,
 fuera de Git. El resumen, los modelos y el informe se versionan en `results/`.
+
+## Publicar en el replay y actualizar con nuevas regatas
+
+Con la biblioteca ya analizada, ejecutar desde la raíz:
+
+```sh
+python -m experiments.predictor.pipeline --library frontend/.local
+```
+
+También se puede ejecutar `npm run predictor:library` desde `frontend/`.
+El comando empieza con el Ridge GPS + viento histórico y publica estimaciones
+por barco y por ventana con datos comparables. En **Recorrido**, el reloj
+selecciona la última ventana cerrada dentro de la grilla de 30 s. La tarjeta
+muestra los metros observados y estimados. Si la diferencia redondeada a
+décimas es positiva, muestra **Bueno**. Si es negativa, muestra **Malo**.
+Una diferencia de 0,0 m se muestra como **En línea**.
+
+La publicación del análisis ejecuta este comando automáticamente. El comando
+manual permite repetir un intento fallido o actualizar una biblioteca analizada
+con una versión anterior. Al acumular cinco regatas utilizables de al menos dos
+campeonatos nuevos y posteriores a
+la última evaluación, el pipeline reserva esos campeonatos para test y vuelve
+a entrenar con los anteriores. Validación elige la variante Ridge y su
+regularización. La versión candidata se activa si reduce el MAE promedio por
+regata frente al modelo activo, la media de entrenamiento, ganancia cero y la
+VMG atenuada. Un campeonato evaluado queda registrado incluso si el candidato
+se descarta.
+
+En **Mis regatas → Estado del modelo**, el catálogo muestra la versión activa,
+la última publicación, el avance hacia la próxima evaluación y su último
+resultado. La cobertura usa como denominador las ventanas de la primera ceñida
+con ganancia observada en la grilla de 30 s. El MAE se calcula por regata con las
+ventanas que tienen estimación y ganancia observada. Son métricas de operación
+del replay, que puede incluir regatas de entrenamiento. El informe identifica
+por separado el MAE de la última evaluación con campeonatos reservados.
+
+Los resultados y el informe detallado se guardan bajo
+`frontend/.local/predictor/runs/`. Si el cálculo falla, la biblioteca de
+regatas y la publicación previa del modelo quedan disponibles. El detalle
+queda en `frontend/.local/predictor/last-failure.json`. El servidor usa las
+estimaciones previas en sesiones cuyos hashes y fuentes coinciden. La
+inferencia del artefacto JSON usa la biblioteca estándar de Python. El
+reentrenamiento requiere las dependencias fijadas arriba.
 
 ## Qué significa completar esta prueba
 
