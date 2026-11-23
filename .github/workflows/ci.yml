@@ -50,6 +50,11 @@ jobs:
       - name: Ejecutar pruebas
         run: python -m pytest
 
+      - name: Verificar entrenamiento e inferencia del predictor
+        run: |
+          python -m pip install -r experiments/predictor/requirements.txt
+          python -m pytest experiments/predictor/tests
+
   frontend:
     name: Frontend
     runs-on: ubuntu-latest

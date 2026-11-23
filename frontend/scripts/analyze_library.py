@@ -22,6 +22,7 @@ from backend_replay import build_replay
 from connect_library import EXCLUDED_RACE, ROOT, SOURCE_NAMES, catalog_entry, table
 from export_silver import MAX_SESSION_BYTES, digest, utc_string
 
+from experiments.predictor.pipeline import refresh_after_publication
 from sail_data.course_geometry import build_control_tracks, resolve_control_identities
 from sail_data.pipeline import _read_control_blocks, process_race, synchronize_fleet
 
@@ -366,6 +367,7 @@ def analyze_library(local, config_path, workers=2, only=None):
     temporary.write_text(content, encoding="utf-8")
     temporary.replace(pointer)
     print(f"ANÁLISIS PUBLICADO: {dict(counts)}; pendientes: {errors}", flush=True)
+    refresh_after_publication(local, report)
     return report
 
 

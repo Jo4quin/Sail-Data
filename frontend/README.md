@@ -53,8 +53,7 @@ Las métricas del backend son:
 
 Los puestos son por pierna, no el puesto general ni los resultados oficiales.
 Las ganancias se muestran al **final** de sus 30 segundos, sin reemplazar rivales
-faltantes. El viento no está validado contra un instrumento. El predictor sigue
-pendiente.
+faltantes. El viento no está validado contra un instrumento.
 
 La preparación sincroniza posiciones a 1 s; el viento se calcula cada segundo.
 La pantalla muestra cuadros comunes cada 5, 10, 15 o 30 s según el tamaño de la
@@ -67,6 +66,16 @@ a silver y su analítica provisional siguen disponibles para reproducir la POC:
 `npm run connect:legacy -- --dataset /ruta --max-races 2`. No producen las métricas
 nuevas y se identifican con una versión de análisis distinta. Si existe un
 catálogo, la interfaz lo prioriza sobre esa sesión individual.
+
+## Evaluación de tramos en el replay
+
+Al publicar el análisis de la biblioteca se actualizan las estimaciones del
+modelo. En **Mis regatas → Estado del modelo** se muestran la versión activa,
+la cobertura, el error y el estado de actualización. `npm run predictor:library`
+permite repetir la actualización. En **Recorrido**, la tarjeta **Evaluación del tramo**
+compara la ganancia observada y la esperada en una ventana de 30 s de la primera
+ceñida del barco seleccionado. Consultar el [entrenamiento, la reproducción y la
+regla de actualización](../experiments/predictor/README.md).
 
 ## Verificación
 
