@@ -21,6 +21,16 @@ amd64 no se presentan como verificados. Este último se ejecutará tras el push.
 Los cambios posteriores a ese commit que registran esta evidencia son solo
 documentación. No se publicaron imágenes, datos ni servicios externos.
 
+## Correcciones de la revisión del PR #15
+
+El 23/11/2026, el commit `86b4e92` corrige la inclusión de archivos locales en
+ambas imágenes y la pérdida del informe de maniobras después del arranque.
+Pasaron 24 pruebas Node y el ensayo Docker con entradas reales de dos regatas
+y sintéticas. La [evidencia de las regresiones](evidence-pr15-fixes.json) registra
+el fallo previo, hashes, versiones y límites. El ensayo real usa los mismos bytes
+de código que el sintético sobre el commit limpio. CI remoto de esta corrección
+queda pendiente de su publicación; el ensayo anterior no acredita estos cambios.
+
 ## Qué se entrega
 
 Las dos imágenes copian archivos fuente explícitos. El contexto excluye datos
