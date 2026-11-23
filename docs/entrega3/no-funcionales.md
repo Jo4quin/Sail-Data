@@ -159,7 +159,10 @@ expresado **desde donde viene**. Una curva más suave tampoco prueba más exacti
 ## Revisión que todavía falta
 
 Julia confirmó el 22/11/2026 que no tiene una medición independiente disponible.
-Se prepara la revisión con Joaquín; no se inventan valores de referencia.
+El 23/11 se completó la [revisión técnica de los 12 casos](revision-viento.md):
+se explicaron transiciones/retenciones y se detectaron pasos previos a la señal
+en Melilla Race 4. La revisión ya no queda delegada a Joaquín. No se inventaron
+valores de referencia ni se validó precisión física con los mismos datos GPS.
 
 1. Revisar los ejemplos y su contexto: ceñida, virada, paso por boya, reach/popa,
    hueco de GPS o registro posterior a la llegada. Corroborar tipos de pierna

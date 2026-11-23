@@ -137,9 +137,13 @@ completados; validación náutica y monitoreo del modelo definitivo pendientes.*
 - [x] Auditar 89 regatas analizadas y conservar los diez casos GPS con motivo.
   Repetir Melilla a resolución completa: 101.877 filas clasificadas coinciden con
   los tipos revisados, sin transiciones internas. No prueba exactitud angular.
-- [x] Preparar [12 casos de viento](revision-viento.md) para revisión con Joaquín,
-  incluyendo saltos grandes, apoyo escaso y valores conservados. Julia no dispone
-  de una medición independiente; su validación sigue abierta.
+- [x] Completar la [revisión técnica de 12 casos de viento](revision-viento.md):
+  contexto anterior/posterior, calibración conservada y apoyo por bordada. Se
+  explicaron cambios de referencia y se detectaron pasos previos a la señal en
+  Melilla Race 4. No se modificaron las reglas; Julia puede continuar esa revisión.
+- [ ] Contrastar los pasos/señal de Race 4 con el proveedor: la consulta directa
+  respondió 401. La precisión física del viento y su confianza siguen sin validar
+  porque no hay una referencia independiente disponible.
 - [x] Agregar salud, versión de código/generación, IDs de solicitud, registros
   de errores/duración y contadores/memoria del proceso HTTP. Estado ML explícito:
   `not_integrated`, sin inventar disponibilidad ni métricas del modelo.

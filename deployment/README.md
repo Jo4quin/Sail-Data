@@ -26,7 +26,32 @@ workflow; no se desplegó un servicio público. El siguiente bloque de trabajo
 agrega [diagnóstico HTTP y respaldo de revisiones](OPERACION.md), conservando
 los cálculos del análisis.
 
+## Correcciones de la revisión del PR #15
+
+El 23/11/2026, el commit `86b4e92` corrige la inclusión de archivos locales en
+ambas imágenes y la pérdida del informe de maniobras después del arranque.
+Pasaron 24 pruebas Node y el ensayo Docker con entradas reales de dos regatas
+y sintéticas. La [evidencia de las regresiones](evidence-pr15-fixes.json) registra
+el fallo previo, hashes, versiones y límites. El ensayo real usa los mismos bytes
+de código que el sintético sobre el commit limpio. CI remoto de esta corrección
+queda pendiente de su publicación; el ensayo anterior no acredita estos cambios.
+
 ## Qué se entrega
+
+Las dos imágenes copian archivos fuente explícitos. El contexto excluye datos
+locales, dependencias, cachés y builds anteriores; `prepare` genera su propio
+`dist` como usuario sin privilegios. El ensayo construye desde una copia de los
+archivos versionados actuales y agrega archivos simulados en `.local`, `dist`,
+`node_modules`, reportes y `.env` para verificar que no entren en las imágenes.
+No crea ni borra esos archivos en las carpetas reales del desarrollador.
+
+La salud también comprueba que el `report.json` de la generación sea legible,
+corresponda a esa generación y contenga los hashes de maniobras requeridos. Si
+desaparece después del arranque, `ready` devuelve 503 y `live` continúa en 200;
+restaurarlo recupera la disponibilidad. El ensayo reproduce esa pérdida con el
+servidor encendido y comprueba también la API de maniobras. La comprobación
+periódica no vuelve a calcular hashes de todas las sesiones ni certifica calidad
+náutica.
 
 - Imagen `prepare`: Python 3.12 y Node, para ejecutar el pipeline existente desde
   un ZIP con checksum. Sin instalación de dependencias en cada ejecución.
