@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -159,6 +160,38 @@ def smoke(args):
         images = {
             target: f"sail-data-{target}:{release}" for target in ("prepare", "web")
         }
+        # Build from current source bytes, with fake local artifacts present.
+        # Never seed or remove files in the developer's real frontend directories.
+        context = output / "build-context"
+        context.mkdir()
+        tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT)
+        for name in tracked.decode("utf-8").split("\0"):
+            if not name or not (ROOT / name).is_file():
+                continue
+            target = context / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / name, target)
+        canaries = [
+            ".env",
+            ".git/config",
+            "frontend/.env.local",
+            "frontend/.local/private-canary.txt",
+            "frontend/.local/nested/private.py",
+            "frontend/dist/index.html",
+            "frontend/dist/old-build-canary.txt",
+            "frontend/node_modules/local-package/index.js",
+            "frontend/test-results/private-canary.txt",
+            "frontend/playwright-report/index.html",
+            "frontend/src/.env.private",
+            "frontend/src/cache/private.bin",
+            "frontend/scripts/__pycache__/private.pyc",
+            "sail_data/__pycache__/private.pyc",
+        ]
+        for name in canaries:
+            path = context / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("synthetic local artifact; never package", encoding="utf-8")
+        report["buildContextCanaries"] = canaries
         for target, name in images.items():
             run(
                 [
@@ -170,9 +203,33 @@ def smoke(args):
                     f"SAIL_RELEASE={release}",
                     "-t",
                     name,
-                    ".",
+                    context,
                 ]
             )
+            # web legitimately contains a new dist/index.html; the old marker
+            # and all other local files must be absent from both images.
+            forbidden = [
+                f"/app/{p}" for p in canaries if p != "frontend/dist/index.html"
+            ]
+            if target == "prepare":
+                forbidden.append("/app/frontend/dist")
+            run(
+                [
+                    "docker",
+                    "run",
+                    "--rm",
+                    "--entrypoint",
+                    "node",
+                    name,
+                    "-e",
+                    "const fs=require('node:fs'); for(const p of "
+                    + json.dumps(forbidden)
+                    + "){if(fs.existsSync(p))throw new Error('Local artifact copied: '+p)}",
+                ]
+            )
+        report["checks"].append(
+            "both_images_exclude_seeded_local_artifacts_and_old_build"
+        )
         report["images"] = {
             target: json.loads(run(["docker", "image", "inspect", name]).stdout)[0][
                 "Id"
@@ -345,6 +402,21 @@ def smoke(args):
         )
         report["observability"]["verifiedHttpLogCount"] = len(events)
         report["checks"].append("versioned_http_logs_metrics_and_failure_diagnostics")
+        # The maneuvers endpoint depends on the generation report after startup.
+        report_file = prepared / "library" / catalog["generation"] / "report.json"
+        original_report = report_file.read_bytes()
+        try:
+            report_file.unlink()
+            wait_status("/health/ready", expected=503)
+            wait_status(f"/api/maneuvers/{race_id}", expected=404)
+            request("/health/live")
+        finally:
+            report_file.write_bytes(original_report)
+        wait_status("/health/ready")
+        request(f"/api/maneuvers/{race_id}")
+        report["checks"].append(
+            "readiness_detects_missing_maneuver_report_and_recovers"
+        )
         bad = output / "invalid-release-data"
         bad.mkdir()
         (bad / "catalog.json").write_text("{", encoding="utf-8")
