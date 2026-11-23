@@ -14,6 +14,12 @@ registra versiones, alcance y límites; CI de esta rama queda pendiente del push
 
 ## Consultar estado y versión
 
+La corrección del PR #15 se verificó también combinada con estos logs, métricas
+y respaldos. Pasaron 27 pruebas Node y el ensayo Docker, incluyendo pérdida y
+restauración de `report.json` con el servidor en funcionamiento. La
+[evidencia de integración](evidence-pr15-operations.json) conserva los hashes y
+el alcance; los ensayos reales del #15 están [registrados aparte](evidence-pr15-fixes.json).
+
 Con el servicio arrancado (reemplazar el puerto si se configuró otro):
 
 ```bash

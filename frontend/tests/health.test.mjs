@@ -56,6 +56,7 @@ test('health distinguishes process liveness from missing or malformed data witho
   async function maneuvers() {
     const result = {};
     await library({ method: 'GET' }, {
+      setHeader(name, value) { result[name] = value; },
       writeHead(status) { result.status = status; }, end(body) { result.body = body; },
     }, new URL('http://localhost/api/maneuvers/r'));
     return result;
