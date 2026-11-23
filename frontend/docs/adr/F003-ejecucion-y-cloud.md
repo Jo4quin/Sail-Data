@@ -34,3 +34,15 @@ parametrizar rutas/host, empaquetar, automatizar despliegue y prueba de salud,
 implementar controles de acceso antes de exposición y verificar recuperación.
 Proveedor cloud y motor de almacenamiento quedan abiertos; no se declaran
 contenedores, despliegues ni monitoreo que no fueron construidos.
+
+## Evolución verificada al 23/11/2026
+
+F004 implementó la reproducción desde entradas verificadas; #14 incluyó la muestra
+en el repositorio privado. F005 y F006 concretaron el empaquetado, acceso privado,
+salud, persistencia, respaldo y reversión. La [evidencia local y de CI](../../../deployment/README.md)
+registra esas pruebas. Las limitaciones anteriores describen la POC original;
+la preparación de E3 ya tiene ese bloque operativo implementado.
+
+Se conserva el arranque local y no se habilita un servicio público multiusuario.
+Falta integrar el modelo y repetir el circuito completo sobre la versión de entrega;
+los ensayos de infraestructura no acreditan ese cierre ni la calidad analítica.

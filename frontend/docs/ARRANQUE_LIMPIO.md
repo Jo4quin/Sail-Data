@@ -164,8 +164,12 @@ Si los datos están fuera de `frontend/.local/`, definir `SAIL_DATA_DIR` con su
 ruta absoluta. El informe principal solo se actualiza al volver a ejecutar
 `reproduce.py --resume --browser`.
 
-El ensayo realizado y sus límites se registran en
-[REPRODUCCION_VERIFICADA.md](REPRODUCCION_VERIFICADA.md).
+El ensayo de esta guía con la muestra incluida, sobre el commit limpio
+`093fe297a1d480402db41807c557da707948fd9b`, está en
+[evidencia de arranque de E3](../../docs/entrega3/evidencia-arranque.md).
+Es el SHA que puede usarse como `SHA_DEL_ENSAYO` para repetir el flujo descriptivo.
+El ensayo Windows anterior del #13 se conserva en
+[REPRODUCCION_VERIFICADA.md](REPRODUCCION_VERIFICADA.md); no incluye el modelo nuevo.
 
 ### Si el arranque se detiene
 

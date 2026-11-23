@@ -64,5 +64,6 @@ El registro de ejecución distingue código, inputs, artefactos, runtimes y prue
 de navegador. Repetir con otra salida permite contrastar los hashes de resultados.
 La prueba de dos regatas no demuestra capacidad del histórico ni exactitud de
 los indicadores, y un clon nuevo en la misma computadora no es una prueba en
-otra computadora. El despliegue del servicio, acceso remoto, almacenamiento
-compartido de revisiones y monitoreo siguen siendo trabajo de E3.
+otra computadora. F005/F006 documentan el despliegue privado, diagnóstico y respaldo
+implementados después. La integración del modelo, la verificación final y una
+eventual arquitectura multiusuario siguen fuera del alcance de este ADR.

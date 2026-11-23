@@ -38,7 +38,7 @@ puesto general de regata ni una predicción.
 
 El [paquete de Entrega 2](data/poc/sail-data-poc-v1.zip) contiene las entradas
 de Melilla Race 6 y Junior R9 del Irish National Optimist Championships 2026.
-La [guía de ejecución](frontend/README.md#preparar-la-muestra-de-entrega-2)
+La [guía de ejecución](frontend/README.md#preparar-la-muestra-incluida)
 explica cómo verificar el ZIP, preparar las dos regatas y abrir el replay.
 
 La fuente actual es el historial público de replays de **TracTrac**, con una

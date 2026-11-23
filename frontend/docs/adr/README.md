@@ -11,5 +11,7 @@ numeración. El prefijo `F` identifica decisiones de integración y visualizaci�
 - [F005: contenedores y despliegue privado](F005-contenedores-y-despliegue-privado.md).
 - [F006: observabilidad y respaldo local](F006-observabilidad-y-respaldo-local.md).
 
-Las decisiones documentan la integración local de la POC. Sus alternativas y
-consecuencias deberán revisarse al consolidar el procesamiento y evolucionar a E3.
+Los apartados de evolución conservan los contextos originales y explican los
+cambios implementados para E3. El [índice de decisiones y pruebas](../../../docs/entrega3/decisiones.md)
+reúne estos ADRs con los del dominio y señala qué falta verificar del modelo de
+Joaquín antes de cerrar el punto 6.

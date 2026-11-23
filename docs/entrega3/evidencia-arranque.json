@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-23",
+  "result": "passed",
+  "testedCommit": "093fe297a1d480402db41807c557da707948fd9b",
+  "workingTreeWasClean": true,
+  "checkout": {
+    "method": "git clone --no-local --single-branch --branch docs/cierre-entrega3",
+    "source": "local repository",
+    "independentGitObjects": true,
+    "remoteClone": false,
+    "anotherComputer": false
+  },
+  "environment": {
+    "freshVenv": true,
+    "npmCi": true,
+    "freshAnalysisOutput": true,
+    "freshReviewDirectory": true,
+    "preinstalledChromeReused": true,
+    "packageDownloadCacheMayBeReused": true
+  },
+  "command": ".venv/bin/python frontend/scripts/reproduce.py --bundle data/poc/sail-data-poc-v1.zip --browser",
+  "reproduction": {
+    "artifacts": {
+      "6258aa40-7b55-013f-6a2f-04421a259aad.json": "93cf1dd325fe6e6f5b02daf11cd4e927f8cd3ea9a7b230a0c3a2aa3fa8ad456a",
+      "6258aa40-7b55-013f-6a2f-04421a259aad.maneuvers.json": "ea7a9e312f15bda33376be68889e7121cfce91d9b0258b0f53ce557f9f205386",
+      "d336b280-786c-013f-5e61-04421a259aad.json": "bc42968ee2d502b77a8172378512d7d5d916ad5f7f5b16ee30c798202eff0034",
+      "d336b280-786c-013f-5e61-04421a259aad.maneuvers.json": "c6c8aee7b56f2e3d4c62b35cf2bc226ad98bf501ce2e42d8c421146487a98ff2"
+    },
+    "browser_verified": true,
+    "bundle_sha256": "e9b0f777f3f89f3ae6f211a0d803b63035456a087ec91270ec1ffd4f0523e40c",
+    "commit": "093fe297a1d480402db41807c557da707948fd9b",
+    "counts": {
+      "analysis_ready": 2,
+      "gps_ready": 0,
+      "unavailable": 0
+    },
+    "runtime": {
+      "node": "v24.15.0",
+      "platform": "macOS-27.2.1-arm64-arm-64bit",
+      "python": "3.12.16"
+    },
+    "schemaVersion": 1,
+    "source_sha256": {
+      "frontend/config/reproduction-bundle.json": "8cfde4f8e63be7ff0a3a7d71b6a21486577aca355056bb1b6f37ab0a5a83263f",
+      "frontend/config/upwind-references.json": "2eb5efcdf4a2c8222d10bd5610f7e43b5538d9461d76a603e73f5763039a9a04",
+      "frontend/index.html": "8ce22af8de760f8ec38ba137c3626bf6befe2b53a0d0b6e9208e66e94171d512",
+      "frontend/package-lock.json": "878cfaec3c59a61ca593491691aee9e68457d58ba8057febc9e4c15122eb6faf",
+      "frontend/package.json": "a6e8926e61c2bac3b76b9148ae04ae7379286cc101e34b95862640c651427d73",
+      "frontend/playwright.reproduction.config.mjs": "545aa2618491f4348962ddef2847caf4c9e1b483b87b2b95e2edaad81cc78a6d",
+      "frontend/scripts/analytics.py": "b4f34b0288c2c510fd4aa1238b95d74a460e3745aa3d045d2b5f25ca6e7a7a7d",
+      "frontend/scripts/analyze_library.py": "783976b53cb57ea7f7970d50f3ed22907e982fb6b6f32b54ffca61fcdeec7fce",
+      "frontend/scripts/backend_replay.py": "784c84bc94e50b04e85196ac743fe8aa8be633f66fe562127e3b52bce991c813",
+      "frontend/scripts/build.mjs": "16a82d100c795aa9b273bd90a9b9a523e7a0c5efde0c56cfe7d49f60f7dc0142",
+      "frontend/scripts/check_health.mjs": "1d181d98efcee5ab7a09b1af3cede058e4af2221cf372b31ecdde6d628271122",
+      "frontend/scripts/connect_backend.py": "1e14b837bb2acc16fa4648d77bc29eac5052f3bf26787a5307ac3b772e0e0999",
+      "frontend/scripts/connect_data.py": "3eb338cce49cc993837ca8a72666c553164fda6f214eb2d3c7411f27a22ce2c5",
+      "frontend/scripts/connect_library.py": "c8d6ee2258f1be572fae2b9757c836b5a977264ee28e186ed29f6cc4eb1c9656",
+      "frontend/scripts/data_bundle.py": "a0ed75a3ef758f04ebc50195fbaa9a70eb139f0f8e07902a8ddc5f7778ca9123",
+      "frontend/scripts/export_silver.py": "51ede4d060722b6b9b540a85d3dbee59252f0ed69e4a3ed7283fe7d14cd70f60",
+      "frontend/scripts/health_api.mjs": "570709562363f9ac8cb8ecd4cba0c46d76381520b5b6602072520a1f5f86dcb7",
+      "frontend/scripts/library_api.mjs": "a8eeba351f18dd8054350967e8779b759a00338972bff58b329097662562604a",
+      "frontend/scripts/observability.mjs": "c994d3e02ef8d6af2a617c8bc77448f6d1271bffc4f6f1d57fc0214293ee48ce",
+      "frontend/scripts/prepare_maneuvers.py": "43e6199db2d843dbbafc8f567f338aebbd358c03ac45f0886c72c85459092204",
+      "frontend/scripts/reproduce.py": "89d4e3a497ef694f19ccc1ee4b69a0117c2dc5877211f034440c6ed5babf50cb",
+      "frontend/scripts/review_api.mjs": "98cae4ad30e7bad96b0e60ce7ed95f54aee9eb5cc54c6ea6a5f3cd5dcbfe22d3",
+      "frontend/scripts/serve.mjs": "ce8da1b9033834356ffddb017696eab21cc588a4255b0e1b90825cde32ab1466",
+      "frontend/scripts/summarize_library.py": "97da5dc5df965d964c71b44245e9c3812fd4a5d4e39c64b421d1cdda0794d7e0",
+      "frontend/scripts/test-real.mjs": "99d830ad5b375b8ab3b60a4e3e4c6dd546d22f3a72250bc118199e1210af42b9",
+      "frontend/scripts/verify_backend.py": "c7e45b0ecd408315b71e1bb4e979c4c2379b687fcbc53fdabd6c5b02327be870",
+      "frontend/scripts/verify_connection.py": "3804e244adc1c67110f58612850b828ccca57b8c527d64e335ba275b60848e94",
+      "frontend/scripts/verify_library.mjs": "b8d7b46b3a2b9b16b043218d085f994cbed716233b6a6fa9d36fe877df1b438c",
+      "frontend/scripts/verify_library_analysis.py": "0792f5abd90e3a26f5c802e2664cc552fb9de8f40ffffd2cc54f9d0cf5214d23",
+      "frontend/src/app.js": "8b44b1d1e83c7090c9ffdd7a7fa2f241ca3918006f945603b53136694993752c",
+      "frontend/src/catalog.js": "da1755d583c7aacfc94871338e714273c6b44b30eff7bbdee9b2fd095701cbd0",
+      "frontend/src/demo.js": "465fe8a286a541f232cf9cda538596598820735b358c9176187ef0f01c290c66",
+      "frontend/src/domain.js": "197f6dfa3811079d520c90eb70a6f4c4fb63984ba0383926c3b521818158023a",
+      "frontend/src/icons.js": "289b442fac3d7585f112242394a8fd91d358fad93072d0f7545c81ba75575538",
+      "frontend/src/leg-summary-view.js": "1a50d5f993bb75ee6d12b77347a2526bd09ce5c706739565e5223bde5f28a219",
+      "frontend/src/leg-summary.js": "7201f1eaeb2d9eb4ddcad0c4377b8efd983256511a75685ebe9a16551b4e6edd",
+      "frontend/src/maneuver-ui.js": "4aeaf5d74ea5419feaf206aa2ab40605472a14e6b209df579f8cdf9552e1b7ef",
+      "frontend/src/maneuvers.js": "cba46f698342dd50cfacb1837a5431e9b554d77e05ae759da81a0c86d43664dc",
+      "frontend/src/review.js": "7c6e48a62ad30cd72fa26730873ac6fbd33f9c3354bfe3fbd1bd82a641d6d924",
+      "frontend/src/session.js": "38b23f2de77c13464237ce43d8a012d69adcab487fa402f120c90feda81e983f",
+      "frontend/src/styles.css": "b1ee91259cb588f61db470b31c9104e6ffd6099b4af5b6015248258530f06eca",
+      "frontend/src/visuals.js": "7bbca4315b8bc4220a916196f27f659893d25544cf756ebb1c8dd4091567c32a",
+      "frontend/tests/reproduction.e2e.mjs": "4023bca9f7fe6947d984b254d05f41e05e5ee7146c54d1a874782f11ee010664",
+      "requirements-dev.txt": "effc0f2f33d038f11c32d30c9e64b5ed0db200c9672c4e4391daf1ad0e7b5950",
+      "sail_data/__init__.py": "52aefd3ae203196d0c008e3b26aecdc19fd6fda0cdfdfe7b9b05820a25f22daf",
+      "sail_data/cleaning.py": "795db39031f38dcb845790926711940a055f3abacc2121a0c39cc27809df9a67",
+      "sail_data/control_estimation.py": "6724cf9d998e64307b72bb69c4a9fac42224082fd87f42a49a1eddc67b45feb6",
+      "sail_data/control_review.py": "2a97443f46a77c4ec0213c76f531fd0157b5965925820c02ae667bb86a930823",
+      "sail_data/course_geometry.py": "a9a24aae08a3b2ee69d81b57c2f044cc65cda54365c83d5d4a836396d1390e0e",
+      "sail_data/diagnostics.py": "b879a4f060b1f532fcd2975682f649458c958c367d11ef20904a8bff5044b47d",
+      "sail_data/fleet_ranking.py": "bad092011b69f2856b2b4cc0b9c9ccd182d46fabec7b5740009add37b7370134",
+      "sail_data/gps.py": "ee2b3b98c908e9dbf7794f18830dad1e3320e96d370f229daa4079572a199a99",
+      "sail_data/leg_summary.py": "b1a38e3fe145e9891e6aa505007bcd7c8ceb93d175bdabe278973f0f2fb33fa9",
+      "sail_data/leg_types.py": "d26e3eea0920bc9a590b5c4abf8eb25fbfadcf2efeac1c38e6045d5563dadc22",
+      "sail_data/legs.py": "7e0308e674ad65d80cdfed94a634a0f13552ec02d884b57adff6f84ee1a4218e",
+      "sail_data/maneuvers.py": "169074ea449f133968b5fbff7fc227cbcaf2af8eccf1549eb7b39f8530969f48",
+      "sail_data/normalization.py": "8aec3a5fc979cc6e89e3aff6e78892acbb59ebba1e143182a3bb7995f41455bb",
+      "sail_data/pipeline.py": "d21fcf4a0e4234f5c77dfafeeafeb6735597e898d72a2abb4ec68dc7fdf85cf7",
+      "sail_data/ranking.py": "324856a48066d72d3946b278b5f69f25c6407abf4d399bde5dedd342c3a2d7a3",
+      "sail_data/relative_gain.py": "5dc67b16bfd8bfd8b6ebcf32da2471f187e7a9c3097aa3d4c3506c8b729c61c4",
+      "sail_data/synchronization.py": "5420a9f040bc3f9394bc028e6e1421ecb475817cc84d46578ed8aa237a087f13",
+      "sail_data/wind.py": "924917089a29756bddc96c54293c25a81c858b370f748e98be77d4730db0bc16",
+      "sail_data/wind_baseline.py": "a77dce686cf8d000be776e45c918c19705f027604a34e23134e9d5c085a9d424"
+    },
+    "stages": {
+      "extract": {
+        "seconds": 0
+      },
+      "fleet_analysis": {
+        "seconds": 52.07
+      },
+      "gps_and_legs": {
+        "seconds": 6.6
+      },
+      "maneuvers": {
+        "seconds": 9.16
+      }
+    }
+  },
+  "verifiedCounts": {
+    "races": 2,
+    "championships": 2,
+    "points": 30072,
+    "gains": 19484,
+    "windFrames": 747,
+    "maneuverCandidates": 1770,
+    "controlPassages": 447,
+    "remainingTestReviews": 0
+  },
+  "repeat": {
+    "command": ".venv/bin/python frontend/scripts/reproduce.py --bundle data/poc/sail-data-poc-v1.zip --output tmp/reproduction-repeat --skip-install",
+    "emptyOutput": true,
+    "artifactsIdentical": true,
+    "sourceHashesIdentical": true,
+    "runtimeIdentical": true,
+    "browserRepeated": false,
+    "stages": {
+      "extract": {
+        "seconds": 0
+      },
+      "fleet_analysis": {
+        "seconds": 45.39
+      },
+      "gps_and_legs": {
+        "seconds": 6.0
+      },
+      "maneuvers": {
+        "seconds": 8.85
+      }
+    }
+  },
+  "retainedReports": {
+    "firstSha256": "e979457caf8cd328a7d79f08cc83a7dc0962b35d98b8564fe87037610a4fd712",
+    "repeatSha256": "15017883ff31128ae8ecb88b0e3b342fa082d895bf0aab487bd001684a9ed1ef"
+  },
+  "comparisonWithEarlierLinuxRun": {
+    "evidence": "../../deployment/evidence-operations.json",
+    "testedCommit": "1ed2728265b1e5b4bc6b6b068eb92d314184c659",
+    "artifactBytesIdentical": false,
+    "details": {
+      "6258aa40-7b55-013f-6a2f-04421a259aad.json": {
+        "float_differences": 23156,
+        "max_absolute_difference": 2.6096472538483795e-07,
+        "non_numeric_differences": 0
+      },
+      "6258aa40-7b55-013f-6a2f-04421a259aad.maneuvers.json": {
+        "float_differences": 103031,
+        "max_absolute_difference": 1.9616379631770542e-08,
+        "non_numeric_differences": 0
+      },
+      "d336b280-786c-013f-5e61-04421a259aad.json": {
+        "float_differences": 14864,
+        "max_absolute_difference": 7.845908100989618e-08,
+        "non_numeric_differences": 0
+      },
+      "d336b280-786c-013f-5e61-04421a259aad.maneuvers.json": {
+        "float_differences": 77870,
+        "max_absolute_difference": 1.3730385717281024e-08,
+        "non_numeric_differences": 0
+      }
+    },
+    "interpretation": "Solo diferencias en campos float; misma estructura, enteros y etiquetas en estas cuatro salidas. Los máximos son diferencias por campo en sus propias unidades, no una métrica náutica ni tolerancia aprobada."
+  },
+  "limitations": [
+    "No incluye el punto 4 de Joaquín, todavía sin publicar.",
+    "Clon local nuevo en la misma computadora; no prueba acceso remoto de otro usuario.",
+    "La prueba usa Chrome ya instalado y puede reutilizar caché de descargas de paquetes, pero no análisis ni node_modules/.venv previos.",
+    "No acredita exactitud de viento, calidad de maniobras ni predicciones.",
+    "Workflow real Ubuntu/Windows agregado pero aún sin ejecución remota de esta versión.",
+    "Las pruebas anteriores de contenedores corresponden a sus commits declarados, no a una nueva ejecución Docker de este commit."
+  ]
+}

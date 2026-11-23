@@ -15,17 +15,21 @@ entrega ni aprueba cambios de alcance.
   y respaldo implementados, escala de 99 regatas medida; validación náutica y
   monitoreo del modelo definitivo pendientes.
 - [ ] **4. Entrenamiento reproducible, actualización y serving del modelo.**
-- [ ] **5. Arranque local del sistema completo.**
-- [ ] **6. ADRs de las decisiones de esta etapa.**
-- [ ] **7. SRD con ML, serving y monitoreo.**
+- [ ] **5. Arranque local:** guía unificada y clon nuevo descriptivo verificados;
+  integrar y probar el modelo cuando Joaquín lo publique.
+- [ ] **6. ADRs:** evolución y trazabilidad del sistema descriptivo documentadas;
+  decisiones del modelo pendientes de su publicación.
+- [ ] **7. SRD:** anexo técnico preparado para el documento de Joaquín;
+  consolidación y ML definitivo pendientes.
 
 El cierre del punto 1 es documental: se revisaron todos los requisitos y se
 explicaron las decisiones existentes. No significa que todos esos requisitos
 ya estén implementados. Los cambios técnicos tienen sus fuentes; los alcances
 limitados de los pilotos y los faltantes no se convierten en recortes del MVP.
 
-La infraestructura del punto 2 pasó CI. Se avanza con operación del punto 3
-mientras se integra el producto y se ubica el modelo definitivo. Las dependencias
+La infraestructura del punto 2 pasó CI. La operación y medición del punto 3
+ya tienen evidencia; se prepara el cierre documental mientras Joaquín publica
+el modelo definitivo. Las dependencias
 se conservan explícitas, sin marcar completos los puntos que aún las tienen.
 
 ## Versiones revisadas
@@ -177,8 +181,10 @@ tiene resuelto en su copia local. El cierre de 5–7 necesita revisar su publica
 - [x] Ejecutar sus 375 pruebas y verificar los hashes de los dos modelos JSON.
 - [x] Buscar el modelo de árboles en todas las ramas remotas disponibles: no se
   encontró una implementación o artefacto identificable en esta revisión.
-- [ ] Pedir a Joaquín la rama/commit y los resultados del modelo de árboles si
-  aún está local. No reemplazarlo ni seleccionar otro modelo en su nombre.
+- [x] Confirmar con Joaquín dónde está la actualización: Julia informó el
+  23/11 que todavía debe hacer el push.
+- [ ] Revisar esa rama/commit y sus resultados cuando la publique. No reemplazarla
+  ni seleccionar otro modelo en su nombre.
 - [ ] Fijar el modelo candidato, su objetivo, alcance, features, semilla cuando
   corresponda, partición, dependencias y comparación de referencia.
 - [ ] Cubrir la entrada de acción y comparación de alternativas del PRD 3.5,
@@ -207,75 +213,79 @@ POC; no reproduce por sí solo el entrenamiento publicado sobre 84 regatas.
 
 ## 5. Documentar y verificar el arranque local completo
 
-**Estado: arranque descriptivo de dos regatas verificado en macOS; falta integrar ML.**
+**Estado: guía unificada y clon independiente descriptivo verificados; falta ML.**
 
-- [x] Verificar SHA-256 del ZIP del #14 y sus ocho entradas.
-- [x] Ejecutar el #13 en un checkout limpio y aislado, con entorno Python y
-  dependencias Node nuevos, sin copiar sesiones ni cachés anteriores.
-- [x] Preparar dos regatas y comprobar navegador, resumen, maniobras y persistencia
-  de una revisión. La prueba eliminó únicamente su propia revisión temporal.
-- [x] Repetir el cálculo en una salida inexistente y comprobar los cuatro hashes
-  de sesiones/maniobras: idénticos en este entorno.
-- [ ] Unificar las guías de los #13/#14 sobre el commit integrado y una ubicación
-  inequívoca del paquete.
-- [ ] Incluir instalación/configuración del modelo y serving en el arranque final.
-- [ ] Ejecutar ese flujo completo en otra computadora y desde un clon del commit
-  final; registrar comandos, versiones, resultados y limitaciones.
+- [x] Reunir la reproducción del #13 con la muestra incluida por Joaquín en #14,
+  conservando el ZIP y su checksum originales.
+- [x] Unificar instrucciones de Windows/macOS/Linux, preparación, apertura,
+  reanudación, puertos y diagnóstico en una [guía](../../frontend/docs/ARRANQUE_LIMPIO.md).
+- [x] Probar el commit `093fe29` en un clon Git independiente (`--no-local`), con
+  `.venv` y dependencias Node nuevos, sin copiar sesiones, cachés de análisis ni
+  revisiones. Se usó el Chrome ya instalado en esta computadora.
+- [x] Preparar las dos regatas, pasar ambos verificadores, construir el frontend
+  y comprobar navegador, resumen, maniobras y persistencia de una revisión.
+  La prueba eliminó únicamente su revisión temporal.
+- [x] Repetir el cálculo en otra salida nueva: cuatro artefactos con hashes
+  idénticos en el mismo entorno y ambos verificadores nuevamente aprobados.
+- [x] Agregar workflow de reproducción real Ubuntu/Windows con artefactos de
+  evidencia. Su ejecución remota queda pendiente del push/PR; no se declara verde.
+- [ ] Incorporar instalación/configuración del modelo y serving al arranque final,
+  reutilizando primero lo que publique Joaquín.
+- [ ] Ejecutar el flujo completo en otra computadora y desde el commit final;
+  registrar comandos, versiones, resultados y limitaciones.
 
-Evidencia local: Python 3.12.16, Node 24.15.0, macOS ARM64; 30.072 puntos,
-19.484 ganancias, 747 cuadros de viento. En la primera corrida, GPS/piernas,
-flota y maniobras tomaron 6,26 s, 44,92 s y 8,74 s respectivamente. Son tiempos de
-esas etapas; excluyen instalación, build, verificadores y navegador.
-
-La copia de prueba fue un **worktree limpio**, con objetos Git compartidos y
-archivos/runtime independientes. No se presenta como un clon remoto nuevo.
-El ensayo de Windows del #13 tiene otros runtimes y archivos fuente con CRLF;
-no se afirma identidad binaria entre Windows y macOS. La repetición local sí
-conserva runtimes, bytes del código y hashes de los cuatro artefactos.
+El ensayo del clon produjo 30.072 puntos, 19.484 ganancias, 747 cuadros de viento,
+1.770 candidatos a maniobra y 447 pasos de control; ambos casos tienen análisis.
+Los tiempos de preparación excluyen instalación, verificadores y navegador.
+La [evidencia de arranque](evidencia-arranque.md) distingue este clon del worktree
+usado anteriormente y del ensayo Windows del #13. Ninguno acredita el modelo
+que Joaquín todavía no publicó.
 
 ## 6. Actualizar ADRs junto con el código
 
-**Estado: ADRs existentes; nuevas decisiones pendientes de adopción.**
+**Estado: decisiones descriptivas/operativas enlazadas; modelo pendiente de publicación.**
 
-- [x] Identificar ADRs de datos/viento/ganancia y F001–F004 de arquitectura local
-  y paquete de reproducción (F004 está en #13).
-- [ ] Registrar selección del modelo definitivo y evidencia de comparación.
-- [ ] Registrar contrato y modalidad de serving, versionado/promoción/reversión.
-- [ ] Registrar empaquetado/despliegue, persistencia, acceso y observabilidad.
-- [ ] Vincular cada ADR con su implementación y pruebas. Una alternativa
-  propuesta debe figurar como propuesta hasta que el equipo la elija.
+- [x] Revisar y enlazar los 17 ADRs del dominio con implementación y pruebas,
+  conservando las decisiones de Joaquín y las sustituciones explícitas.
+- [x] Anotar la evolución real de F001–F004: adaptador vigente, catálogo y
+  generaciones, revisión humana, reproducción y muestra incluida del #14.
+- [x] Registrar empaquetado/despliegue, persistencia, acceso y observabilidad en
+  F005/F006, con evidencia local/CI y límites.
+- [x] Entregar el [índice de decisiones y pruebas](decisiones.md).
+- [ ] Revisar primero los ADRs que publique Joaquín para selección del modelo,
+  contrato/modalidad de serving, versionado/promoción/reversión y monitoreo.
+- [ ] Completar sus enlaces a implementación, pruebas y evidencia integrada.
 
-Se conservan las decisiones náuticas de Joaquín; esta auditoría no cambia viento,
-selección de rivales, puestos, ganancias ni detección de maniobras.
+No se creó un ADR de modelo ficticio ni se reservaron números que puedan
+colisionar con su trabajo local. No se modificaron viento, selección de rivales,
+puestos, ganancias ni detección de maniobras.
 
 ## 7. Completar el SRD con ML, serving y monitoreo
 
-**Estado: SRD de E2 existente; SRD de E3 no localizado entre los PR publicados.**
+**Estado: anexo técnico preparado; consolidación con el SRD de Joaquín pendiente.**
 
-- [ ] Incorporar matriz del PRD y recortes acordados.
-- [ ] Documentar arquitectura real e interfaces: preparación, analítica,
-  entrenamiento, inferencia, lectura por la web y persistencia de revisiones.
-- [ ] Describir datos de ML, features/target, particiones, evaluación y límites;
-  incluir el modelo de árboles cuando esté publicado y verificado.
-- [ ] Especificar registro de modelos, promoción, compatibilidad, serving y
-  comportamiento sin predicción.
-- [ ] Especificar monitoreo operativo y de calidad del modelo, responsables,
-  acciones de recuperación y verificación.
-- [ ] Enlazar instrucciones de arranque, pruebas y evidencia del commit final.
-
-Joaquín indicó que estaba trabajando en el SRD. Esta auditoría entrega insumos
-para ese documento; no crea una segunda especificación que compita con él.
+- [x] Preparar [insumos técnicos para el SRD](anexo-srd.md) sin sobrescribir el
+  documento E2 ni reemplazar el que Joaquín estaba preparando.
+- [x] Vincular matriz del PRD, evolución y pendientes sin aprobar recortes implícitos.
+- [x] Documentar arquitectura descriptiva, datos, publicación, interfaces, revisión
+  humana, configuración, despliegue, observabilidad y recuperación implementados.
+- [x] Describir el piloto ML publicado como antecedente, separado del modelo nuevo.
+- [x] Precisar qué evidencia del punto 4 se debe incorporar: datos, entrenamiento,
+  evaluación, artefacto, compatibilidad, serving, actualización y monitoreo.
+- [x] Enlazar instrucciones y evidencia de los ensayos ya ejecutados.
+- [ ] Consolidar este contenido con su SRD/ADRs cuando publique el punto 4,
+  completando modelo y operación con los contratos reales.
+- [ ] Registrar la ejecución del sistema completo y dejar una única referencia
+  vigente al SRD, correspondiente al commit de entrega.
 
 ## Cómo avanzar y tachar
 
-Se conserva el orden 1–7. La infraestructura del punto 2 ya pasó la prueba remota;
-su cierre completo depende de la integración. El bloque operativo del punto 3
-avanza en una rama separada del #15. Siguen abiertas calidad/confianza del viento,
-rendimiento del histórico y las tareas del modelo definitivo.
+El bloque técnico del punto 3 y la preparación independiente de 5–7 están hechos.
+Permanecen abiertas la validación náutica/confianza del viento y la integración
+con el modelo. Julia confirmó el 23/11 que Joaquín todavía debía hacer ese push;
+no se duplica su implementación para cerrar casillas.
 
-Al completar implementación y evidencia de un punto, se marca su casilla.
-Los ADRs y el SRD reciben los cambios correspondientes durante el trabajo;
-los puntos 6 y 7 cierran su revisión conjunta sobre la versión integrada.
-
-La entrega se cierra con una ejecución de punta a punta del commit acordado y
-evidencia por requisito, no sumando checks de ramas incompatibles.
+Después del push: revisar primero su diff y documentación, integrar los cambios
+compatibles, fijar un commit y ejecutar arranque, pruebas de inferencia y operación.
+Los puntos completos se marcan al contar con esa evidencia, no sumando checks de
+ramas diferentes. La rama documental se mantiene separada durante esta revisión.

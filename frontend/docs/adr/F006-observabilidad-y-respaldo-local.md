@@ -48,6 +48,9 @@ de un respaldo en un directorio nuevo. El procedimiento está en
 [operación](../../../deployment/OPERACION.md).
 La [evidencia del ensayo](../../../deployment/evidence-operations.json) identifica
 el commit limpio, las métricas observadas y la conservación de los hashes de análisis.
+La versión `89fb3eb` pasó [CI](https://github.com/Jo4quin/Sail-Data/actions/runs/44962395526)
+y el [ensayo de contenedor Linux](https://github.com/Jo4quin/Sail-Data/actions/runs/44962395537).
+Esto registra esa versión exacta, no una ejecución del modelo nuevo o del producto final.
 
 El [punto 3](../../../docs/entrega3/no-funcionales.md) registra por separado la
 medición de las 99 regatas y la auditoría del viento. Siguen pendientes validar
