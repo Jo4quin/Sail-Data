@@ -23,6 +23,21 @@ documentación. No se publicaron imágenes, datos ni servicios externos.
 
 ## Qué se entrega
 
+Las dos imágenes copian archivos fuente explícitos. El contexto excluye datos
+locales, dependencias, cachés y builds anteriores; `prepare` genera su propio
+`dist` como usuario sin privilegios. El ensayo construye desde una copia de los
+archivos versionados actuales y agrega archivos simulados en `.local`, `dist`,
+`node_modules`, reportes y `.env` para verificar que no entren en las imágenes.
+No crea ni borra esos archivos en las carpetas reales del desarrollador.
+
+La salud también comprueba que el `report.json` de la generación sea legible,
+corresponda a esa generación y contenga los hashes de maniobras requeridos. Si
+desaparece después del arranque, `ready` devuelve 503 y `live` continúa en 200;
+restaurarlo recupera la disponibilidad. El ensayo reproduce esa pérdida con el
+servidor encendido y comprueba también la API de maniobras. La comprobación
+periódica no vuelve a calcular hashes de todas las sesiones ni certifica calidad
+náutica.
+
 - Imagen `prepare`: Python 3.12 y Node, para ejecutar el pipeline existente desde
   un ZIP con checksum. Sin instalación de dependencias en cada ejecución.
 - Imagen `web`: Node y frontend construido, sin datos ni Python. Verifica hashes

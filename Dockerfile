@@ -4,7 +4,7 @@ FROM node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00
 FROM node AS build
 WORKDIR /app/frontend
 COPY frontend/index.html frontend/favicon.svg ./
-COPY frontend/src ./src
+COPY frontend/src/*.js frontend/src/*.css ./src/
 COPY frontend/scripts/build.mjs ./scripts/build.mjs
 RUN node scripts/build.mjs
 
@@ -14,8 +14,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends libstdc++6 git 
     && rm -rf /var/lib/apt/lists/*
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 WORKDIR /app
-COPY sail_data ./sail_data
-COPY frontend ./frontend
+COPY sail_data/*.py ./sail_data/
+COPY frontend/index.html frontend/favicon.svg frontend/package.json frontend/package-lock.json frontend/playwright.reproduction.config.mjs ./frontend/
+COPY frontend/src/*.js frontend/src/*.css ./frontend/src/
+COPY frontend/config/*.json ./frontend/config/
+COPY frontend/scripts/*.py frontend/scripts/*.mjs ./frontend/scripts/
+COPY frontend/tests/reproduction.e2e.mjs ./frontend/tests/reproduction.e2e.mjs
 COPY requirements-dev.txt ./
 ARG SAIL_RELEASE=development
 LABEL org.opencontainers.image.revision=$SAIL_RELEASE
@@ -31,7 +35,7 @@ ARG SAIL_RELEASE=development
 LABEL org.opencontainers.image.revision=$SAIL_RELEASE
 ENV NODE_ENV=production PORT=8080 SAIL_HOST=0.0.0.0 SAIL_DATA_DIR=/data SAIL_REVIEWS_DIR=/reviews SAIL_RELEASE=$SAIL_RELEASE
 COPY --from=build /app/frontend/dist ./frontend/dist
-COPY frontend/src ./frontend/src
+COPY frontend/src/*.js frontend/src/*.css ./frontend/src/
 COPY frontend/scripts/serve.mjs frontend/scripts/library_api.mjs frontend/scripts/review_api.mjs frontend/scripts/health_api.mjs frontend/scripts/check_health.mjs frontend/scripts/verify_library.mjs ./frontend/scripts/
 COPY deployment/start.sh ./deployment/start.sh
 USER node

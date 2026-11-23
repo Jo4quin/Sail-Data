@@ -18,7 +18,16 @@ export function healthApi(directory, webRoot, release = process.env.SAIL_RELEASE
         if (!(await stat(join(webRoot, 'index.html'))).isFile()) throw new Error('Missing UI');
         const catalog = validateCatalog(JSON.parse(await readFile(join(directory, 'catalog.json'), 'utf8')));
         const available = catalog.races.filter(r => ['gps_ready', 'analysis_ready'].includes(r.status));
+        // The maneuvers API reads this report on every request, not just at startup.
+        // Check its metadata without hashing all large artifacts at each probe.
+        const generationDirectory = join(directory, 'library', catalog.generation);
+        const report = available.length
+          ? JSON.parse(await readFile(join(generationDirectory, 'report.json'), 'utf8')) : null;
+        if (available.length && report?.generation !== catalog.generation) throw new Error('Wrong report generation');
         for (const race of available) {
+          if (!/^[a-f0-9]{64}$/.test(report?.races?.[race.id]?.maneuver_sha256 ?? '')) {
+            throw new Error('Missing maneuver evidence');
+          }
           for (const suffix of ['.json', '.maneuvers.json']) {
             if (!(await stat(join(directory, 'library', catalog.generation, `${race.id}${suffix}`))).isFile()) {
               throw new Error('Missing artifact');
