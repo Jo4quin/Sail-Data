@@ -24,38 +24,19 @@ de geometría utilizable de controles. Consultar
 [el catálogo y su preparación](docs/CATALOGO_REGATAS.md) y
 [las métricas de Melilla](docs/INTEGRACION_PUESTOS.md).
 
-## Preparar la muestra de Entrega 2
+## Preparar la muestra incluida
 
-El [ZIP de la POC](../data/poc/sail-data-poc-v1.zip) incluye las entradas de dos
-regatas Optimist reales y su [SHA-256](../data/poc/sail-data-poc-v1.sha256).
-En Windows, usar una ruta de clon corta, como `C:\src\Sail-Data`, para que el
-análisis pueda crear sus archivos temporales. Desde la raíz del clon, con Python
-3.12 o posterior y Node.js 22.16 o posterior, verificar la huella antes de extraer:
+El paquete de dos regatas publicado por Joaquín está en
+[`data/poc/sail-data-poc-v1.zip`](../data/poc/sail-data-poc-v1.zip), con su
+[checksum](../data/poc/sail-data-poc-v1.sha256). La [guía de arranque](docs/ARRANQUE_LIMPIO.md)
+reúne los pasos del #13 y la distribución del #14 en un único procedimiento:
+`reproduce.py` verifica el ZIP, prepara GPS/flota/maniobras, comprueba los resultados
+y construye la interfaz. Con `--browser` prueba el replay y una revisión persistida.
 
-```sh
-python -c "import hashlib; from pathlib import Path; p=Path('data/poc/sail-data-poc-v1.zip'); expected=p.with_suffix('.sha256').read_text(encoding='ascii').split()[0]; assert hashlib.sha256(p.read_bytes()).hexdigest() == expected, 'SHA-256 incorrecto'; print('SHA-256 correcto')"
-```
-
-Con la huella verificada, preparar las regatas y abrir el servidor local.
-
-```sh
-python -m zipfile -e data/poc/sail-data-poc-v1.zip output/poc-entrada
-python frontend/scripts/connect_library.py --dataset output/poc-entrada
-python frontend/scripts/analyze_library.py --references frontend/config/upwind-references.json --workers 1
-node frontend/scripts/serve.mjs
-```
-
-Si el intérprete se llama `python3`, usar ese nombre en los comandos de Python.
-Abrir **http://127.0.0.1:5173** para ver Melilla Race 6 y Junior R9 del Irish
-National Optimist Championships 2026. Las sesiones generadas quedan en
-`frontend/.local/`.
-
-Para comprobar los archivos publicados y cotejar las métricas con la evidencia:
-
-```sh
-node frontend/scripts/verify_library.mjs
-python frontend/scripts/verify_library_analysis.py
-```
+Seguir esa guía desde un clon nuevo, con Python 3.12 y Node 24. No extraer el
+paquete manualmente ni ejecutar dos procedimientos sobre la misma `.local`.
+El punto 4 de Joaquín todavía requiere su publicación e integración; este arranque
+comprueba el sistema descriptivo y no afirma que ya sirva el modelo definitivo.
 
 ## Arranque del replay e histórico completo
 

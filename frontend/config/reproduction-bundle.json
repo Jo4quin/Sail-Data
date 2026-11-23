@@ -6,6 +6,7 @@
     "d336b280-786c-013f-5e61-04421a259aad",
     "6258aa40-7b55-013f-6a2f-04421a259aad"
   ],
-  "delivery": "Paquete de datos separado del código, provisto por el equipo evaluado. No requiere credenciales AWS para usar una copia local.",
+  "delivery": "Muestra incluida en el repositorio privado por el PR #14. No requiere credenciales AWS. El histórico completo y los datos de entrenamiento se distribuyen por separado.",
+  "repositoryPath": "data/poc/sail-data-poc-v1.zip",
   "remoteLocation": null
 }
