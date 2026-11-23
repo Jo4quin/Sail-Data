@@ -24,6 +24,41 @@ de geometría utilizable de controles. Consultar
 [el catálogo y su preparación](docs/CATALOGO_REGATAS.md) y
 [las métricas de Melilla](docs/INTEGRACION_PUESTOS.md).
 
+## Preparar la muestra de Entrega 2
+
+El [ZIP de la POC](../data/poc/sail-data-poc-v1.zip) incluye las entradas de dos
+regatas Optimist reales y su [SHA-256](../data/poc/sail-data-poc-v1.sha256).
+En Windows, usar una ruta de clon corta, como `C:\src\Sail-Data`, para que el
+análisis pueda crear sus archivos temporales. Desde la raíz del clon, con Python
+3.12 o posterior y Node.js 22.16 o posterior, verificar la huella antes de extraer:
+
+```sh
+python -c "import hashlib; from pathlib import Path; p=Path('data/poc/sail-data-poc-v1.zip'); expected=p.with_suffix('.sha256').read_text(encoding='ascii').split()[0]; assert hashlib.sha256(p.read_bytes()).hexdigest() == expected, 'SHA-256 incorrecto'; print('SHA-256 correcto')"
+```
+
+Con la huella verificada, preparar las regatas y abrir el servidor local.
+
+```sh
+python -m zipfile -e data/poc/sail-data-poc-v1.zip output/poc-entrada
+python frontend/scripts/connect_library.py --dataset output/poc-entrada
+python frontend/scripts/analyze_library.py --references frontend/config/upwind-references.json --workers 1
+node frontend/scripts/serve.mjs
+```
+
+Si el intérprete se llama `python3`, usar ese nombre en los comandos de Python.
+Abrir **http://127.0.0.1:5173** para ver Melilla Race 6 y Junior R9 del Irish
+National Optimist Championships 2026. Las sesiones generadas quedan en
+`frontend/.local/`.
+
+Para comprobar los archivos publicados y cotejar las métricas con la evidencia:
+
+```sh
+node frontend/scripts/verify_library.mjs
+python frontend/scripts/verify_library_analysis.py
+```
+
+## Arranque del replay e histórico completo
+
 Si los datos ya están preparados, desde `frontend/`:
 
 ```sh
@@ -48,8 +83,8 @@ npm run dev
 ```
 
 `connect:melilla` es opcional: sin ese paso, todas las regatas se preparan como
-GPS. El dataset se conserva fuera de Git. La preparación ejecuta el backend de
-esta copia local y registra hashes de código y fuentes; no requiere commitear.
+GPS. El dataset completo se conserva fuera de Git. La preparación ejecuta el
+backend de esta copia local y registra hashes de código y fuentes.
 La referencia inicial para las 99 regatas está declarada en
 `config/upwind-references.json`. El comando de análisis requiere esa confirmación
 y conserva la procedencia; admite excepciones por UUID.
