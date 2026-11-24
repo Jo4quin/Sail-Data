@@ -18,6 +18,7 @@ COPY experiments/predictor/requirements.txt ./experiments/predictor/requirements
 RUN python -m pip install --no-cache-dir -r experiments/predictor/requirements.txt
 COPY experiments/predictor/*.py ./experiments/predictor/
 COPY experiments/predictor/results/gps_model.json experiments/predictor/results/gps_wind_model.json experiments/predictor/results/report.json ./experiments/predictor/results/
+COPY experiments/predictor/results/gradient_boosting_model.json experiments/predictor/results/gradient_boosting_report.json ./experiments/predictor/results/
 COPY sail_data/*.py ./sail_data/
 COPY frontend/index.html frontend/favicon.svg frontend/package.json frontend/package-lock.json frontend/playwright.reproduction.config.mjs ./frontend/
 COPY frontend/src/*.js frontend/src/*.css ./frontend/src/

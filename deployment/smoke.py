@@ -302,6 +302,11 @@ def smoke(args):
             "Predictor not current",
         )
         check(status.get("modelId") == state["modelId"], "Wrong model is serving")
+        check(
+            status.get("modelName") == state["modelName"], "Wrong model name is serving"
+        )
+        if state["review"] != "promoted":
+            check(state["modelName"] == "gradient_boosting", "Wrong initial model")
         windows = 0
         for predicted_id, metadata in state["races"].items():
             prediction = request(
@@ -317,6 +322,7 @@ def smoke(args):
             check(windows > 0, "Real bundle has no predictions to verify")
         report["predictor"] = dict(
             modelId=state["modelId"],
+            modelName=state["modelName"],
             decision=state["review"],
             races=len(state["races"]),
             windows=windows,

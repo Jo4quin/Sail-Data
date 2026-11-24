@@ -27,7 +27,7 @@ def records():
             },
         )
         for p in ("train", "validation", "test")
-        for i in range(30)
+        for i in range(250)
     ]
 
 
@@ -44,11 +44,13 @@ def test_test_labels_do_not_change_training_selection_or_scalers(tmp_path):
     b = train(altered, second)
     assert a["selected_by_validation"] == b["selected_by_validation"]
     assert a["baseline_parameters"] == b["baseline_parameters"]
-    for name in ("gps", "gps_wind"):
+    for name in ("gps", "gps_wind", "gradient_boosting"):
         assert (first / f"{name}_model.json").read_bytes() == (
             second / f"{name}_model.json"
         ).read_bytes()
         model = json.loads((first / f"{name}_model.json").read_bytes())
+        if name == "gradient_boosting":
+            assert any(len(tree) > 1 for tree in model["trees"])
         with (first / "test_predictions.csv").open(
             encoding="utf-8", newline=""
         ) as stream:

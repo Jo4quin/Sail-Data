@@ -12,7 +12,11 @@ const labels={
   damped_relative_vmg:'VMG atenuada',
   zero:'Ganancia cero',
 };
-const modelNames={gps:'Ridge con GPS',gps_wind:'Ridge con GPS y viento'};
+const modelNames={
+  gps:'Ridge con GPS',
+  gps_wind:'Ridge con GPS y viento',
+  gradient_boosting:'Gradient boosting con GPS y viento',
+};
 const date=value=>new Date(value).toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'});
 const metres=value=>finite(value)?`${number(value,2)} m`:'—';
 const count=value=>number(value,0);
@@ -27,10 +31,11 @@ export function predictorStatusHtml(catalog) {
   const evaluated=stats.filter(r=>finite(r.maeM));
   const mae=evaluated.length?evaluated.reduce((total,r)=>total+r.maeM,0)/evaluated.length:null;
   const evaluation=status.lastEvaluation;
+  const modelName=modelNames[status.modelName];
   const headline=status.failedAt?'Falló la última actualización':status.current?(decisions[status.decision]??'Modelo actualizado'):'La biblioteca tiene cambios pendientes';
   return `<details class="predictor-status"><summary>Estado del modelo <span>${h(headline)}</span></summary>
     ${status.failedAt?`<p>Intento fallido el ${h(date(status.failedAt))}. El detalle está en el informe local de errores.</p>`:''}
-    ${status.updatedAt?`<p>Última publicación ${h(date(status.updatedAt))} · modelo <code title="${h(status.modelId)}">${h(status.modelId?.slice(0,12))}</code></p>
+    ${status.updatedAt?`<p>Última publicación ${h(date(status.updatedAt))} · ${h(modelName??'Modelo')} <code title="${h(status.modelId)}">${h(status.modelId?.slice(0,12))}</code></p>
     <dl><div><dt>Cobertura de ventanas con ganancia observada</dt><dd>${count(predicted)} de ${count(labeled)}${labeled?` · ${number(100*predicted/labeled)} %`:''}</dd></div>
     <div><dt>MAE promedio por regata de la publicación</dt><dd>${metres(mae)}</dd></div>
     <div><dt>Para la próxima evaluación</dt><dd>${count(status.pendingRaces)} de ${count(status.minRaces)} regatas · ${count(status.pendingEvents)} de ${count(status.minEvents)} campeonatos</dd></div></dl>`:''}

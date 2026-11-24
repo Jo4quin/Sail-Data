@@ -67,7 +67,10 @@ histórico no permite validar el retraso real de recepción.
   juntas; no se permiten fechas superpuestas entre particiones.
 - Dos regresiones Ridge: GPS y GPS + viento. `StandardScaler` se ajusta solo en
   entrenamiento. Se comparan `alpha = 1, 10, 100` usando validación.
-- Se elige variante y alpha por MAE promedio por regata en validación. El test
+- Gradient boosting con GPS y viento. Usa 120 árboles, hasta 15 hojas por
+  árbol, tasa de aprendizaje 0,06 y pérdida de error absoluto. Los parámetros
+  son los fijados en la comparación exploratoria.
+- Se selecciona el modelo por MAE promedio por regata en validación. El test
   no se usa para cambiar parámetros ni elegir después otra variante.
 - Referencia principal: VMG relativa atenuada. Se multiplica la VMG respecto de la
   mediana de la flota disponible por 30 s y por un factor entre 0 y 1. El factor
@@ -79,9 +82,9 @@ histórico no permite validar el retraso real de recepción.
   por remuestreo de campeonatos. Menos error es mejor. Con pocos campeonatos de
   prueba, la incertidumbre es alta.
 
-Documentación técnica de los componentes:
-[Ridge](https://scikit-learn.org/1.7/modules/generated/sklearn.linear_model.Ridge.html)
-y [Pipeline](https://scikit-learn.org/1.7/modules/compose.html#pipeline-chaining-estimators).
+Documentación técnica de los componentes.
+[Ridge](https://scikit-learn.org/1.7/modules/generated/sklearn.linear_model.Ridge.html) ·
+[HistGradientBoostingRegressor](https://scikit-learn.org/1.7/modules/generated/sklearn.ensemble.HistGradientBoostingRegressor.html)
 
 ## Ejecutar desde la raíz del repositorio
 
@@ -111,8 +114,8 @@ métricas se compara con tolerancia numérica por el redondeo de las operaciones
 de punto flotante. El informe conserva hashes para identificar los archivos
 exactos de cada corrida.
 
-Se guardan `split.json`, `examples.jsonl.gz`, `test_predictions.csv`, dos modelos
-JSON con coeficientes y escaladores, y `report.json` con métricas, versiones,
+Se guardan `split.json`, `examples.jsonl.gz`, `test_predictions.csv`, los modelos
+JSON de Ridge y del conjunto de árboles, y `report.json` con métricas, versiones,
 hashes, cobertura y causas de exclusión. `predict_saved` aplica el modelo JSON
 sin cargar un pickle. Estos archivos permiten revisar y reproducir la prueba.
 Los ejemplos con identificadores y las predicciones individuales quedan locales,
@@ -127,8 +130,16 @@ python -m experiments.predictor.pipeline --library frontend/.local
 ```
 
 También se puede ejecutar `npm run predictor:library` desde `frontend/`.
-El comando empieza con el Ridge GPS + viento histórico y publica estimaciones
-por barco y por ventana con datos comparables. En **Recorrido**, el reloj
+El modelo inicial es **gradient boosting con GPS y viento**. Obtuvo 3,154 m de
+MAE medio por regata frente a 3,308 m de Ridge GPS + viento y 3,200 m de VMG
+atenuada en el [test histórico](results/README.md#gradient-boosting-con-gps-y-viento).
+Ese test ya se había examinado. En una biblioteca con una publicación anterior,
+el comando conserva el historial de campeonatos evaluados y regenera únicamente
+las predicciones con el modelo inicial actualizado. Usa los mismos archivos
+fuente, catálogo y sesiones analizadas.
+
+El comando publica estimaciones por barco y por ventana con datos comparables.
+En **Recorrido**, el reloj
 selecciona la última ventana cerrada dentro de la grilla de 30 s. La tarjeta
 muestra los metros observados y estimados. Si la diferencia redondeada a
 décimas es positiva, muestra **Bueno**. Si es negativa, muestra **Malo**.
@@ -139,13 +150,13 @@ manual permite repetir un intento fallido o actualizar una biblioteca analizada
 con una versión anterior. Al acumular cinco regatas utilizables de al menos dos
 campeonatos nuevos y posteriores a
 la última evaluación, el pipeline reserva esos campeonatos para test y vuelve
-a entrenar con los anteriores. Validación elige la variante Ridge y su
-regularización. La versión candidata se activa si reduce el MAE promedio por
+a entrenar con los anteriores. Validación compara gradient boosting con las
+variantes Ridge. La versión candidata se activa si reduce el MAE promedio por
 regata frente al modelo activo, la media de entrenamiento, ganancia cero y la
 VMG atenuada. Un campeonato evaluado queda registrado incluso si el candidato
 se descarta.
 
-En **Mis regatas → Estado del modelo**, el catálogo muestra la versión activa,
+En **Mis regatas → Estado del modelo**, el catálogo muestra el nombre y la versión activa,
 la última publicación, el avance hacia la próxima evaluación y su último
 resultado. La cobertura usa como denominador las ventanas de la primera ceñida
 con ganancia observada en la grilla de 30 s. El MAE se calcula por regata con las

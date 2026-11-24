@@ -15,6 +15,12 @@ from itertools import groupby
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from experiments.predictor.boosting import (
+    BOOSTING_KIND,
+    BOOSTING_NAME,
+    fit_boosting,
+    predict_boosting,
+)
 from experiments.predictor.features import (
     BASE_FEATURES,
     HORIZON_MS,
@@ -391,6 +397,10 @@ def train(records, output):
         )
         write_json(output / (name + "_model.json"), artifact)
         models[name] = {p: model.predict(X[p]) for p in parts}
+        if name == "gps_wind":
+            boosting, artifact = fit_boosting(X["train"], y["train"], features)
+            write_json(output / (BOOSTING_NAME + "_model.json"), artifact)
+            models[BOOSTING_NAME] = {p: boosting.predict(X[p]) for p in parts}
     models["zero"] = {p: np.zeros(len(rows)) for p, rows in parts.items()}
     models["train_median"] = {
         p: np.full(len(rows), np.median(y["train"])) for p, rows in parts.items()
@@ -415,7 +425,7 @@ def train(records, output):
         for name, predictions in models.items()
     }
     selected = min(
-        ("gps", "gps_wind"),
+        ("gps", "gps_wind", BOOSTING_NAME),
         key=lambda name: scores[name]["validation"]["macro_race_mae_m"],
     )
     # Descriptive uncertainty, resampling whole championships rather than rows.
@@ -481,6 +491,8 @@ def train(records, output):
 
 
 def predict_saved(model, features):
+    if model.get("kind") == BOOSTING_KIND:
+        return predict_boosting(model, features)
     return model["intercept"] + sum(
         (features[k] - mu) / scale * c
         for k, mu, scale, c in zip(

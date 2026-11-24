@@ -24,7 +24,7 @@ test('replay labels the focused boat using the observed and estimated 30 s gain'
 test('predictor monitoring shows coverage and measured error separately from evaluation',async({page})=>{
   const races=[{id:'a',name:'Regata A',eventId:'e',status:'unavailable'}];
   const predictor={
-    schemaVersion:1,current:true,modelId:'a'.repeat(64),updatedAt:'2026-11-22T15:00:00Z',
+    schemaVersion:1,current:true,modelId:'a'.repeat(64),modelName:'gradient_boosting',updatedAt:'2026-11-22T15:00:00Z',
     decision:'waiting_for_new_races',pendingRaces:1,pendingEvents:1,minRaces:5,minEvents:2,
     races:{a:{labeled:8,predicted:4,maeM:2.5}},
     lastEvaluation:{at:'2026-11-10T15:00:00Z',decision:'retained',candidate:'gps_wind',
@@ -35,6 +35,7 @@ test('predictor monitoring shows coverage and measured error separately from eva
   }));
   await page.goto('/');
   await page.getByText('Estado del modelo',{exact:false}).click();
+  await expect(page.getByText('Gradient boosting con GPS y viento',{exact:false})).toBeVisible();
   await expect(page.getByText('4 de 8 · 50,0 %')).toBeVisible();
   await expect(page.getByRole('row',{name:/Regata A.*4 \/ 8.*2,50 m/})).toBeVisible();
   await expect(page.getByText('Última evaluación en campeonatos reservados')).toBeVisible();
