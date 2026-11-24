@@ -221,13 +221,21 @@ function renderSegmentAssessment(section,race,boat) {
   const score=segmentAssessment(race.predictions,boat,state.time);
   const label='<strong>Evaluación del tramo · 30 s</strong>';
   if(!score) {
+    section.removeAttribute('data-outcome');
     section.innerHTML=`${label}<span>Sin estimación para esta ventana. El modelo cubre la primera ceñida.</span>`;
     return;
   }
-  const [category,tone]=score.difference>0?['Bueno','positive']:score.difference<0?['Malo','negative']:['En línea',''];
+  const [outcome,category,symbol]=score.difference>0?['above','Por encima de lo esperado','gain']:
+    score.difference<0?['below','Por debajo de lo esperado','loss']:['aligned','En línea con lo esperado','minus'];
   const change=`${score.difference>0?'+':''}${number(score.difference)} m`;
   const gainText=value=>number(Math.abs(value)<0.05?0:value);
-  section.innerHTML=`${label}<span>${clock(score.start)}–${clock(score.end)}</span><strong class="${tone}">${category} · ${change} frente a lo esperado</strong><span>Ganancia observada ${gainText(score.observed)} m · estimada ${gainText(score.expected)} m</span>`;
+  section.dataset.outcome=outcome;
+  section.innerHTML=`${label}<span>${clock(score.start)}–${clock(score.end)}</span>
+    <span class="segment-assessment-result">
+      <strong class="segment-assessment-status">${icon(symbol,16)}${category}</strong>
+      <strong>${change}</strong>
+    </span>
+    <span>Ganancia observada ${gainText(score.observed)} m · estimada ${gainText(score.expected)} m</span>`;
 }
 
 function selectBoat(id) {
