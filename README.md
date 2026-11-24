@@ -7,7 +7,7 @@ Proyecto de análisis táctico de regatas a partir de telemetría GPS.
 La [guía de arranque vigente](frontend/docs/ARRANQUE_LIMPIO.md) prepara y verifica
 dos regatas reales completas desde un ZIP de entradas con SHA-256 versionado.
 No requiere copiar `.local/`, sesiones ni cachés de otra instalación. El paquete
-se entrega separado del código; el mismo procedimiento admite las 99 regatas.
+está incluido en `data/poc/`; el mismo formato admite las 99 regatas con un ZIP externo.
 El comando `frontend/scripts/reproduce.py` instala dependencias, ejecuta el
 procesamiento, verifica evidencia y construye el frontend. `--browser` comprueba
 el flujo real y el guardado de una revisión en un servidor exclusivo del clon.
@@ -17,11 +17,13 @@ Consultar [el ensayo y sus límites](frontend/docs/REPRODUCCION_VERIFICADA.md).
 
 La [guía de despliegue](deployment/README.md) construye dos imágenes, prepara las
 entradas verificadas y prueba arranque, salud, persistencia y reversión con Docker.
-Conserva el acceso privado y los cálculos del PR #13. Consultar la
-[evidencia local](deployment/evidence-local.json) y el
-[seguimiento de los siete puntos](docs/entrega3/README.md): CI remoto del #15 aprobado,
-integración del modelo y de los demás PR pendiente. La [guía operativa](deployment/OPERACION.md)
+Conserva el acceso privado y los cálculos de Joaquín, e integra preparación,
+serving y monitoreo del predictor. Consultar el [SRD E3](docs/entrega3/SRD.md), la
+[evidencia integrada](deployment/evidence-predictor-operations.json) y el
+[seguimiento de los siete puntos](docs/entrega3/README.md). La [guía operativa](deployment/OPERACION.md)
 describe registros/métricas HTTP, diagnóstico y respaldo/restauración de revisiones.
+El [procedimiento ML](docs/entrega3/entrenamiento.md) permite repetir el entrenamiento
+con insumos verificados; explicita el resultado exploratorio y sus límites.
 
 ## Biblioteca y replay con puestos y ganancias
 
@@ -31,14 +33,15 @@ extiende el backend a las regatas con su ceñida inicial declarada: puesto por
 pierna, metros y puestos ganados en 30 s frente a rivales fijos, y viento INS/AVG.
 Consultar [ejecución local](frontend/README.md) y
 [catálogo](frontend/docs/CATALOGO_REGATAS.md) y
-[evidencia y límites](frontend/docs/INTEGRACION_PUESTOS.md). No es todavía un
-puesto general de regata ni una predicción.
+[evidencia y límites](frontend/docs/INTEGRACION_PUESTOS.md). Esos indicadores describen
+lo observado y no son un puesto general entre piernas. El predictor añade por
+separado una estimación de ganancia a 30 s en primera ceñida, con versión y cobertura.
 
 ## Dataset
 
 El [paquete de Entrega 2](data/poc/sail-data-poc-v1.zip) contiene las entradas
 de Melilla Race 6 y Junior R9 del Irish National Optimist Championships 2026.
-La [guía de ejecución](frontend/README.md#preparar-la-muestra-de-entrega-2)
+La [guía de ejecución](frontend/README.md#preparar-la-muestra-incluida)
 explica cómo verificar el ZIP, preparar las dos regatas y abrir el replay.
 
 La fuente actual es el historial público de replays de **TracTrac**, con una
@@ -48,8 +51,9 @@ Los datos se obtuvieron mediante
 extracción automatizada del catálogo y descarga y decodificación de los archivos
 que consume el visor; no mediante un export oficial ni scraping de imágenes.
 
-El dataset completo se distribuye por separado del repositorio. La ubicación
-compartida y la versión de descarga todavía están pendientes de definir.
+El dataset completo se distribuye por separado del repositorio. El
+[paquete de entrenamiento E3](docs/entrega3/entrenamiento.md) tiene versión,
+checksum e importador; su distribución se realiza por canal privado.
 
 Consultar [la descripción del dataset y las instrucciones de obtención](docs/dataset.md)
 para conocer su cobertura, tablas, unidades, limitaciones y comandos de extracción.

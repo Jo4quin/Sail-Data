@@ -121,7 +121,7 @@ jobs:
           node-version: "24"
       - name: Probar paquete, rutas largas y reproducción con entradas pequeñas
         working-directory: frontend/tests
-        run: python -X warn_default_encoding -W error::EncodingWarning -m unittest -v test_data_bundle test_reviews_backup
+        run: python -X warn_default_encoding -W error::EncodingWarning -m unittest -v test_data_bundle test_reviews_backup test_training_bundle
 
   predictor-pilot:
     name: Piloto predictivo sin dataset externo

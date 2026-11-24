@@ -1,0 +1,79 @@
+name: Reproducción integrada desde entradas reales
+
+on:
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reproduction-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  real-data:
+    name: Dos regatas y navegador (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Crear entorno Python nuevo
+        shell: python
+        run: |
+          import os, subprocess, sys
+          from pathlib import Path
+          subprocess.run([sys.executable, "-m", "venv", ".venv"], check=True)
+          py = Path(".venv") / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+          subprocess.run([str(py), "-m", "pip", "install", "-r", "requirements-dev.txt", "-r", "experiments/predictor/requirements.txt"], check=True)
+      - name: Instalar frontend y navegador
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chrome
+      - name: Recalcular entradas y probar el replay
+        shell: python
+        run: |
+          import os, subprocess
+          from pathlib import Path
+          py = Path(".venv") / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+          subprocess.run([
+              str(py), "frontend/scripts/reproduce.py",
+              "--bundle", "data/poc/sail-data-poc-v1.zip",
+              "--skip-install", "--browser",
+          ], check=True)
+      - name: Conservar evidencia de esta plataforma
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reproduction-${{ matrix.os }}-${{ github.sha }}
+          path: |
+            frontend/.local/reproduction-report.json
+            frontend/.local/reproduction-progress.json
+            frontend/test-results/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Registrar alcance
+        if: always()
+        shell: python
+        run: |
+          import os
+          from pathlib import Path
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as stream:
+              stream.write(
+                  "Dos regatas reales desde un checkout nuevo, sin sesiones ni cachés previas. "
+                  "Comprueba GPS, análisis de flota, maniobras, contratos, predicciones, monitoreo y navegador. "
+                  "No acredita reentrenamiento del histórico, generalización predictiva ni exactitud náutica.\n"
+              )

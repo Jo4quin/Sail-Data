@@ -10,7 +10,9 @@ con las dos regatas reales, incluyendo registros/métricas ante catálogo invál
 recuperación y restauración de revisión. Los cuatro hashes de sesiones/maniobras
 son idénticos a los del ensayo anterior (`202830c`). También pasaron 27 pruebas
 Node, 10 de interfaz y cuatro de respaldo. La [evidencia](evidence-operations.json)
-registra versiones, alcance y límites; CI de esta rama queda pendiente del push.
+registra versiones, alcance y límites. La versión posterior `89fb3eb` pasó
+[CI](https://github.com/Jo4quin/Sail-Data/actions/runs/44962395526) y el
+[ensayo Linux](https://github.com/Jo4quin/Sail-Data/actions/runs/44962395537).
 
 ## Consultar estado y versión
 
@@ -84,7 +86,8 @@ y no se cuenta dos veces por los eventos `finish`/`close`.
 
 La memoria informada no es el pico de la preparación Python ni la memoria total
 del contenedor. Tiempos por etapa y versiones de entrada están en
-`reproduction-report.json`; aún falta medir tiempo/memoria del histórico objetivo.
+`reproduction-report.json`; la [medición separada del histórico](evidence-history.json)
+registra 99 regatas y memoria del árbol de procesos de preparación.
 Compose limita y rota sus logs. Para conservar evidencia entre reemplazos,
 guardarlos antes de ejecutar `down` y mantener el informe con su commit y fecha.
 

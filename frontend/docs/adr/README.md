@@ -10,6 +10,9 @@ numeración. El prefijo `F` identifica decisiones de integración y visualizaci�
 - [F004: paquete reproducible de entrada](F004-paquete-reproducible-de-entrada.md).
 - [F005: contenedores y despliegue privado](F005-contenedores-y-despliegue-privado.md).
 - [F006: observabilidad y respaldo local](F006-observabilidad-y-respaldo-local.md).
+- [F007: predictor reproducible, publicación y monitoreo](F007-predictor-reproducible-y-publicacion.md).
 
-Las decisiones documentan la integración local de la POC. Sus alternativas y
-consecuencias deberán revisarse al consolidar el procesamiento y evolucionar a E3.
+Los apartados de evolución conservan los contextos originales y explican los
+cambios implementados para E3. El [índice de decisiones y pruebas](../../../docs/entrega3/decisiones.md)
+reúne estos ADRs con los del dominio. F007 documenta el modelo efectivamente
+publicado por Joaquín; no introduce otro algoritmo ni modifica sus cálculos.

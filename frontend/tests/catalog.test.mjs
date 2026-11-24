@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, rename, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -103,6 +103,15 @@ test('predictor status reports the latest failure and compatible races still ser
   assert.deepEqual(status,{schemaVersion:1,decision:'retained',modelId,current:true,failedAt:'2026-11-22T15:00:00Z'});
   assert.equal((await get('/api/races/a')).headers['X-Sail-Predictions'],'1');
   assert.equal((await get('/api/predictions/a')).body,predictions);
+  // Restore a known publication after a damaged pointer; replay stays available.
+  const pointer=join(predictor,'current.json'),snapshot=await readFile(pointer);
+  await writeFile(pointer,'{');
+  assert.equal((await get('/api/predictions/a')).code,404);
+  assert.equal((await get('/api/races/a')).code,200);
+  await writeFile(pointer+'.restore',snapshot);
+  await rename(pointer+'.restore',pointer);
+  assert.equal((await get('/api/predictions/a')).body,predictions);
+  assert.equal(JSON.parse((await get('/api/catalog')).body).predictor.modelId,modelId);
   evidence.source_sha256={'telemetry.csv.gz':'changed'};
   await writeFile(join(generation,'report.json'),JSON.stringify(evidence));
   assert.equal((await get('/api/predictions/a')).code,404);

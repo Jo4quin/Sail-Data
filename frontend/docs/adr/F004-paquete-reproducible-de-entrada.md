@@ -42,6 +42,19 @@ otro checkout ni da por válida una prueba omitida.
 
 ## Consecuencias y límites
 
+### Evolución de la distribución (23/11/2026)
+
+Joaquín publicó la muestra de dos regatas y su checksum dentro del repositorio
+privado en el [PR #14](https://github.com/Jo4quin/Sail-Data/pull/14), commit `c27f606`.
+Esta rama conserva ese paquete sin modificar sus bytes. La guía de arranque usa
+`data/poc/sail-data-poc-v1.zip`; ya no depende de una transferencia manual de esa
+muestra. Se mantienen el formato, hashes, verificación y preparación desde entradas.
+El histórico y los datos de entrenamiento siguen separados; dos regatas no
+reproducen el entrenamiento del piloto. Esta actualización registra la decisión
+publicada por Joaquín y no cambia las reglas de procesamiento ni el punto 4.
+
+### Límites conservados
+
 El paquete puede almacenarse en un bucket privado de S3 y distribuirse mediante
 un enlace temporal; el consumidor no necesita AWS para una copia descargada.
 El SHA-256 fija identidad e integridad, no otorga derechos de redistribución.
@@ -51,5 +64,6 @@ El registro de ejecución distingue código, inputs, artefactos, runtimes y prue
 de navegador. Repetir con otra salida permite contrastar los hashes de resultados.
 La prueba de dos regatas no demuestra capacidad del histórico ni exactitud de
 los indicadores, y un clon nuevo en la misma computadora no es una prueba en
-otra computadora. El despliegue del servicio, acceso remoto, almacenamiento
-compartido de revisiones y monitoreo siguen siendo trabajo de E3.
+otra computadora. F005/F006 documentan el despliegue privado, diagnóstico y respaldo
+implementados después. La integración del modelo, la verificación final y una
+eventual arquitectura multiusuario siguen fuera del alcance de este ADR.

@@ -38,3 +38,13 @@ tiene dos procesos locales más el navegador; no se afirma un único ejecutable.
 Hay trabajo de versionado del contrato y convergencia del análisis provisional.
 Un cambio de unidad/definición exige adaptación y revisión de etiquetas/tests.
 Revisar esta decisión si aparecen múltiples clientes o procesamiento por demanda.
+
+## Evolución verificada al 23/11/2026
+
+La separación se mantiene. El flujo vigente usa `backend_replay.py` y
+`analyze_library.py` para consumir `sail_data` y publicar el catálogo; la analítica
+de `analytics.py` pertenece a la conexión legacy, no a los puestos/ganancias
+actuales. Resumen y maniobras del #10 conservan la misma frontera. El
+[índice de E3](../../../docs/entrega3/decisiones.md) enlaza implementación y pruebas.
+El modelo definitivo de Joaquín aún requiere publicación/integración; no se
+reescribe este diseño suponiendo su modalidad de serving.

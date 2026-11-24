@@ -1,7 +1,8 @@
 # F005 — Imágenes separadas para preparación y servicio privado
 
-Fecha: 21/11/2026. Estado: implementado en `feat/ciclo-vida-entrega3` sobre #13;
-verificado localmente en Linux arm64; ejecución remota de CI e integración pendientes.
+Fecha: 21/11/2026, estado actualizado el 23/11/2026: implementado en
+`feat/ciclo-vida-entrega3` sobre #13; verificado localmente en Linux arm64 y en
+CI Linux amd64. Integración del producto completo pendiente.
 Extiende F003 y conserva el paquete/checksum y procesamiento de F004.
 
 ## Contexto
@@ -69,3 +70,5 @@ Verificación: [prueba automática](../../../deployment/smoke.py), pruebas de sa
 y persistencia de revisiones del frontend, y workflow `container.yml`.
 La [evidencia local](../../../deployment/evidence-local.json) identifica el commit,
 las imágenes, la prueba real de navegador y sus límites.
+La [evidencia de CI](../../../deployment/evidence-ci.json) conserva ejecución,
+commit y verificación de los artefactos remotos; no incluye el modelo definitivo.

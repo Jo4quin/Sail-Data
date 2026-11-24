@@ -290,7 +290,17 @@ def refresh_snapshot(local, snapshot):
         and state.get("sourceHashes") == sources
         and state.get("sessionHashes") == sessions
     ):
-        return state
+        run_directory = directory / "runs" / state["run"]
+        try:
+            if all(
+                digest(run_directory / f"{race_id}.predictions.json")
+                == artifact["sha256"]
+                for race_id, artifact in state["races"].items()
+            ):
+                return state
+        except OSError:
+            # Regenerate the publication if an artifact is missing or unreadable.
+            pass
 
     run_id = uuid4().hex
     output = directory / "runs" / run_id

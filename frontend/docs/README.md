@@ -1,5 +1,10 @@
 # Documentación — Entrega 2
 
+> Para E3, consultar el [seguimiento de los siete puntos](../../docs/entrega3/README.md),
+> el [índice de decisiones](../../docs/entrega3/decisiones.md) y los
+> [SRD vigente de E3](../../docs/entrega3/SRD.md).
+> El predictor y su operación ya están integrados; los límites científicos quedan explícitos.
+
 > Actualización 10/11/2026: el flujo vigente de Melilla, sus métricas y comandos
 > están en [Integración de puestos](INTEGRACION_PUESTOS.md). Este documento
 > conserva el alcance y las decisiones de la POC anterior.

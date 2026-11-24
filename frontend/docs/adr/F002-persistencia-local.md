@@ -32,3 +32,23 @@ crece en memoria y se limita a 32 MiB/300.000 puntos. No hay transacción atómi
 entre sesión y manifiesto; comprobar hashes tras una interrupción y regenerar.
 Un motor nuevo puede incorporarse detrás del adaptador si las necesidades de
 consulta y concurrencia lo justifican; revisar antes de escalar catálogo o introducir escrituras concurrentes.
+
+## Evolución verificada al 23/11/2026
+
+El flujo de catálogo del #9 amplió la sesión única a generaciones de archivos:
+`library/<generation>/` conserva sesiones/evidencia y `catalog.json` se reemplaza
+al completar una publicación. Las cachés enlazadas se reescriben mediante temporal
+y reemplazo para preservar las generaciones anteriores; las escrituras JSON son
+UTF-8 explícito. La limitación anterior de dos archivos legacy no describe esta
+publicación nueva. Se mantiene el límite de sesión de 32 MiB.
+
+El #10 agregó revisiones humanas fuera de las generaciones, con escritura atómica
+y revisión optimista en un único proceso Node. F005 separa su volumen del de
+datos y F006 agrega respaldo/restauración. No hay coordinación multirréplica ni
+migración de esquemas. Véanse [catálogo](../CATALOGO_REGATAS.md),
+[API de revisiones](../../scripts/review_api.mjs) y
+[pruebas de interrupción](../../tests/test_library_analysis.py).
+
+Joaquín incluyó la muestra de dos regatas en el repositorio privado (#14).
+El histórico y los datos de entrenamiento permanecen separados; no se agrega
+un motor de base de datos ni se cambia el formato para el modelo aún no publicado.

@@ -1,6 +1,6 @@
 # Evolución respecto del PRD y justificación de decisiones
 
-Fecha: 21/11/2026. Cierre documental del punto 1 de la entrega 3.
+Actualizado: 23/11/2026. Cierre documental del punto 1 de la entrega 3.
 Fuente original y alcance completo: [matriz del PRD](requisitos.md).
 Versiones y evidencia: [seguimiento](README.md) y
 [revisión de los PR](revision-prs.md).
@@ -93,8 +93,9 @@ completo. El paquete del #14 contiene Melilla Race 6 y Junior R9.
 
 **Justificación de la muestra pequeña:** facilita distribuir entradas verificables
 y probar el arranque sin entregar sesiones precalculadas. No convierte la meta
-del histórico en «solo dos regatas». Falta acreditar acceso/reproducción/capacidad
-de la muestra objetivo (puntos 2, 3 y 5).
+del histórico en «solo dos regatas». El [ensayo del histórico](../../deployment/evidence-history.json)
+procesó las 99 y el [paquete ML](entrenamiento.md) conserva las fuentes y sesiones
+para repetir el entrenamiento. Su distribución privada sigue separada del código.
 
 El dataset necesario para repetir el entrenamiento se entrega o hace accesible
 por separado: el split publicado requiere al menos cinco campeonatos, y la
@@ -111,9 +112,10 @@ auditable y acotar la primera prueba. El PRD no prescribe 30 ni 60 segundos;
 60 segundos era una propuesta posterior de protocolo, no un requisito original.
 Este experimento no demuestra utilidad en todas las piernas.
 
-El alcance del modelo definitivo queda pendiente en el punto 4. No se supone
-que el modelo de árboles tenga el mismo alcance ni se inventan sus resultados
-sin consultar su código y evidencia.
+El #17 mantiene este alcance y publica Ridge GPS+viento, con inferencia batch
+e integración en el producto. [F007](../../frontend/docs/adr/F007-predictor-reproducible-y-publicacion.md)
+registra esa implementación. No se encontró un artefacto de árboles y no se
+inventan resultados para él.
 Fuente: [protocolo publicado del #11](https://github.com/Jo4quin/Sail-Data/blob/436a07e3221a67032deb3eeca8bfb29da66dd7e5/experiments/predictor/README.md).
 
 ### Detección automática complementada con revisión humana
@@ -138,14 +140,12 @@ Fuente: [maniobras del #10](https://github.com/Jo4quin/Sail-Data/blob/c1ba2a6907
 | Estado y acción para comparar resultados esperados (PRD 3.5) | El piloto de ganancia aún no lo cubre. Verificar alcance del modelo definitivo y completar la comparación en el punto 4. Comparar predicciones no demuestra por sí solo causalidad |
 | Dirección de viento con una medida de confianza y validación | Definir el significado de la medida y aportar evidencia. El PRD no impone una probabilidad calibrada o un intervalo estadístico particular. Se mantiene el pendiente del punto 3 |
 | Evaluación con regatas no utilizadas para ajustar el modelo | La reevaluación publicada declara que reutiliza test histórico. Separar una evaluación nueva cuando se use ese historial para tomar decisiones (punto 4) |
-| Predicción accesible desde el producto | Completar serving y visualización con versiones y ausencias explícitas (puntos 4 y 5); los modelos offline no cierran ese flujo |
-| Ciclo automatizado, operación y preparación cloud | Completar y verificar despliegue, salud, registros, recuperación y reversión (puntos 2 y 3) |
 
 No se agrega como obligatorio lo que el PRD excluye: recomendaciones en tiempo
 real, ruta óptima, navegación autónoma, móvil, video o soporte de todas las clases.
 La intensidad del viento sigue siendo deseable condicionada a datos.
 
-## 4. Texto para incorporar al SRD
+## 4. Síntesis incorporada al SRD E3
 
 El desarrollo conserva el objetivo de analizar telemetría histórica mediante
 módulos separados de procesamiento, viento, analítica, predicción y visualización.
@@ -159,9 +159,10 @@ y sus límites están registrados en los ADR 0011, 0014, 0016 y 0017.
 
 La muestra distribuida de dos regatas permite verificar el arranque y no reemplaza
 la muestra objetivo del MVP ni los datos de entrenamiento. El predictor publicado
-es una primera prueba offline de ganancia a 30 segundos en primera ceñida: la
-comparación de acciones, la definición/verificación de confianza del viento y
-el flujo integrado de inferencia continúan pendientes. Las revisiones humanas
+predice ganancia a 30 segundos en primera ceñida y tiene entrenamiento, serving
+batch, visualización y monitoreo integrados. La comparación de acciones, la
+definición/verificación de confianza del viento y la evaluación confirmatoria
+continúan pendientes. Las revisiones humanas
 complementan las detecciones automáticas de maniobras. Los resultados se presentan
 como estimaciones descriptivas o predictivas dentro de su alcance, sin atribuir
 causalidad o validación instrumental que no haya sido demostrada.
