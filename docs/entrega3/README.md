@@ -10,17 +10,19 @@ entrega ni aprueba cambios de alcance.
 - [x] **1. Revisar el PRD y explicar la evolución:** matriz y registro de cambios
   documentados. Los requisitos faltantes conservan su estado pendiente.
 - [ ] **2. Ciclo de vida y preparación cloud:** empaquetado y ensayo local
-  verificados también en CI Linux; falta integración del producto completo.
+  verificados también en CI Linux; integración con predictor probada localmente,
+  nuevos checks remotos pendientes.
 - [ ] **3. Requisitos no funcionales, observabilidad y operación:** diagnóstico HTTP
   y respaldo implementados, escala de 99 regatas medida; validación náutica y
-  monitoreo del modelo definitivo pendientes.
+  evaluación predictiva independiente pendientes; monitoreo del PR #17 integrado.
 - [ ] **4. Entrenamiento reproducible, actualización y serving del modelo.**
 - [ ] **5. Arranque local:** guía unificada y clon nuevo descriptivo verificados;
-  integrar y probar el modelo cuando Joaquín lo publique.
+  predictor integrado y probado en Docker/Chrome; falta validar el commit final
+  en otra computadora.
 - [ ] **6. ADRs:** evolución y trazabilidad del sistema descriptivo documentadas;
-  decisiones del modelo pendientes de su publicación.
+  implementación ML publicada localizada; falta consolidar sus decisiones formales.
 - [ ] **7. SRD:** anexo técnico preparado para el documento de Joaquín;
-  consolidación y ML definitivo pendientes.
+  ML publicado incorporado al anexo, consolidación final pendiente.
 
 El cierre del punto 1 es documental: se revisaron todos los requisitos y se
 explicaron las decisiones existentes. No significa que todos esos requisitos
@@ -28,8 +30,8 @@ ya estén implementados. Los cambios técnicos tienen sus fuentes; los alcances
 limitados de los pilotos y los faltantes no se convierten en recortes del MVP.
 
 La infraestructura del punto 2 pasó CI. La operación y medición del punto 3
-ya tienen evidencia; se prepara el cierre documental mientras Joaquín publica
-el modelo definitivo. Las dependencias
+ya tienen evidencia. Joaquín publicó su integración en #17 y se probó su combinación
+con Docker/observabilidad. Las dependencias
 se conservan explícitas, sin marcar completos los puntos que aún las tienen.
 
 ## Versiones revisadas
@@ -42,13 +44,14 @@ se conservan explícitas, sin marcar completos los puntos que aún las tienen.
 | Mapa y debrief | [PR #12](https://github.com/Jo4quin/Sail-Data/pull/12), `d669972` | Integrado en `main` el 22/11/2026 |
 | Reproducción | [PR #13](https://github.com/Jo4quin/Sail-Data/pull/13), `ca84dfd` | Integrado en `develop` (`058218a`) el 21/11/2026 |
 | Muestra de datos | [PR #14](https://github.com/Jo4quin/Sail-Data/pull/14), `c27f606` | Integrado en `main` el 22/11/2026 |
-| Ciclo de vida | [PR #15](https://github.com/Jo4quin/Sail-Data/pull/15), `5b84b43` | Abierto; base corregida a `develop`, CI aprobado |
-| Operación y diagnóstico | [PR #16](https://github.com/Jo4quin/Sail-Data/pull/16), publicado `db63863` | Abierto hacia `main`; el ensayo CI citado más abajo corresponde a `89fb3eb` |
+| Ciclo de vida | [PR #15](https://github.com/Jo4quin/Sail-Data/pull/15); corrección local `826d4a4` | Dos errores corregidos; predictor incluido y probado; requiere push y nuevos checks |
+| Operación y diagnóstico | [PR #16](https://github.com/Jo4quin/Sail-Data/pull/16); integración local `fca3f6a` | Conflictos resueltos localmente; Docker real y navegador aprobados |
+| Predictor y replay integrados | [PR #17](https://github.com/Jo4quin/Sail-Data/pull/17), `28e6218` | Publicado en `develop`; incorporado sin cambiar modelo/features/reglas |
 
 Los cambios están repartidos entre `main`, `develop` y las ramas pendientes;
-no constituyen todavía una versión única verificada del producto.
-Las pruebas individuales tampoco prueban su combinación. Antes de la entrega
-hay que elegir un único commit y ejecutar sobre él el procedimiento final.
+el commit `fca3f6a` ya prueba su combinación con dos regatas reales y conserva
+[la evidencia](../../deployment/evidence-predictor-operations.json). Falta publicar
+las correcciones, pasar CI y acordar el commit final de entrega.
 
 La [matriz del PRD](requisitos.md) identifica requisitos, evidencia y diferencias.
 El [registro de evolución](cambios-prd.md) explica por qué se tomaron las decisiones
@@ -120,7 +123,7 @@ plataforma. No se marca el punto entero hasta completar los pendientes anteriore
 ## 3. Verificar los no funcionales, observar y operar
 
 **Estado: diagnóstico, recuperación, medición del histórico y auditoría técnica
-completados; validación náutica y monitoreo del modelo definitivo pendientes.**
+completados; validación náutica y evaluación predictiva independiente pendientes; monitoreo del PR #17 integrado.**
 
 - [x] Registrar criterios originales y evidencia disponible en la matriz.
 - [x] Documentar el [respaldo observable y el protocolo de revisión](no-funcionales.md),
@@ -173,51 +176,39 @@ están en [rendimiento y respaldo del viento](no-funcionales.md).
 
 ## 4. Pipeline reproducible de ML, actualización y serving
 
-**Estado: piloto offline publicado; Joaquín trabaja en la actualización del punto 4,
-todavía sin push según confirmó Julia el 23/11/2026.**
+**Estado: implementación de Joaquín publicada en #17 e integrada; evaluación
+confirmatoria y cierre del alcance pendientes.**
 
-No se reemplaza ni se duplica ese trabajo. Los pendientes siguientes describen
-lo que aún no se pudo verificar en el repositorio, no lo que Joaquín tiene o no
-tiene resuelto en su copia local. El cierre de 5–7 necesita revisar su publicación.
+- [x] Incorporar `28e6218`: inferencia batch de Ridge, publicación versionada,
+  actualización condicionada a datos nuevos, monitoreo y consumo por replay.
+- [x] Preservar íntegros `sail_data`, `experiments/predictor` y `frontend/src`
+  respecto de esa versión; no reemplazar el modelo ni sus reglas.
+- [x] Empaquetar dependencias, fuentes y artefactos; hacer obligatoria la
+  actualización del predictor al preparar una entrega y permitir reintento.
+- [x] Probar API, versión, cobertura, monitoreo y una estimación real en Chrome.
+  Dos regatas publican 2.843 ventanas. Pasaron seis pruebas específicas de ML.
+- [x] Verificar el mecanismo publicado de promoción: validación elige la variante;
+  se exigen cinco regatas utilizables de dos campeonatos nuevos posteriores, y
+  el candidato debe reducir MAE por regata frente al activo y las referencias.
+- [ ] Completar acceso reproducible al histórico de entrenamiento y repetirlo con
+  la configuración documentada; la muestra de dos regatas no reproduce el fit.
+- [ ] Evaluar generalización en campeonatos nuevos. El MAE operativo del replay
+  puede incluir entrenamiento y no equivale a esa evaluación.
+- [ ] Acordar la entrada de acción y comparación de alternativas del PRD 3.5,
+  o documentar expresamente el cambio de alcance. No inferir causalidad del residuo.
+- [ ] Consolidar ADR/SRD y verificar la reversión del estado/modelo ante una
+  actualización real; no confundir rollback de datos con evaluación de calidad ML.
 
-- [x] Revisar el #11: features desde GPS previo, partición por campeonatos,
-  entrenamiento, evaluación, modelos JSON, dependencias y hashes.
-- [x] Ejecutar sus 375 pruebas y verificar los hashes de los dos modelos JSON.
-- [x] Buscar el modelo de árboles en todas las ramas remotas disponibles: no se
-  encontró una implementación o artefacto identificable en esta revisión.
-- [x] Confirmar con Joaquín dónde está la actualización: Julia informó el
-  23/11 que todavía debe hacer el push.
-- [ ] Revisar esa rama/commit y sus resultados cuando la publique. No reemplazarla
-  ni seleccionar otro modelo en su nombre.
-- [ ] Fijar el modelo candidato, su objetivo, alcance, features, semilla cuando
-  corresponda, partición, dependencias y comparación de referencia.
-- [ ] Cubrir la entrada de acción y comparación de alternativas del PRD 3.5,
-  o registrar expresamente un cambio de alcance acordado. Comparar predicciones
-  condicionadas a acciones no acredita por sí solo causalidad.
-- [ ] Entregar el conjunto de entrenamiento o un acceso reproducible, con hashes,
-  además de la muestra pequeña para abrir la app.
-- [ ] Repetir entrenamiento con la misma configuración y verificar predicciones,
-  métricas y artefactos según el criterio de reproducibilidad documentado.
-- [ ] Definir aprobación/promoción, registro de versiones y reversión del modelo.
-- [ ] Implementar inferencia y su consumo por la aplicación, con pruebas de
-  contrato, faltantes y compatibilidad entre features y modelo.
-- [ ] Conservar una evaluación final nueva si el test histórico ya se utilizó
-  para elegir mejoras. La reevaluación publicada se declara exploratoria.
-
-Un pipeline reproducible permite a otra persona obtener el modelo y su evaluación
-partiendo de entradas y versiones identificadas; no basta con entregar un archivo
-entrenado. **Serving** es usar ese modelo desde el producto para generar/entregar
-predicciones. Como el producto es retrospectivo, puede ser inferencia batch
-versionada consumida por el replay: no exige por definición una API en tiempo real
-ni una arquitectura de microservicios. La elección sigue pendiente de acuerdo.
-
-El paquete del #14 tiene dos campeonatos. `split_events` del #11 exige al menos
-cinco y lo rechaza expresamente. Ese ZIP sirve para reproducir el análisis de la
-POC; no reproduce por sí solo el entrenamiento publicado sobre 84 regatas.
+La [guía del predictor](../../experiments/predictor/README.md) explica objetivo,
+features, particiones, artefactos y comandos. El modelo actualmente publicado
+sigue siendo Ridge; no se encontró un artefacto de árboles. El serving es batch
+con JSON servido por Node: no requiere contratar una API ni un servidor Python
+permanente. La [integración](../../deployment/README.md) conserva ese diseño.
 
 ## 5. Documentar y verificar el arranque local completo
 
-**Estado: guía unificada y clon independiente descriptivo verificados; falta ML.**
+**Estado: guía unificada, clon descriptivo e integración con ML probados; falta
+la verificación final remota/en otra computadora.**
 
 - [x] Reunir la reproducción del #13 con la muestra incluida por Joaquín en #14,
   conservando el ZIP y su checksum originales.
@@ -233,8 +224,8 @@ POC; no reproduce por sí solo el entrenamiento publicado sobre 84 regatas.
   idénticos en el mismo entorno y ambos verificadores nuevamente aprobados.
 - [x] Agregar workflow de reproducción real Ubuntu/Windows con artefactos de
   evidencia. Su ejecución remota queda pendiente del push/PR; no se declara verde.
-- [ ] Incorporar instalación/configuración del modelo y serving al arranque final,
-  reutilizando primero lo que publique Joaquín.
+- [x] Incorporar instalación/configuración del predictor publicado en #17 y
+  probar el flujo integrado con dos regatas en Docker y Chrome.
 - [ ] Ejecutar el flujo completo en otra computadora y desde el commit final;
   registrar comandos, versiones, resultados y limitaciones.
 
@@ -242,12 +233,13 @@ El ensayo del clon produjo 30.072 puntos, 19.484 ganancias, 747 cuadros de vient
 1.770 candidatos a maniobra y 447 pasos de control; ambos casos tienen análisis.
 Los tiempos de preparación excluyen instalación, verificadores y navegador.
 La [evidencia de arranque](evidencia-arranque.md) distingue este clon del worktree
-usado anteriormente y del ensayo Windows del #13. Ninguno acredita el modelo
-que Joaquín todavía no publicó.
+usado anteriormente y del ensayo Windows del #13. La evidencia integrada con
+modelo se conserva por separado en deployment.
 
 ## 6. Actualizar ADRs junto con el código
 
-**Estado: decisiones descriptivas/operativas enlazadas; modelo pendiente de publicación.**
+**Estado: decisiones descriptivas/operativas enlazadas; implementación ML
+publicada localizada, consolidación formal pendiente.**
 
 - [x] Revisar y enlazar los 17 ADRs del dominio con implementación y pruebas,
   conservando las decisiones de Joaquín y las sustituciones explícitas.
@@ -261,7 +253,7 @@ que Joaquín todavía no publicó.
 - [ ] Completar sus enlaces a implementación, pruebas y evidencia integrada.
 
 No se creó un ADR de modelo ficticio ni se reservaron números que puedan
-colisionar con su trabajo local. No se modificaron viento, selección de rivales,
+colisionar con los ADRs de Joaquín. No se modificaron viento, selección de rivales,
 puestos, ganancias ni detección de maniobras.
 
 ## 7. Completar el SRD con ML, serving y monitoreo
@@ -273,21 +265,23 @@ puestos, ganancias ni detección de maniobras.
 - [x] Vincular matriz del PRD, evolución y pendientes sin aprobar recortes implícitos.
 - [x] Documentar arquitectura descriptiva, datos, publicación, interfaces, revisión
   humana, configuración, despliegue, observabilidad y recuperación implementados.
-- [x] Describir el piloto ML publicado como antecedente, separado del modelo nuevo.
+- [x] Describir el piloto como antecedente e incorporar el serving, actualización
+  y monitoreo efectivamente publicados en #17.
 - [x] Precisar qué evidencia del punto 4 se debe incorporar: datos, entrenamiento,
   evaluación, artefacto, compatibilidad, serving, actualización y monitoreo.
 - [x] Enlazar instrucciones y evidencia de los ensayos ya ejecutados.
-- [ ] Consolidar este contenido con su SRD/ADRs cuando publique el punto 4,
-  completando modelo y operación con los contratos reales.
+- [ ] Consolidar este contenido con el SRD/ADRs de Joaquín, usando los contratos
+  del #17 y la evidencia integrada.
 - [ ] Registrar la ejecución del sistema completo y dejar una única referencia
   vigente al SRD, correspondiente al commit de entrega.
 
 ## Cómo avanzar y tachar
 
 El bloque técnico del punto 3 y la preparación independiente de 5–7 están hechos.
-Permanecen abiertas la validación náutica/confianza del viento y la integración
-con el modelo. Julia confirmó el 23/11 que Joaquín todavía debía hacer ese push;
-no se duplica su implementación para cerrar casillas.
+El predictor ya está publicado e integrado sin duplicar su implementación.
+Permanecen abiertas la validación náutica/confianza, la evaluación confirmatoria
+y la consolidación de entrega. Publicar las correcciones de #15/#16 y esta rama
+permite ejecutar los checks sobre el código combinado.
 
 Después del push: revisar primero su diff y documentación, integrar los cambios
 compatibles, fijar un commit y ejecutar arranque, pruebas de inferencia y operación.

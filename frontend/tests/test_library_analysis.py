@@ -186,6 +186,15 @@ class AnalysisTests(unittest.TestCase):
             self.assertEqual(
                 before, {p.name: analysis.digest(p) for p in source.iterdir()}
             )
+            predictor_pointer = local / "predictor" / "current.json"
+            predictor_bytes = predictor_pointer.read_bytes()
+            predictor = json.loads(predictor_bytes)
+            self.assertEqual(predictor["generation"], report["generation"])
+            self.assertEqual(predictor["monitor"]["decision"], "waiting_for_new_races")
+            self.assertEqual(
+                predictor["monitor"]["races"]["r"],
+                {"labeled": 0, "predicted": 0, "maeM": None},
+            )
             # A rerun uses completed evidence rather than recalculating; unknown IDs cannot publish.
             with (
                 patch.object(analysis, "ProcessPoolExecutor", ThreadPoolExecutor),
@@ -197,6 +206,7 @@ class AnalysisTests(unittest.TestCase):
             ):
                 reused = analysis.analyze_library(local, config, workers=1)
             self.assertEqual(reused["analysis_errors"], {})
+            self.assertEqual(predictor_pointer.read_bytes(), predictor_bytes)
             pointer = (local / "catalog.json").read_bytes()
             with self.assertRaises(ValueError):
                 analysis.analyze_library(local, config, only=["missing"])

@@ -2,11 +2,13 @@
 
 import argparse
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
@@ -92,11 +94,23 @@ class BundleTests(unittest.TestCase):
         report = reproduce(options)
         self.assertEqual(report["counts"]["analysis_ready"], 1)
         self.assertIn("r.maneuvers.json", report["artifacts"])
+        self.assertEqual(len(report["predictor"]["modelId"]), 64)
         with self.assertRaisesRegex(ValueError, "ya existe"):
             reproduce(options)
         options.resume = True
+        original_run = subprocess.run
+
+        def failing_predictor(command, **kwargs):
+            if "experiments.predictor.pipeline" in command:
+                raise subprocess.CalledProcessError(1, command)
+            return original_run(command, **kwargs)
+
+        with patch("reproduce.subprocess.run", side_effect=failing_predictor):
+            with self.assertRaises(subprocess.CalledProcessError):
+                reproduce(options)
         resumed = reproduce(options)
         self.assertEqual(report["artifacts"], resumed["artifacts"])
+        self.assertEqual(report["predictor"], resumed["predictor"])
         source = options.output / "input/races.csv"
         source.write_bytes(source.read_bytes() + b"\n")
         with self.assertRaisesRegex(ValueError, "modificaron"):

@@ -2,7 +2,8 @@
 
 Actualización: 23/11/2026. Este índice conserva los ADRs de Joaquín y enlaza las
 decisiones implementadas con sus pruebas. No selecciona el modelo del punto 4
-ni asigna un número de ADR a su trabajo todavía sin publicar.
+ni asigna un número de ADR que pueda colisionar con el trabajo de Joaquín.
+Su implementación ML ya está publicada en #17 e integrada sin cambios al modelo.
 
 Los estados siguientes describen el código revisado, no la aprobación de una
 entrega. Las [versiones y ramas](README.md#versiones-revisadas) siguen separadas;
@@ -43,14 +44,14 @@ estimador experimental en una medición instrumental validada.
 | [F002](../../frontend/docs/adr/F002-persistencia-local.md) | Evolucionó de sesión única a catálogo/generaciones y revisiones separadas | [catálogo](../../frontend/docs/CATALOGO_REGATAS.md), [interrupciones/caché](../../frontend/tests/test_library_analysis.py), [API de revisiones](../../frontend/tests/review-api.test.mjs) |
 | [F003](../../frontend/docs/adr/F003-ejecucion-y-cloud.md) | Arranque local conservado; empaquetado privado implementado en F005 | [reproducción](../../frontend/scripts/reproduce.py), [despliegue](../../deployment/README.md); no servicio público multiusuario |
 | [F004](../../frontend/docs/adr/F004-paquete-reproducible-de-entrada.md) | Formato y verificación conservados; muestra incluida por Joaquín en #14 | [configuración](../../frontend/config/reproduction-bundle.json), [tests del paquete](../../frontend/tests/test_data_bundle.py), [flujo real](../../frontend/tests/reproduction.e2e.mjs); no contiene el dataset de entrenamiento |
-| [F005](../../frontend/docs/adr/F005-contenedores-y-despliegue-privado.md) | Preparación y web separadas, datos de lectura, revisiones persistentes, acceso privado | [ensayo local](../../deployment/evidence-local.json), [CI Linux](../../deployment/evidence-ci.json); falta repetir con producto/ML integrados |
+| [F005](../../frontend/docs/adr/F005-contenedores-y-despliegue-privado.md) | Preparación y web separadas, datos de lectura, revisiones persistentes, acceso privado | [ensayo local](../../deployment/evidence-local.json), [CI Linux](../../deployment/evidence-ci.json); [ensayo integrado con ML](../../deployment/evidence-predictor-operations.json) |
 | [F006](../../frontend/docs/adr/F006-observabilidad-y-respaldo-local.md) | Salud, logs, métricas HTTP y respaldo/restauración implementados | [ensayo operativo](../../deployment/evidence-operations.json), [operación](../../deployment/OPERACION.md); no acredita calidad del modelo ni del viento |
 
 Se anotó la evolución en los ADRs originales sin borrar su contexto ni presentar
 alternativas antiguas como decisiones actuales. La publicación atómica conserva
 generaciones anteriores; no equivale a una base de datos transaccional multiusuario.
 
-## Qué falta después del push de Joaquín
+## Qué falta para consolidar las decisiones publicadas
 
 El punto 6 queda preparado para el sistema descriptivo. Para cerrarlo completo:
 

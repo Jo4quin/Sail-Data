@@ -1,8 +1,45 @@
 # Preparación y despliegue privado de Sail-Data
 
-Esta entrega extiende el PR #13. Empaqueta su análisis y su aplicación; no cambia
-los cálculos de viento, puestos, ganancias o maniobras. La integración del modelo
-y de los otros PR continúa en los puntos 4 y 5 de Entrega 3.
+Esta entrega extiende el PR #13 e integra el predictor publicado por Joaquín en
+el PR #17 (`28e6218`). Empaqueta el análisis, la aplicación y la preparación del
+modelo sin cambiar los cálculos de viento, puestos, ganancias o maniobras, las
+features del predictor ni sus reglas de entrenamiento/promoción.
+
+## Predictor en la entrega integrada
+
+`prepare` incluye únicamente las fuentes, los dos artefactos JSON versionados y
+el informe inicial del predictor. Instala sus dependencias fijadas al construir
+la imagen; no requiere instalar paquetes al arrancar. Los resultados privados,
+cachés y ejecuciones anteriores de `experiments/predictor` quedan excluidos.
+
+El procedimiento `frontend/scripts/reproduce.py` instala esas mismas dependencias
+en el entorno virtual local y, después del análisis de maniobras, ejecuta el
+pipeline del modelo como una verificación obligatoria. Un fallo termina con error
+y permite reintentar con `--resume`. El informe conserva la versión del modelo,
+la publicación, su hash y la cantidad de ventanas. La firma para reanudar incluye
+el código, requisitos y artefactos del predictor.
+
+La imagen `web` sirve las predicciones preparadas y el monitoreo desde el volumen
+de datos de solo lectura: `/api/predictions/:raceId` y el campo `predictor` de
+`/api/catalog`. En la aplicación aparecen **Estado del modelo** y **Evaluación
+del tramo**, según la implementación de Joaquín. No requiere un servidor Python
+de inferencia ni una API externa. El modelo publicado sigue siendo Ridge; no se
+introduce otro algoritmo ni se redefine qué significa la diferencia observada.
+
+La prueba Docker comprueba el manifiesto, la versión, la compatibilidad con la
+biblioteca y las predicciones servidas. Con el paquete real exige ventanas
+estimadas; la muestra sintética de un barco puede tener cobertura cero. La prueba
+de navegador de reproducción usa una predicción real y verifica sus metros en
+la tarjeta del replay. Estos controles comprueban integración, no precisión ni
+utilidad táctica. La evaluación con campeonatos nuevos sigue pendiente.
+
+Verificación del 23/11: el ensayo real publicó y sirvió **2.843 estimaciones en
+dos regatas**; Chrome comprobó su visualización y el estado del modelo. Pasaron
+385 pruebas Python del backend, 38 del adaptador, 6 del predictor y 28 de Node.
+El ensayo Docker sintético sobre el commit limpio `826d4a4` también pasó y tiene
+los mismos hashes de runtime. La [evidencia de integración](evidence-predictor-integration.json)
+conserva versiones, imágenes, hashes, conteos y límites; no acredita los checks
+remotos que se ejecutarán al publicar estos cambios.
 
 ## Evidencia local y remota
 
@@ -54,7 +91,8 @@ periódica no vuelve a calcular hashes de todas las sesiones ni certifica calida
 náutica.
 
 - Imagen `prepare`: Python 3.12 y Node, para ejecutar el pipeline existente desde
-  un ZIP con checksum. Sin instalación de dependencias en cada ejecución.
+  un ZIP con checksum y publicar el predictor. Sin instalación de dependencias
+  en cada ejecución.
 - Imagen `web`: Node y frontend construido, sin datos ni Python. Verifica hashes
   y contratos antes de servir; publica el catálogo, los análisis y las revisiones.
 - `compose.yaml`: arranque/paro, límites de recursos, datos de solo lectura y
@@ -196,7 +234,9 @@ interrupciones ni una migración automática entre futuros esquemas incompatible
 - `/health/live`: el proceso HTTP responde, con versión y tiempo activo.
 - `/health/ready`: catálogo/UI y archivos de las regatas disponibles presentes;
   503 si faltan o el catálogo no es válido. Cero regatas disponibles es un catálogo
-  válido que debe mostrar sus motivos. `model: not_integrated` informa el alcance.
+  válido que debe mostrar sus motivos. `predictorStatusUrl` remite a `/api/catalog`
+  para consultar versión, cobertura, fallos y estado del modelo. La salud del
+  replay no certifica precisión del predictor.
 - Al iniciar se verifican contratos y hashes de todas las sesiones y maniobras.
   El chequeo periódico comprueba disponibilidad; no vuelve a hashear todo ni
   valida la calidad del viento. Docker marca un proceso no saludable, pero no

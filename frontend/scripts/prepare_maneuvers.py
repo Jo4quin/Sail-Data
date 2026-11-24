@@ -18,6 +18,7 @@ from analyze_library import atomic_output
 from connect_library import ROOT, SOURCE_NAMES, table
 from export_silver import digest
 
+from experiments.predictor.pipeline import refresh_after_publication
 from sail_data.maneuvers import VERSION, build_maneuver_analysis
 from sail_data.pipeline import _read_control_blocks, process_race
 
@@ -179,6 +180,7 @@ def prepare_library(local, only=None):
     with atomic_output(pointer) as temporary:
         temporary.write_text(content, encoding="utf-8")
     print(f"PUBLICADOS {len(complete)} análisis de maniobras", flush=True)
+    refresh_after_publication(local, report)
     return report
 
 

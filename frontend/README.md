@@ -35,8 +35,9 @@ y construye la interfaz. Con `--browser` prueba el replay y una revisión persis
 
 Seguir esa guía desde un clon nuevo, con Python 3.12 y Node 24. No extraer el
 paquete manualmente ni ejecutar dos procedimientos sobre la misma `.local`.
-El punto 4 de Joaquín todavía requiere su publicación e integración; este arranque
-comprueba el sistema descriptivo y no afirma que ya sirva el modelo definitivo.
+El predictor publicado por Joaquín en el PR #17 ya se incorpora a este arranque: se
+preparan sus estimaciones y monitoreo, y `--browser` comprueba una ventana real
+en el replay. Ver [integración y límites](../deployment/README.md#predictor-en-la-entrega-integrada).
 
 ## Arranque del replay e histórico completo
 
@@ -83,8 +84,7 @@ Las métricas del backend son:
 
 Los puestos son por pierna, no el puesto general ni los resultados oficiales.
 Las ganancias se muestran al **final** de sus 30 segundos, sin reemplazar rivales
-faltantes. El viento no está validado contra un instrumento. El predictor sigue
-pendiente.
+faltantes. El viento no está validado contra un instrumento.
 
 La preparación sincroniza posiciones a 1 s; el viento se calcula cada segundo.
 La pantalla muestra cuadros comunes cada 5, 10, 15 o 30 s según el tamaño de la
@@ -108,6 +108,16 @@ de paso de boya con parámetros ajustables y señalamientos con respuestas.
 Entrenadores y regatistas pueden confirmar o descartar. La revisión se guarda
 localmente; cuentas compartidas y sincronización quedan para una etapa futura.
 Consultar [definiciones, persistencia y regeneración](docs/MANIOBRAS.md).
+
+## Evaluación de tramos en el replay
+
+Al publicar el análisis de la biblioteca se actualizan las estimaciones del
+modelo. En **Mis regatas → Estado del modelo** se muestran la versión activa,
+la cobertura, el error y el estado de actualización. `npm run predictor:library`
+permite repetir la actualización. En **Recorrido**, la tarjeta **Evaluación del tramo**
+compara la ganancia observada y la esperada en una ventana de 30 s de la primera
+ceñida del barco seleccionado. Consultar el [entrenamiento, la reproducción y la
+regla de actualización](../experiments/predictor/README.md).
 
 ## Verificación
 

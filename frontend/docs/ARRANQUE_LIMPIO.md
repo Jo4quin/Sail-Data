@@ -1,14 +1,15 @@
 # Reproducir Sail-Data desde un clon limpio
 
-> **Actualización 23/11/2026:** esta rama reúne la reproducción del #13 con el
-> paquete que Joaquín publicó en el #14. El flujo descriptivo está disponible.
-> El modelo/serving del punto 4 todavía está en su copia local: esta guía no lo
-> reemplaza ni presenta ese componente como verificado. El cierre de E3 requiere
-> incorporar su push y repetir la prueba sobre el commit final.
+> **Actualización 23/11/2026:** esta rama reúne reproducción, paquete de datos,
+> predictor y monitoreo del PR #17 con las correcciones operativas de #15/#16.
+> El ensayo integrado `fca3f6a` publicó 2.843 estimaciones en las dos regatas;
+> Docker y Chrome verificaron API, replay y recuperación. No acredita precisión
+> predictiva ni reemplaza la evaluación en campeonatos nuevos.
 
 Este procedimiento usa un paquete de **datos reales de entrada**, sin sesiones,
 cachés ni resultados precalculados. Prepara GPS y piernas, viento/puestos/ganancias,
-resumen por pierna y maniobras; verifica los resultados y construye la aplicación.
+resumen por pierna, maniobras y predicciones; verifica los resultados y construye
+la aplicación. Las dependencias del predictor se instalan en el entorno virtual.
 La muestra POC contiene dos regatas completas de campeonatos distintos: Melilla
 Race 6 y Irish National Optimist Championships 2026 Junior R9.
 
@@ -167,7 +168,10 @@ ruta absoluta. El informe principal solo se actualiza al volver a ejecutar
 El ensayo de esta guía con la muestra incluida, sobre el commit limpio
 `093fe297a1d480402db41807c557da707948fd9b`, está en
 [evidencia de arranque de E3](../../docs/entrega3/evidencia-arranque.md).
-Es el SHA que puede usarse como `SHA_DEL_ENSAYO` para repetir el flujo descriptivo.
+Ese SHA reproduce el ensayo descriptivo anterior. Para el flujo integrado con
+predictor usar `fca3f6aabfe6d101993d8bc4815ac624497fd985`; la
+[evidencia de integración](../../deployment/evidence-predictor-operations.json)
+distingue la prueba con contenedores del clon independiente anterior.
 El ensayo Windows anterior del #13 se conserva en
 [REPRODUCCION_VERIFICADA.md](REPRODUCCION_VERIFICADA.md); no incluye el modelo nuevo.
 
@@ -182,11 +186,10 @@ El ensayo Windows anterior del #13 se conserva en
 | Puerto 5173 ocupado al abrir | Usar `node frontend/scripts/serve.mjs --dist --port 5175` y abrir ese puerto |
 | Biblioteca no disponible o salud 503 | Revisar `SAIL_DATA_DIR`, el reporte de reproducción y los logs; seguir el [procedimiento operativo](../../deployment/OPERACION.md) antes de reemplazar archivos |
 
-El workflow `reproduction.yml` ejecuta este flujo descriptivo con entradas reales
+El workflow `reproduction.yml` ejecuta este flujo integrado con entradas reales
 en Ubuntu y Windows y conserva el informe por plataforma. Su configuración no
 equivale a una ejecución exitosa: registrar el enlace y resultado del run tras
-publicar esta rama. El modelo nuevo se incorpora al procedimiento cuando Joaquín
-publique su contrato y comandos.
+publicar esta rama. El predictor usa el contrato y comandos del PR #17.
 
 ## 5. Generar otro paquete o el histórico completo
 
@@ -234,6 +237,7 @@ No se creó ningún recurso AWS ni se subieron datos como parte de este ensayo.
 El [despliegue privado con contenedores](../../deployment/README.md) y el
 [procedimiento operativo](../../deployment/OPERACION.md) documentan el trabajo
 posterior: empaquetado, salud, persistencia, respaldo y reversión ya ensayados.
-Siguen pendientes la integración del modelo y la prueba de la versión final.
+La integración del modelo fue probada en Docker y Chrome localmente. Siguen
+pendientes los nuevos checks remotos y la elección del commit final de entrega.
 No se ofrece un servicio público multiusuario ni se acredita cloud solo por abrir
 la aplicación en el navegador local.

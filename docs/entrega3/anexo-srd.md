@@ -1,11 +1,9 @@
 # Insumos técnicos para el SRD de Entrega 3
 
-Actualización: 23/11/2026. **Documento de integración, pendiente del punto 4 de
-Joaquín.** Complementa el [SRD de E2](../../frontend/docs/SRD_ENTREGA_2.md) con el
-sistema descriptivo publicado y la operación implementada. No sustituye el SRD
-que Joaquín estaba preparando ni afirma describir su código local sin publicar.
-Al recibir su push, incorporar este contenido al SRD común y dejar una única
-referencia vigente.
+Actualización: 23/11/2026. **Anexo de integración para consolidar con el SRD de
+Joaquín.** Incluye el predictor publicado en #17 y su combinación probada con
+#15/#16. Complementa el [SRD de E2](../../frontend/docs/SRD_ENTREGA_2.md); no lo
+sobrescribe ni reemplaza las decisiones de Joaquín.
 
 ## 1. Alcance y trazabilidad
 
@@ -13,7 +11,7 @@ Sail-Data analiza regatas de Optimist retrospectivamente: prepara GPS y recorrid
 estima viento y puestos por pierna, calcula ganancia relativa y detecta candidatos
 a maniobras. El replay permite comparar barcos, resumir piernas y guardar revisión
 humana local. No determina el mérito causal de una decisión ni reemplaza resultados
-oficiales. La predicción es un componente separado, aún no integrado en esta rama.
+oficiales. La predicción es un componente separado, integrado en la preparación y el replay.
 
 La [matriz del PRD](requisitos.md) conserva once imprescindibles y siete RNF;
 el [registro de evolución](cambios-prd.md) explica las diferencias. No se aprobó
@@ -23,7 +21,8 @@ Resolver esa diferencia corresponde al punto 4 y al acuerdo de alcance del equip
 
 Las [versiones revisadas](README.md#versiones-revisadas) están repartidas entre
 `main`, `develop` y PR pendientes. Esta rama reúne #13, #14 y el trabajo operativo
-de #15/#16; no acredita la integración final con #11/#12 o el modelo nuevo.
+de #15/#16 y el predictor/replay de #17. El ensayo integrado del commit
+`fca3f6a` está registrado en [la evidencia operativa](../../deployment/evidence-predictor-operations.json).
 
 ## 2. Componentes y flujo descriptivo implementado
 
@@ -149,36 +148,40 @@ No se debe exponer el servicio a Internet con las etiquetas de revisión como si
 fueran autenticación. El acceso remoto elegido es privado, mediante SSH y túnel,
 con el puerto del host en loopback; los detalles están en [F005](../../frontend/docs/adr/F005-contenedores-y-despliegue-privado.md).
 
-## 6. ML: antecedente publicado y frontera pendiente
+## 6. Predictor publicado, serving y actualización
 
-El [PR #11](https://github.com/Jo4quin/Sail-Data/pull/11), commit `436a07e`, es el
-antecedente revisado: piloto offline de ganancia relativa futura a 30 s en primera
-ceñida, Ridge con/sin viento y referencias simples, partición por campeonatos,
-artefactos JSON y hashes. Las features se construyen desde información disponible
-al inicio; la evidencia futura de labels queda separada. El test reutilizado para
-explorar mejoras no se presenta como una evaluación final nueva.
+La implementación de Joaquín está en el [PR #17](https://github.com/Jo4quin/Sail-Data/pull/17),
+commit `28e6218`. Conserva el objetivo de ganancia relativa a 30 s en primera
+ceñida y el Ridge GPS + viento histórico. Las features causales, las reglas de
+viento, los labels y los criterios de promoción no se modifican al empaquetarlo.
 
-Joaquín confirmó que trabaja en el punto 4 y todavía debe subirlo. **No se atribuyen
-al modelo nuevo la familia, métricas, esquema, dependencias o serving del piloto.**
-El ZIP de dos regatas permite abrir el replay; no reproduce el entrenamiento sobre
-el histórico y no satisface la partición del piloto, que requiere más campeonatos.
+- [Entrenamiento y features](../../experiments/predictor/README.md): entradas
+  originales anteriores al instante, partición por campeonatos, referencias,
+  dependencias fijadas y artefactos JSON con hashes. La muestra de dos regatas
+  sirve para abrir el producto; no reproduce el entrenamiento histórico.
+- [Publicación](../../experiments/predictor/pipeline.py): inferencia batch,
+  ejecuciones versionadas y puntero `predictor/current.json` reemplazado
+  atómicamente. Los archivos por regata enlazan modelo, barco y final de ventana;
+  los hashes de fuentes y sesión determinan compatibilidad.
+- [API](../../frontend/scripts/library_api.mjs): `/api/predictions/:raceId`
+  sirve estimaciones verificadas; `/api/catalog` incluye versión, cobertura,
+  MAE por regata, última evaluación y fallos. El replay muestra observado,
+  estimado y diferencia según el contrato de Joaquín.
+- Actualización: exige al menos cinco regatas utilizables de dos campeonatos
+  nuevos posteriores. Validación selecciona la variante y regularización; el
+  candidato se activa solo si mejora el MAE por regata frente al activo y las
+  referencias. Los campeonatos evaluados quedan registrados aun si se rechaza.
+- Fallos: el pipeline conserva la publicación anterior y registra diagnóstico.
+  El servidor permite predicciones anteriores solo con fuentes/sesiones
+  compatibles. La preparación de una entrega exige que el predictor termine
+  correctamente; un fallo permite reintentar con `--resume`.
 
-Para integrar su trabajo en el SRD común, completar estas referencias a su código:
-
-| Tema | Evidencia que falta enlazar tras su push |
-| --- | --- |
-| Objetivo y alcance | Target, horizonte, tramos, población, acción/alternativas o cambio de alcance acordado |
-| Entradas y entrenamiento | Dataset accesible/checksums, features/unidades/faltantes, disponibilidad temporal, split por evento, configuración, semilla cuando corresponda, dependencias y comando |
-| Selección y evaluación | Modelo elegido y motivo, referencias, métricas por regata/evento, resultados y límites de la evaluación independiente |
-| Artefacto y compatibilidad | Versión/hash del modelo, esquema/orden de features, versión de código/datos y conducta frente a incompatibilidad |
-| Serving y consumo | Modalidad elegida por Joaquín, comando, entradas/salidas, vínculo regata/barco/instante/horizonte, consumo UI y estado sin predicción |
-| Actualización | Repetición del entrenamiento, aprobación/promoción, pareja de versiones compatibles y reversión probada |
-| Monitoreo | Disponibilidad/cobertura, errores y duración de inferencia, calidad cuando haya labels, procedimiento de revisión y recuperación |
-
-Esta tabla describe verificaciones de cierre, no endpoints implementados ni un
-contrato nuevo impuesto a su trabajo. Serving puede ser batch versionado para
-el replay; no se exige una API en vivo. Comprobar modelo ausente/incompatible,
-predicción válida y reversión cuando exista el contrato real.
+La [integración Docker](../../deployment/README.md) instala las dependencias al
+construir `prepare`. El servicio Node lee las salidas; no necesita Python ni una
+API externa en ejecución. El ensayo real sirvió 2.843 ventanas y Chrome verificó
+la tarjeta. El MAE operativo puede incluir entrenamiento: no demuestra
+rendimiento en campeonatos nuevos ni mérito causal de decisiones. Siguen pendientes
+esa evaluación, acceso reproducible al histórico y consolidación de ADR/SRD.
 
 ## 7. Operación, calidad y evidencia
 
@@ -197,29 +200,28 @@ nuevo con hashes; no es un snapshot de escrituras concurrentes. Procedimiento:
 
 | Verificación | Evidencia y límite |
 | --- | --- |
-| Despliegue local y CI Linux | [Local](../../deployment/evidence-local.json), [CI](../../deployment/evidence-ci.json); commits y plataformas explícitos, aún sin ML integrado |
+| Despliegue local y CI Linux | [Local](../../deployment/evidence-local.json), [CI](../../deployment/evidence-ci.json); ensayos previos al predictor; la [prueba integrada](../../deployment/evidence-predictor-operations.json) usa `fca3f6a` |
 | Diagnóstico y recuperación | [Ensayo operativo](../../deployment/evidence-operations.json); prueba también lectura de una revisión restaurada |
 | Escala del histórico | [99 regatas](../../deployment/evidence-history.json): 49 min 35 s, máximo observado 4,44 GiB RSS del árbol de procesos, M2 Pro/16 GiB; no representa otras máquinas ni entrenamiento |
 | Cobertura de análisis | 89 regatas con análisis y diez GPS con motivo, verificadas; no se eliminan fallos de cobertura para mejorar el reporte |
 | Viento | [Auditoría](no-funcionales.md) y [12 casos](revision-viento.md); sin violaciones de invariantes básicas, pero sin medición independiente de error angular |
 | Etiquetas de Melilla | 101.877 filas sincronizadas coinciden con la secuencia revisada; caso conocido de desarrollo, no generalización ni validación instrumental |
-| Arranque | [Clon independiente y repetición](evidencia-arranque.md), paquete incluido y prueba real; falta el producto integrado con ML |
+| Arranque | [Clon independiente y repetición](evidencia-arranque.md), paquete incluido y prueba real; el ensayo con ML se registra por separado |
 
-Julia no dispone de mediciones independientes de viento; se prepara revisión con
-Joaquín. Los conteos, dispersión y antigüedad permiten inspeccionar respaldo, pero
+La revisión técnica de los 12 casos de viento está hecha; falta contrastar los
+pasos de Melilla Race 4 con la fuente y una medición independiente de dirección. Los conteos, dispersión y antigüedad permiten inspeccionar respaldo, pero
 no son probabilidades de acierto calibradas. Calidad/confianza de viento, detección
 de maniobras y generalización del modelo requieren su validación específica.
 
 ## 8. Consolidación y cierre del punto 7
 
-Julia prepara arranque, evidencia y este insumo documental; Joaquín publica el
-punto 4 y sus decisiones. Ambos revisan el alcance y los ejemplos náuticos.
-Una vez disponible su push:
+Joaquín publicó la implementación de #17; Julia integra empaquetado, operación,
+arranque y evidencia. Ambos deben consolidar el alcance y el documento final:
 
 1. Comparar lo que cambió en arranque/ADRs/SRD y reutilizarlo antes de integrar
    este anexo. Resolver diferencias explícitamente, sin reemplazar sus razones.
-2. Completar la sección ML con sus comandos y evidencia reales; actualizar
-   monitoreo y pruebas según la modalidad elegida.
+2. Consolidar esta sección ML con el SRD y los ADRs de Joaquín, conservando
+   sus motivos y los límites de evaluación.
 3. Fijar un único commit con código, paquete, configuración y documentación;
    ejecutar arranque completo y pruebas de operación/ML en ese commit.
 4. Enlazar el run y sus artefactos, acceso al dataset necesario y limitaciones.

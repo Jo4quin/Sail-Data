@@ -57,14 +57,23 @@ test('aborted responses are counted once and arbitrary URLs cannot grow metric c
   assert.equal(ops.snapshot().byRoute.length, 2);
   assert.equal(ops.snapshot().requests.inFlight, 0);
   assert.equal(ops.snapshot().requests.completed, 1001);
+  for (let i = 0; i < 1000; i++) {
+    const res = response();
+    ops.observe({ method: 'GET', url: `/api/predictions/id-${i}?generation=${i}` }, res);
+    res.end();
+  }
+  const predictions = ops.snapshot().byRoute.filter(row => row.route === '/api/predictions/:id');
+  assert.equal(predictions.length, 1);
+  assert.equal(predictions[0].count, 1000);
+  assert.equal(ops.snapshot().byRoute.length, 3);
 });
 
-test('metrics are read-only, contain no fake model and restart counters with each process', () => {
+test('metrics are read-only, link predictor status and restart counters with each process', () => {
   const ops = createObservability({ write() {} });
   assert.equal(ops.metrics({}, response(), '/something'), false);
   const get = response();
   ops.metrics({ method: 'GET' }, get, '/health/metrics');
-  assert.equal(JSON.parse(get.body).model, 'not_integrated');
+  assert.equal(JSON.parse(get.body).predictorStatusUrl, '/api/catalog');
   assert.equal(JSON.parse(get.body).requests.completed, 0);
   const put = response();
   ops.metrics({ method: 'PUT' }, put, '/health/metrics');

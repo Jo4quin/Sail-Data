@@ -30,6 +30,9 @@ def source_hashes():
         *(ROOT / "frontend/config").glob("*.json"),
         ROOT / "frontend/playwright.reproduction.config.mjs",
         ROOT / "frontend/tests/reproduction.e2e.mjs",
+        *(ROOT / "experiments/predictor").glob("*.py"),
+        ROOT / "experiments/predictor/requirements.txt",
+        *(ROOT / "experiments/predictor/results").glob("*.json"),
     ]
     return {
         str(p.relative_to(ROOT)).replace("\\", "/"): digest(p) for p in sorted(paths)
@@ -112,6 +115,8 @@ def reproduce(args):
                 "install",
                 "-r",
                 ROOT / "requirements-dev.txt",
+                "-r",
+                ROOT / "experiments/predictor/requirements.txt",
             ]
         )
         npm = shutil.which("npm.cmd" if os.name == "nt" else "npm")
@@ -166,6 +171,10 @@ def reproduce(args):
             "No se obtuvo el análisis esperado; revisar el reporte y reintentar con --resume"
         )
     stage("maneuvers", [py, scripts / "prepare_maneuvers.py", "--output", output])
+    # Automatic refresh tolerates failure to keep existing replay data usable.
+    # A complete release must instead fail visibly and allow a retry via --resume.
+    run([py, "-m", "experiments.predictor.pipeline", "--library", output])
+    predictor = json.loads((output / "predictor/current.json").read_bytes())
     # Always repeat integrity checks, even when resuming a completed run.
     run(
         [
@@ -206,6 +215,14 @@ def reproduce(args):
         ),
         stages=progress["completed"],
         browser_verified=args.browser,
+        predictor=dict(
+            modelId=predictor["modelId"],
+            run=predictor["run"],
+            decision=predictor["review"],
+            races=len(predictor["races"]),
+            windows=sum(r["windows"] for r in predictor["races"].values()),
+            manifestSha256=digest(output / "predictor/current.json"),
+        ),
         counts={
             s: sum(r["status"] == s for r in catalog["races"])
             for s in ("analysis_ready", "gps_ready", "unavailable")
