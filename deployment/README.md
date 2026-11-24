@@ -33,6 +33,14 @@ de navegador de reproducción usa una predicción real y verifica sus metros en
 la tarjeta del replay. Estos controles comprueban integración, no precisión ni
 utilidad táctica. La evaluación con campeonatos nuevos sigue pendiente.
 
+Verificación del 23/11: el ensayo real publicó y sirvió **2.843 estimaciones en
+dos regatas**; Chrome comprobó su visualización y el estado del modelo. Pasaron
+385 pruebas Python del backend, 38 del adaptador, 6 del predictor y 28 de Node.
+El ensayo Docker sintético sobre el commit limpio `826d4a4` también pasó y tiene
+los mismos hashes de runtime. La [evidencia de integración](evidence-predictor-integration.json)
+conserva versiones, imágenes, hashes, conteos y límites; no acredita los checks
+remotos que se ejecutarán al publicar estos cambios.
+
 ## Evidencia local y remota
 
 El commit `202830c21f1bd1e4d80b7ba40d23fb2bc74e4524`, limpio, pasó el circuito
