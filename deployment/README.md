@@ -7,8 +7,8 @@ features del predictor ni sus reglas de entrenamiento/promoción.
 
 ## Predictor en la entrega integrada
 
-`prepare` incluye únicamente las fuentes, los dos artefactos JSON versionados y
-el informe inicial del predictor. Instala sus dependencias fijadas al construir
+`prepare` incluye las fuentes, el modelo inicial de gradient boosting con su
+informe y los artefactos históricos de Ridge. Instala sus dependencias fijadas al construir
 la imagen; no requiere instalar paquetes al arrancar. Los resultados privados,
 cachés y ejecuciones anteriores de `experiments/predictor` quedan excluidos.
 
@@ -22,9 +22,11 @@ el código, requisitos y artefactos del predictor.
 La imagen `web` sirve las predicciones preparadas y el monitoreo desde el volumen
 de datos de solo lectura: `/api/predictions/:raceId` y el campo `predictor` de
 `/api/catalog`. En la aplicación aparecen **Estado del modelo** y **Evaluación
-del tramo**, según la implementación de Joaquín. No requiere un servidor Python
-de inferencia ni una API externa. El modelo publicado sigue siendo Ridge; no se
-introduce otro algoritmo ni se redefine qué significa la diferencia observada.
+del tramo**, según la implementación de Joaquín. La imagen sirve predicciones
+precalculadas sin un servidor Python de inferencia ni una API externa. Para
+actualizar una biblioteca preparada, regenerar la publicación del predictor
+con la imagen actualizada o con `npm run predictor:library` desde `frontend/`.
+El comando usa los datos de entrada y las sesiones ya calculadas.
 
 La prueba Docker comprueba el manifiesto, la versión, la compatibilidad con la
 biblioteca y las predicciones servidas. Con el paquete real exige ventanas

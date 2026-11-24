@@ -130,9 +130,12 @@ Consultar [definiciones, persistencia y regeneración](docs/MANIOBRAS.md).
 ## Evaluación de tramos en el replay
 
 Al publicar el análisis de la biblioteca se actualizan las estimaciones del
-modelo. En **Mis regatas → Estado del modelo** se muestran la versión activa,
-la cobertura, el error y el estado de actualización. `npm run predictor:library`
-permite repetir la actualización. En **Recorrido**, la tarjeta **Evaluación del tramo**
+modelo activo. El modelo inicial es gradient boosting con GPS y viento. En una biblioteca ya
+analizada, correr `npm run predictor:library` regenera las predicciones sin
+volver a ingestar el GPS ni recalcular las métricas de la regata.
+En **Mis regatas → Estado del modelo** se muestran el nombre y la versión
+activos, la cobertura, el error y el estado de actualización.
+En **Recorrido**, la tarjeta **Evaluación del tramo**
 compara la ganancia observada y la esperada en una ventana de 30 s de la primera
 ceñida del barco seleccionado. Consultar el [entrenamiento, la reproducción y la
 regla de actualización](../experiments/predictor/README.md).

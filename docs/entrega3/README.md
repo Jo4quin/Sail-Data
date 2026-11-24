@@ -130,16 +130,13 @@ batch actuales aportan trazabilidad, pero no cubren todo ese circuito.
 
 ## 4. Pipeline reproducible de ML, actualización y serving
 
-**Estado: piloto offline publicado; modelo de árboles por ubicar; serving pendiente.**
+**Estado: gradient boosting integrado al replay. La evaluación con campeonatos nuevos sigue pendiente.**
 
 - [x] Revisar el #11: features desde GPS previo, partición por campeonatos,
   entrenamiento, evaluación, modelos JSON, dependencias y hashes.
 - [x] Ejecutar sus 375 pruebas y verificar los hashes de los dos modelos JSON.
-- [x] Buscar el modelo de árboles en todas las ramas remotas disponibles: no se
-  encontró una implementación o artefacto identificable en esta revisión.
-- [ ] Pedir a Joaquín la rama/commit y los resultados del modelo de árboles si
-  aún está local. No reemplazarlo ni seleccionar otro modelo en su nombre.
-- [ ] Fijar el modelo candidato, su objetivo, alcance, features, semilla cuando
+- [x] Versionar el modelo de árboles evaluado y su informe histórico.
+- [x] Fijar el modelo candidato, su objetivo, alcance, features, semilla cuando
   corresponda, partición, dependencias y comparación de referencia.
 - [ ] Cubrir la entrada de acción y comparación de alternativas del PRD 3.5,
   o registrar expresamente un cambio de alcance acordado. Comparar predicciones
@@ -149,10 +146,16 @@ batch actuales aportan trazabilidad, pero no cubren todo ese circuito.
 - [ ] Repetir entrenamiento con la misma configuración y verificar predicciones,
   métricas y artefactos según el criterio de reproducibilidad documentado.
 - [ ] Definir aprobación/promoción, registro de versiones y reversión del modelo.
-- [ ] Implementar inferencia y su consumo por la aplicación, con pruebas de
+- [x] Implementar inferencia y su consumo por la aplicación, con pruebas de
   contrato, faltantes y compatibilidad entre features y modelo.
 - [ ] Conservar una evaluación final nueva si el test histórico ya se utilizó
   para elegir mejoras. La reevaluación publicada se declara exploratoria.
+
+El modelo inicial con GPS y viento obtuvo 3,154 m de error medio absoluto por
+regata en el test histórico. La publicación reutiliza las fuentes y sesiones
+existentes y regenera las predicciones. Antes de reutilizar una publicación
+verifica todos los archivos y vuelve a generarlos si faltan o si no coinciden
+sus hashes. [Resultados históricos](../../experiments/predictor/results/README.md#gradient-boosting-con-gps-y-viento)
 
 Un pipeline reproducible permite a otra persona obtener el modelo y su evaluación
 partiendo de entradas y versiones identificadas; no basta con entregar un archivo

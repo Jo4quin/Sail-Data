@@ -38,3 +38,22 @@ Entre las dos variantes Ridge, validación eligió GPS + viento (`alpha=100`). E
 - Quedaron versionados el [informe completo](report.json), el [modelo GPS](gps_model.json) y el [modelo GPS + viento](gps_wind_model.json). Los ejemplos y las predicciones individuales se conservan en la salida local, con hashes en el informe.
 
 Los comandos, supuestos y límites están en el [protocolo del experimento](../README.md).
+
+## Gradient boosting con GPS y viento
+
+Entrenado con los mismos 85.700 ejemplos de Ridge y los parámetros fijados en
+la comparación exploratoria. Se comprobó que las 33.613 predicciones de test
+del [modelo JSON](gradient_boosting_model.json) coinciden con las de scikit-learn.
+
+| Método | Validación, MAE por regata (m) | Test, MAE por regata (m) |
+| --- | ---: | ---: |
+| Gradient boosting con GPS y viento | 3,194 | 3,154 |
+| VMG relativa atenuada | 3,221 | 3,200 |
+| Ridge con GPS y viento | 3,313 | 3,308 |
+
+El conjunto de árboles redujo el MAE de Ridge un 4,63 % y el de la VMG
+atenuada un 1,43 %. Mejoró en 19 de 19 regatas frente a Ridge y en 17 de 19
+frente a VMG. El [informe del modelo inicial](gradient_boosting_report.json)
+enlaza el artefacto con el informe histórico y conserva las métricas por regata.
+Se usa como modelo inicial del replay y queda pendiente confirmarlo con
+campeonatos nuevos.

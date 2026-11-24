@@ -217,6 +217,7 @@ def reproduce(args):
         browser_verified=args.browser,
         predictor=dict(
             modelId=predictor["modelId"],
+            modelName=predictor["modelName"],
             run=predictor["run"],
             decision=predictor["review"],
             races=len(predictor["races"]),

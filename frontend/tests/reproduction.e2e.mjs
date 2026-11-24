@@ -8,6 +8,7 @@ test('prepared predictions reach the real replay and model monitor',async({page,
   const catalog=await (await request.get('/api/catalog')).json();
   expect(catalog.predictor?.current).toBe(true);
   expect(catalog.predictor?.failedAt).toBeNull();
+  expect(catalog.predictor?.modelName).toBe('gradient_boosting');
   const entry=catalog.races.find(r=>catalog.predictor.races[r.id]?.predicted>0);
   expect(entry,'Real reproduction must include at least one predicted window').toBeTruthy();
   const response=await request.get(`/api/races/${entry.id}?generation=${catalog.generation}`);
@@ -28,6 +29,7 @@ test('prepared predictions reach the real replay and model monitor',async({page,
   await page.goto('/');
   await page.getByText('Estado del modelo',{exact:false}).click();
   await expect(page.locator('.predictor-status')).toContainText(catalog.predictor.modelId.slice(0,12));
+  await expect(page.locator('.predictor-status')).toContainText('Gradient boosting con GPS y viento');
   await page.locator(`[data-race="${entry.id}"]`).click();
   await page.locator(`#boat-list [data-boat="${selected.boat.id}"]`).click();
   await page.locator('#timeline').fill(String(selected.time));

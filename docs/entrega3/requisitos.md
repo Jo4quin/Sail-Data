@@ -12,8 +12,8 @@ Versiones y tareas: [seguimiento de los siete puntos](README.md).
 El [registro de evolución y justificaciones](cambios-prd.md) completa el punto 1.
 Los requisitos originales se mantienen: una fila pendiente describe trabajo por
 hacer, no un recorte aprobado. Los motivos de diseño proceden de los ADRs y las
-ramas identificadas en la auditoría; las razones del modelo de árboles quedan
-pendientes de verificar cuando se publique.
+ramas identificadas en la auditoría y del
+[informe histórico del modelo de árboles](../../experiments/predictor/results/README.md#gradient-boosting-con-gps-y-viento).
 
 ## Imprescindibles (PRD, página 2)
 
@@ -29,7 +29,7 @@ Los IDs RF01–RF11 son identificadores de esta auditoría, no numeración del o
 | RF06 | Costo de cada maniobra | #10: velocidades, recuperación y cambio relativo; definición documentada en `MANIOBRAS.md` | Acordar qué indicador satisface «costo», validar y conservar abstenciones; no atribuir causalidad automáticamente |
 | RF07 | Ventanas de ganancia/pérdida | Backend integrado, rivales fijos, horizonte del replay de 30 s; verificadas 19.484 ganancias en la muestra | Revisión de dominio, alcance explícito; no es puesto general ni efecto causal |
 | RF08 | Dirección del viento con confianza | Estimador separado, INS/AVG, fuente/soporte/antigüedad; verificadas 747 salidas del backend | Validación de dirección y definición/evaluación de la medida de confianza. Soporte y edad no demuestran exactitud física |
-| RF09 | Predictor que use viento como estado | #11: Ridge GPS y GPS+viento, referencia VMG; entrenamiento offline | Ubicar árboles, acordar modelo/alcance, integrar inferencia. PRD 3.5 también pide estado+acción y comparación de acciones, ausentes del piloto |
+| RF09 | Predictor que use viento como estado | Gradient boosting con GPS y viento, publicación batch y replay. [Evaluación histórica](../../experiments/predictor/results/README.md#gradient-boosting-con-gps-y-viento) | Evaluar con campeonatos nuevos. PRD 3.5 también pide estado+acción y comparación de acciones |
 | RF10 | Evaluación sobre regatas completas no usadas al entrenar | Split por campeonatos. #11 declara exploratoria la reevaluación del test histórico | Nueva evaluación independiente si se usaron esos resultados para elegir cambios; registrar resultado aunque sea negativo |
 | RF11 | Recorrido verde-rojo y detalle de eventos | Replay integrado; #10/#12 amplían detalles y debrief | Integrar cambios y mostrar predicción cuando esté disponible, con versión y contexto |
 

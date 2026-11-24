@@ -14,6 +14,7 @@ from itertools import chain
 from pathlib import Path
 from uuid import uuid4
 
+from experiments.predictor.boosting import BOOSTING_NAME
 from experiments.predictor.run import (
     ROOT,
     digest,
@@ -28,18 +29,25 @@ from experiments.predictor.run import (
 MIN_NEW_RACES = 5
 MIN_NEW_EVENTS = 2
 RESULTS = Path(__file__).with_name("results")
+SEED_REPORT = "gradient_boosting_report.json"
+SEED_MODEL = BOOSTING_NAME + "_model.json"
 
 
 def initial_state():
-    report = json.loads((RESULTS / "report.json").read_bytes())
-    model_name = report["selected_by_validation"] + "_model.json"
-    model_path = RESULTS / model_name
-    model_id = digest(model_path)
-    if model_id != report["artifact_sha256"][model_name]:
+    # Existing Windows checkouts can retain CRLF from before Git pinned LF.
+    historical_bytes = (RESULTS / "report.json").read_bytes().replace(b"\r\n", b"\n")
+    seed_report = json.loads((RESULTS / SEED_REPORT).read_bytes())
+    model_bytes = (RESULTS / SEED_MODEL).read_bytes().replace(b"\r\n", b"\n")
+    model_id = hashlib.sha256(model_bytes).hexdigest()
+    if (
+        model_id != seed_report["artifact_sha256"][SEED_MODEL]
+        or hashlib.sha256(historical_bytes).hexdigest()
+        != seed_report["reference_report_sha256"]
+    ):
         raise ValueError(
             "El artefacto del predictor inicial no coincide con su informe"
         )
-    provenance = report["provenance"]
+    provenance = json.loads(historical_bytes)["provenance"]
     last_ms = max(
         race["axis"]["available_at_ms"]
         for race in provenance["races"].values()
@@ -47,7 +55,9 @@ def initial_state():
     )
     return dict(
         modelId=model_id,
-        model=json.loads(model_path.read_bytes()),
+        seedModelId=model_id,
+        modelName=BOOSTING_NAME,
+        model=json.loads(model_bytes),
         seenEvents=sorted(chain.from_iterable(provenance["split"].values())),
         lastDate=datetime.fromtimestamp(last_ms / 1000, UTC).date().isoformat(),
     )
@@ -128,7 +138,9 @@ def review_candidate(records, entries, groups, state, output):
     if promoted:
         model_path = output / (selected + "_model.json")
         state.update(
-            modelId=digest(model_path), model=json.loads(model_path.read_bytes())
+            modelId=digest(model_path),
+            modelName=selected,
+            model=json.loads(model_path.read_bytes()),
         )
     return state, {
         "decision": "promoted" if promoted else "retained",
@@ -187,6 +199,7 @@ def monitoring(entries, provenance, races, state, review, updated_at):
         )
     return dict(
         schemaVersion=1,
+        modelName=state["modelName"],
         updatedAt=updated_at,
         decision=review["decision"],
         lastEvaluation=last_evaluation,
@@ -269,28 +282,49 @@ def refresh_snapshot(local, snapshot):
     entries = [r for r in catalog["races"] if r["status"] == "analysis_ready"]
     directory = local / "predictor"
     pointer = directory / "current.json"
-    state = json.loads(pointer.read_bytes()) if pointer.exists() else initial_state()
     code = {
         p.relative_to(ROOT).as_posix(): digest(p)
         for p in sorted(
             [
                 *Path(__file__).parent.glob("*.py"),
                 Path(__file__).with_name("requirements.txt"),
+                *(RESULTS / name for name in ("report.json", SEED_REPORT, SEED_MODEL)),
                 *(ROOT / "sail_data").glob("*.py"),
             ]
         )
     }
+    seed = initial_state()
+    state = json.loads(pointer.read_bytes()) if pointer.exists() else seed
+    needs_seed = state.get("seedModelId") != seed["seedModelId"]
+    if needs_seed:
+        state = {
+            **state,
+            **seed,
+            "seenEvents": sorted(set(state["seenEvents"]).union(seed["seenEvents"])),
+            "lastDate": max(state["lastDate"], seed["lastDate"]),
+        }
     recipe = hashlib.sha256(json.dumps(code, sort_keys=True).encode()).hexdigest()
     if not entries:
         raise ValueError("La biblioteca necesita al menos una regata con análisis")
     sources = report["source_sha256"]
     sessions = {r["id"]: report["races"][r["id"]]["session_sha256"] for r in entries}
     if (
-        state.get("recipe") == recipe
+        not needs_seed
+        and state.get("recipe") == recipe
         and state.get("sourceHashes") == sources
         and state.get("sessionHashes") == sessions
     ):
-        return state
+        run_directory = directory / "runs" / state["run"]
+        try:
+            if all(
+                digest(run_directory / f"{race_id}.predictions.json")
+                == artifact["sha256"]
+                for race_id, artifact in state["races"].items()
+            ):
+                return state
+        except OSError:
+            # Regenerate the publication if an artifact is missing or unreadable.
+            pass
 
     run_id = uuid4().hex
     output = directory / "runs" / run_id
