@@ -1,0 +1,5 @@
+# The container entrypoint must also work from Windows checkouts.
+/Dockerfile text eol=lf
+/.dockerignore text eol=lf
+/compose.yaml text eol=lf
+/deployment/*.sh text eol=lf

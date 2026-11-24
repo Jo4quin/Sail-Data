@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { validateCatalog, loadCatalog, loadCatalogRace } from '../src/session.js';
 import { groupCatalog } from '../src/catalog.js';
 import { libraryApi } from '../scripts/library_api.mjs';
@@ -58,4 +59,52 @@ test('library API serves only listed ready sessions from the current generation'
   for(const id of ['excluded','unlisted','%2E%2E%2Freport'])assert.equal((await request(`/api/races/${id}`)).code,404);
   assert.equal((await request('/api/races/a','HEAD')).body,undefined);
   assert.equal((await request('/api/session')).handled,false);
+  const evidence=JSON.stringify({version:'maneuvers-1',raceId:'a',events:[]});
+  await writeFile(join(dir,'library','123','a.maneuvers.json'),evidence);
+  await writeFile(join(dir,'library','123','report.json'),JSON.stringify({races:{a:{maneuver_sha256:createHash('sha256').update(evidence).digest('hex')}}}));
+  assert.equal((await request('/api/maneuvers/a?generation=123')).body,evidence);
+  assert.equal((await request('/api/maneuvers/a?generation=456')).code,409);
+  assert.equal((await request('/api/maneuvers/excluded')).code,404);
+  await writeFile(join(dir,'library','123','a.maneuvers.json'),evidence+' ');
+  assert.equal((await request('/api/maneuvers/a')).code,500);
+});
+
+test('predictor status reports the latest failure and compatible races still serve estimates',async t=>{
+  const dir=await mkdtemp(join(tmpdir(),'sail-predictor-'));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  const generation=join(dir,'library','123');
+  const run='a'.repeat(32),modelId='b'.repeat(64);
+  const predictor=join(dir,'predictor'),output=join(predictor,'runs',run);
+  await mkdir(generation,{recursive:true});
+  await mkdir(output,{recursive:true});
+  const c=catalog();
+  c.races[0].status='analysis_ready';
+  const raceContent=JSON.stringify(session('a')),predictions='{"schemaVersion":1}';
+  const digest=value=>createHash('sha256').update(value).digest('hex');
+  const sessionSha256=digest(raceContent);
+  const sourceHashes={'telemetry.csv.gz':'input'};
+  await writeFile(join(dir,'catalog.json'),JSON.stringify(c));
+  await writeFile(join(generation,'a.json'),raceContent);
+  const evidence={source_sha256:sourceHashes,races:{a:{session_sha256:sessionSha256}}};
+  await writeFile(join(generation,'report.json'),JSON.stringify(evidence));
+  await writeFile(join(output,'a.predictions.json'),predictions);
+  await writeFile(join(predictor,'current.json'),JSON.stringify({
+    generation:'122',run,modelId,sourceHashes,sessionHashes:{a:sessionSha256},
+    races:{a:{sessionSha256,sha256:digest(predictions)}},monitor:{decision:'retained'},
+  }));
+  await writeFile(join(predictor,'last-failure.json'),JSON.stringify({at:'2026-11-22T15:00:00Z',error:'local diagnostic'}));
+  const api=libraryApi(dir);
+  const get=async path=>{
+    const res={};
+    await api({method:'GET'},{writeHead(code,headers){Object.assign(res,{code,headers});},end(body){res.body=body?.toString();}},new URL(path,'http://local'));
+    return res;
+  };
+  const status=JSON.parse((await get('/api/catalog')).body).predictor;
+  assert.deepEqual(status,{schemaVersion:1,decision:'retained',modelId,current:true,failedAt:'2026-11-22T15:00:00Z'});
+  assert.equal((await get('/api/races/a')).headers['X-Sail-Predictions'],'1');
+  assert.equal((await get('/api/predictions/a')).body,predictions);
+  evidence.source_sha256={'telemetry.csv.gz':'changed'};
+  await writeFile(join(generation,'report.json'),JSON.stringify(evidence));
+  assert.equal((await get('/api/predictions/a')).code,404);
+  assert.equal(JSON.parse((await get('/api/catalog')).body).predictor.current,false);
 });

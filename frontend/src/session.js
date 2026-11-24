@@ -1,4 +1,5 @@
 import { validateSession } from './domain.js';
+import { validatePredictions } from './predictions.js';
 
 export function validateCatalog(input) {
   if (input?.schemaVersion!==1 || !/^\d{1,30}$/.test(input.generation) || !Array.isArray(input.races) || !input.races.length || input.races.length>1000) throw new Error('El catálogo de regatas no es válido.');
@@ -14,7 +15,7 @@ export function validateCatalog(input) {
   });
   if (input.exclusions?.some(e=>ids.has(e.id))) throw new Error('El catálogo incluye una regata excluida.');
   if (input.activeRaceCount!==races.length || input.eventCount!==new Set(races.map(r=>r.eventId)).size) throw new Error('Los conteos del catálogo no coinciden.');
-  return {generation:input.generation,races,sourceRaceCount:input.sourceRaceCount,activeRaceCount:races.length,eventCount:input.eventCount,defaultRaceId:races.some(r=>r.id===input.defaultRaceId&&r.status!=='unavailable')?input.defaultRaceId:races.find(r=>r.status!=='unavailable')?.id??null};
+  return {generation:input.generation,races,sourceRaceCount:input.sourceRaceCount,activeRaceCount:races.length,eventCount:input.eventCount,defaultRaceId:races.some(r=>r.id===input.defaultRaceId&&r.status!=='unavailable')?input.defaultRaceId:races.find(r=>r.status!=='unavailable')?.id??null,predictor:input.predictor?.schemaVersion===1?input.predictor:null};
 }
 
 export async function loadCatalog(fetcher=fetch) {
@@ -34,6 +35,12 @@ export async function loadCatalogRace(catalog,id,fetcher=fetch) {
   if (session.races.length!==1 || session.races[0].id!==id || session.races[0].source.kind!=='local') throw new Error('La sesión no corresponde a la regata seleccionada.');
   const version=session.races[0].analysis?.version;
   if ((entry.status==='analysis_ready' && version!=='backend-fleet-30s-v1') || (entry.status==='gps_ready' && version!=='gps-prepared-v1')) throw new Error('Las métricas no coinciden con el estado del catálogo.');
+  if (version==='backend-fleet-30s-v1' && response.headers?.get('X-Sail-Predictions')==='1') {
+    try {
+      const predictionResponse=await fetcher(`./api/predictions/${encodeURIComponent(id)}?generation=${encodeURIComponent(catalog.generation)}`,{cache:'no-store'});
+      if (predictionResponse.ok) session.races[0].predictions=validatePredictions(await predictionResponse.json(),session.races[0]);
+    } catch { /* The observed metrics are available independently. */ }
+  }
   return session;
 }
 

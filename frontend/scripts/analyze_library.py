@@ -22,7 +22,9 @@ from backend_replay import build_replay
 from connect_library import EXCLUDED_RACE, ROOT, SOURCE_NAMES, catalog_entry, table
 from export_silver import MAX_SESSION_BYTES, digest, utc_string
 
+from experiments.predictor.pipeline import refresh_after_publication
 from sail_data.course_geometry import build_control_tracks, resolve_control_identities
+from sail_data.leg_summary import build_leg_summary
 from sail_data.pipeline import _read_control_blocks, process_race, synchronize_fleet
 
 
@@ -30,7 +32,7 @@ from sail_data.pipeline import _read_control_blocks, process_race, synchronize_f
 def atomic_output(path):
     """Replace a cache entry without modifying any published hardlink to it."""
     with NamedTemporaryFile(
-        dir=path.parent, prefix=f".{path.name}.", suffix=".partial", delete=False
+        dir=path.parent, prefix=".tmp-", suffix=".partial", delete=False
     ) as stream:
         temporary = Path(stream.name)
     try:
@@ -77,6 +79,9 @@ def prepare_analysis(job):
     directory.mkdir(parents=True, exist_ok=True)
     prepared, excluded, preparation = process_race(
         raw, meta, route, passes, control_positions=controls
+    )
+    leg_summary = build_leg_summary(
+        prepared, meta=meta, boats=boats, route=route, passings=passes
     )
     del raw
     if len({b["class_id"] for b in boats}) != 1:
@@ -143,6 +148,7 @@ def prepare_analysis(job):
     replay["analysis"]["reference"] = reference
     race = dict(
         **replay,
+        legSummary=leg_summary,
         id=meta["race_id"],
         eventId=meta["event_id"],
         name=meta["race_name"],
@@ -337,8 +343,17 @@ def analyze_library(local, config_path, workers=2, only=None):
             entries[id] = result["entry"]
             report["races"][id] = {**report["races"].get(id, {}), **result}
             os.link(cache / id / "session.json", directory / f"{id}.json")
+            # Recomputed wind/positions invalidate maneuver evidence for this race.
+            for key in list(report["races"][id]):
+                if key.startswith("maneuver_"):
+                    del report["races"][id][key]
         elif entry["status"] != "unavailable":
             os.link(old_dir / f"{id}.json", directory / f"{id}.json")
+            evidence = old_dir / f"{id}.maneuvers.json"
+            if evidence.exists():
+                if digest(evidence) != report["races"][id].get("maneuver_sha256"):
+                    raise ValueError("El análisis de maniobras fue alterado")
+                os.link(evidence, directory / evidence.name)
         if id in errors:
             entries[id]["reason"] = errors[id]
             report["races"].setdefault(id, {})["analysis_error"] = errors[id]
@@ -366,6 +381,7 @@ def analyze_library(local, config_path, workers=2, only=None):
     temporary.write_text(content, encoding="utf-8")
     temporary.replace(pointer)
     print(f"ANÁLISIS PUBLICADO: {dict(counts)}; pendientes: {errors}", flush=True)
+    refresh_after_publication(local, report)
     return report
 
 

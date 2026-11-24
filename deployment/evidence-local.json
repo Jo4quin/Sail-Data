@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-21",
+  "testedCommit": "202830c21f1bd1e4d80b7ba40d23fb2bc74e4524",
+  "workingTreeWasClean": true,
+  "basePR": 13,
+  "baseCommit": "ca84dfd5627ccbb553df606d3ce3e3783c2f79ba",
+  "environment": "Docker Desktop 4.40.0 / Engine 28.0.4, Linux arm64 en macOS",
+  "inputKind": "real_bundle",
+  "bundleSha256": "e9b0f777f3f89f3ae6f211a0d803b63035456a087ec91270ec1ffd4f0523e40c",
+  "result": "passed",
+  "images": {
+    "prepare": "sha256:ed7ac60b9bdf230e3b3f633030a31da432515ec546645daac7172bb1ddcb36b8",
+    "web": "sha256:cb3a58c7c7d5ea6cfb8d691631dd655c159d3bad33c18195bca4cc32d64dcb38"
+  },
+  "imageTags": {
+    "prepare": "sail-data-prepare:202830c21f1bd1e4d80b7ba40d23fb2bc74e4524",
+    "web": "sail-data-web:202830c21f1bd1e4d80b7ba40d23fb2bc74e4524"
+  },
+  "runtime": {
+    "node": "v24.22.3",
+    "platform": "Linux-6.10.14-linuxkit-aarch64-with-glibc2.36",
+    "python": "3.12.16"
+  },
+  "counts": {
+    "analysis_ready": 2,
+    "gps_ready": 0,
+    "unavailable": 0
+  },
+  "stages": {
+    "extract": {
+      "seconds": 0
+    },
+    "fleet_analysis": {
+      "seconds": 49.83
+    },
+    "gps_and_legs": {
+      "seconds": 6.83
+    },
+    "maneuvers": {
+      "seconds": 9.97
+    }
+  },
+  "artifacts": {
+    "6258aa40-7b55-013f-6a2f-04421a259aad.json": "569cf7d0caed0249aff5f1783820577d588fe143750b7b8c1b4dfbc7147b29fe",
+    "6258aa40-7b55-013f-6a2f-04421a259aad.maneuvers.json": "05a6d28e3db99fe7184f12e4e8836ed7d9fe60d366d7a6547f1118c260512de5",
+    "d336b280-786c-013f-5e61-04421a259aad.json": "08a72dce773724289c8ab92dbe279f1ccf889d60a8d7dd3b3ec69e29e9d93414",
+    "d336b280-786c-013f-5e61-04421a259aad.maneuvers.json": "3cf5a1b367a1d9a5a6018f0d4393e1584a4135fc9004eed52a3a9130095fc87c"
+  },
+  "readiness": {
+    "status": "ok",
+    "release": "202830c21f1bd1e4d80b7ba40d23fb2bc74e4524",
+    "uptimeSeconds": 5,
+    "generation": "1795278306349755380",
+    "races": 2,
+    "availableRaces": 2,
+    "model": "not_integrated"
+  },
+  "checks": [
+    "prepared_from_checksummed_inputs",
+    "ui_catalog_sessions_maneuvers_and_health",
+    "reviews_survive_container_replacement_and_reject_foreign_origin",
+    "analysis_volume_is_read_only",
+    "readiness_detects_broken_catalog_and_recovers",
+    "invalid_release_rejected_and_previous_pair_restored",
+    "runtime_image_excludes_datasets_git_and_dependencies"
+  ],
+  "browser": {
+    "result": "passed",
+    "release": {
+      "status": "ok",
+      "release": "202830c21f1bd1e4d80b7ba40d23fb2bc74e4524",
+      "uptimeSeconds": 52,
+      "generation": "1795278306349755380",
+      "races": 2,
+      "availableRaces": 2,
+      "model": "not_integrated"
+    },
+    "browserVersion": "157.0.8103.79",
+    "checks": [
+      "two_race_catalog",
+      "real_replay",
+      "leg_summary",
+      "maneuvers",
+      "confirm_and_reload_review",
+      "maneuver_replay"
+    ],
+    "pageErrors": []
+  },
+  "archive": {
+    "imagesArchiveSha256": "382838c87a57c7d238ba2f3ae298fd5be84b3d03ae48749e57abcd73da831200",
+    "bytes": 177181431,
+    "saveAndLoad": "passed"
+  },
+  "additionalChecks": {
+    "nodeTestsLinux": 24,
+    "browserTestsSynthetic": 10,
+    "ruffCheckedPythonFiles": 122,
+    "domainDiffAgainstPR13": "empty"
+  },
+  "retainedLocalEvidenceSha256": {
+    "deployment-report.json": "78a25a17838b54b2a161fe61baff17cd9f40e41c94829fada1684c89ab32c5a8",
+    "commands.log": "fafa56159038141c66308fd43a7acfcdd914f2bb70dfe4cb947961a8b740377b",
+    "browser-report.json": "3fd323a0f8b50b73e8e1cb456b80b61545d6f214de8ee06adedb4adf2b265ca3",
+    "browser.png": "95340cf9a23d50fed07349269639581ac8cc083a73d5254d50a32e3a1ca41b40",
+    "archive-report.json": "b918c7ec853b6e7fa5d209d78af9113b2f888a5eddadbad59d14c42a7ae0fa8c"
+  },
+  "limitations": [
+    "CI remoto Linux amd64 pendiente del push",
+    "No se creó una VM ni un servicio público",
+    "ML y PR #12 no integrados en esta rama",
+    "Dos regatas no acreditan capacidad o calidad sobre todo el histórico",
+    "No se repitió este empaquetado en Windows",
+    "Reversión probada ante datos inválidos, sin migración de esquemas"
+  ]
+}

@@ -18,6 +18,9 @@
     "connect:melilla": "python3 scripts/connect_backend.py",
     "verify:library": "node scripts/verify_library.mjs",
     "analyze:library": "python3 scripts/analyze_library.py --references config/upwind-references.json",
+    "summarize:library": "python3 scripts/summarize_library.py",
+    "maneuvers:library": "python3 scripts/prepare_maneuvers.py",
+    "predictor:library": "cd .. && python -m experiments.predictor.pipeline",
     "verify:analysis": "python3 scripts/verify_library_analysis.py"
   },
   "devDependencies": {

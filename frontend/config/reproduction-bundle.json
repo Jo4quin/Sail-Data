@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "filename": "sail-data-poc-v1.zip",
+  "sha256": "e9b0f777f3f89f3ae6f211a0d803b63035456a087ec91270ec1ffd4f0523e40c",
+  "raceIds": [
+    "d336b280-786c-013f-5e61-04421a259aad",
+    "6258aa40-7b55-013f-6a2f-04421a259aad"
+  ],
+  "delivery": "Paquete de datos separado del código, provisto por el equipo evaluado. No requiere credenciales AWS para usar una copia local.",
+  "remoteLocation": null
+}

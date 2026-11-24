@@ -1,12 +1,17 @@
+import { mountManeuvers, draftReview } from './maneuver-ui.js';
+import { legSummaryHtml } from './leg-summary-view.js';
+import { legReplayTime, legSummaryCsv } from './leg-summary.js';
 import { demoSession } from './demo.js';
 import { escapeHtml as h, finite, number, signed, clock, sampleAt, mean, findMoments, matchesLeg, validateSession, csvSummary, windAt, isBackend, gainHorizon, isGpsOnly } from './domain.js';
 import { groupCatalog, previewSvg, statusLabel } from './catalog.js';
 import { icon } from './icons.js';
 import { mapSvg, chartSvg } from './visuals.js';
+import { segmentAssessment } from './predictions.js';
+import { predictorStatusHtml } from './predictor-status.js';
 import { loadConnectedSession, loadCatalog, loadCatalogRace } from './session.js';
 
 let raceLoadAttempt=0;
-const state = { catalog:null, pendingRace:null, eventFilter:'all', statusFilter:'all', libraryError:'', races:[], raceId:null, boatId:null, selected:[], time:0, playing:false, speed:8, view:'analysis', leg:'all', colorMode:'boat', chartMetric:'speed', zoom:1, showFleet:true, boatSearch:'', raceSearch:'' };
+const state = { reviewRange:null, legReference:null, catalog:null, pendingRace:null, eventFilter:'all', statusFilter:'all', libraryError:'', races:[], raceId:null, boatId:null, selected:[], time:0, playing:false, speed:8, view:'analysis', leg:'all', colorMode:'boat', chartMetric:'speed', zoom:1, showFleet:true, boatSearch:'', raceSearch:'' };
 const $ = selector => document.querySelector(selector);
 const race = () => state.races.find(r=>r.id===state.raceId);
 const boat = () => race().boats.find(b=>b.id===state.boatId);
@@ -48,9 +53,10 @@ function render() {
   $('#sidebar-source').innerHTML=`<strong>${r.source.kind==='demo'?'Datos de demostración':'Telemetría real'}</strong><small>${r.source.kind==='demo'?'Escenario y valores simulados':'Procesamiento local · retrospectivo'}</small>`;
   renderBoats();
   if(state.view==='library') {renderLibrary();return;}
-  $('#main').innerHTML=`<section class="page-heading"><div><div class="eyebrow"><span class="tiny-line"></span> ${h(r.event)}</div><h1>${h(r.name)}<span class="title-divider">/</span><span class="title-class">${h(r.className)}</span></h1><div class="page-meta"><span>${icon('pin',14)}${h(r.location)}</span><span>${icon('clock',14)}${clock(r.duration)} de registro GPS</span><span>${icon('sail',14)}${r.boats.length} barcos${isBackend(r)?` con GPS · ${r.source.fleetSize} en la flota`:''}</span></div></div><button class="button" data-action="export">${icon('download',16)}<span>Exportar resumen</span></button></section>
-  <div class="view-bar"><div class="view-tabs" role="tablist" aria-label="Vista de análisis"><button role="tab" aria-selected="${state.view==='analysis'}" data-action="analysis" class="${state.view==='analysis'?'active':''}">${icon('map',16)}Recorrido</button><button role="tab" aria-selected="${state.view==='compare'}" data-action="compare" class="${state.view==='compare'?'active':''}">${icon('compare',16)}Comparación</button><button role="tab" aria-selected="${state.view==='quality'}" data-action="quality" class="${state.view==='quality'?'active':''}">${icon('shield',16)}Calidad de datos</button></div><button class="view-note text-button" data-action="chart">${icon('chart',14)} Ver gráfico</button></div>
+  $('#main').innerHTML=`<section class="page-heading"><div><div class="eyebrow"><span class="tiny-line"></span> ${h(r.event)}</div><h1>${h(r.name)}<span class="title-divider">/</span><span class="title-class">${h(r.className)}</span></h1><div class="page-meta"><span>${icon('pin',14)}${h(r.location)}</span><span>${icon('clock',14)}${clock(r.duration)} de registro GPS</span><span>${icon('sail',14)}${r.boats.length} barcos${isBackend(r)?` con GPS · ${r.source.fleetSize} en la flota`:''}</span></div></div><button class="button" data-action="export" ${state.view==='maneuvers'?'hidden':''}>${icon('download',16)}<span>Exportar resumen</span></button></section>
+  <div class="view-bar"><div class="view-tabs" role="tablist" aria-label="Vista de análisis"><button role="tab" aria-selected="${state.view==='analysis'}" data-action="analysis" class="${state.view==='analysis'?'active':''}">${icon('map',16)}Recorrido</button><button role="tab" aria-selected="${state.view==='compare'}" data-action="compare" class="${state.view==='compare'?'active':''}">${icon('compare',16)}Comparación</button><button role="tab" aria-selected="${state.view==='legs'}" data-action="legs" class="${state.view==='legs'?'active':''}">${icon('flag',16)}Resumen por pierna</button><button role="tab" aria-selected="${state.view==='maneuvers'}" data-action="maneuvers" class="${state.view==='maneuvers'?'active':''}">${icon('compare',16)}Maniobras</button><button role="tab" aria-selected="${state.view==='quality'}" data-action="quality" class="${state.view==='quality'?'active':''}">${icon('shield',16)}Calidad de datos</button></div><button class="view-note text-button" data-action="chart" ${['legs','maneuvers'].includes(state.view)?'hidden':''}>${icon('chart',14)} Ver gráfico</button></div>
   ${isGpsOnly(r)?`<div class="gps-status-note" role="note"><strong>GPS y piernas disponibles.</strong> ${analysisIssue(r)?h(pendingExplanation(r)):'Los puestos, las ganancias y el viento quedan pendientes de confirmar una ceñida de referencia para esta regata.'}</div>`:''}<div class="metrics-row" id="metrics"></div>
+  ${r.predictions&&state.view==='analysis'?'<section class="segment-assessment" id="segment-assessment" aria-label="Evaluación del tramo"></section>':''}
   <div id="view-content"></div>
   <section class="timeline-card timeline-overview" aria-label="Controles de reproducción"><div class="timeline-top"><div class="play-buttons">${btn('restart','back','Volver al inicio')}<button class="play-button" data-action="play" id="play-button" aria-label="Reproducir">${icon('play',19)}</button><button class="speed-button" data-action="speed" aria-label="Cambiar velocidad de reproducción">${state.speed}×</button></div><div class="time-display"><strong id="time-current">${clock(state.time)}</strong><span>/ <span id="time-end">${clock(r.duration)}</span></span></div><div id="leg-indicator" class="leg-indicator"></div><span class="keyboard-hint"><kbd>espacio</kbd> para reproducir</span></div><label class="sr-only" for="timeline">Tiempo de la sesión, en segundos</label><input id="timeline" class="timeline" type="range" min="0" max="${r.duration}" step="1" value="${state.time}"/><div class="timeline-labels"><span id="range-start">00:00</span><span id="session-clock">Tiempo de registro GPS</span><span id="range-end">${clock(r.duration)}</span></div></section>
   <section class="chart-card" id="chart-section" tabindex="-1"><div class="chart-header"><div><h2>Evolución durante la sesión</h2><div class="chart-legend" id="chart-legend"></div></div><div class="segmented"><button data-metric="speed" class="${state.chartMetric==='speed'?'active':''}" aria-pressed="${state.chartMetric==='speed'}">Velocidad <span>kn</span></button><button data-metric="gain" ${isGpsOnly(r)?'disabled title="Ganancias todavía no calculadas"':''} class="${state.chartMetric==='gain'?'active':''}" aria-pressed="${state.chartMetric==='gain'}">Ganancia <span>m</span></button></div></div><div id="speed-chart"></div></section>`;
@@ -58,6 +64,9 @@ function render() {
   if(state.view==='analysis')renderAnalysis();
   if(state.view==='compare')renderComparison();
   if(state.view==='quality')renderQuality();
+  if(state.view==='legs')renderLegSummary();
+  if(state.view==='maneuvers')mountManeuvers($('#view-content'),{race:r,selected:[...state.selected],focused:state.boatId,time:state.time,generation:state.catalog?.generation,onReplay:openReviewedRange});
+  for(const element of [$('#metrics'),$('.timeline-card'),$('#chart-section'),$('.gps-status-note')].filter(Boolean)) element.hidden=['legs','maneuvers'].includes(state.view);
   $('#timeline').addEventListener('input',event=>{state.playing=false;setTime(Number(event.target.value));});
   updateTimeBounds();updateDynamic();
 }
@@ -72,7 +81,7 @@ function renderAnalysis() {
   const r=race(), b=boat();
   const legs=[...new Set(b.points.map(p=>p.leg).filter(finite))].sort((a,b)=>a-b);
   const legLabel=state.leg==='all'?'Todo el GPS':state.leg==='confirmed'?'Piernas confirmadas':`Pierna ${Number(state.leg)+1}`;
-  $('#view-content').innerHTML=`<div class="analysis-grid"><section class="map-card" id="map-card"><div class="map-toolbar"><div class="leg-tabs" role="group" aria-label="Filtrar por pierna">${legs.length?`<button data-leg="confirmed" class="${state.leg==='confirmed'?'active':''}" aria-pressed="${state.leg==='confirmed'}">Piernas confirmadas</button>`:''}<button data-leg="all" class="${state.leg==='all'?'active':''}" aria-pressed="${state.leg==='all'}">Todo el GPS</button>${legs.map(l=>`<button data-leg="${l}" class="${state.leg===String(l)?'active':''}" aria-pressed="${state.leg===String(l)}">P${l+1}</button>`).join('')}</div>${btn('fit','expand','Ajustar recorrido a la vista')}</div><div class="map-area"><div id="course-map"></div><div class="map-floating"><span class="live-dot"></span><span id="map-focused-boat"></span><span class="floating-divider"></span><span id="map-boat-speed"></span></div><div class="zoom-control">${btn('zoom-in','plus','Acercar recorrido')}${btn('zoom-out','minus','Alejar recorrido')}</div></div><div class="map-bottom"><div class="map-legend">${state.colorMode==='gain'&&boat().points.some(p=>finite(p.gainM))?`<span>Ganancia · últimos ${gainHorizon(r)} s</span><i class="legend-gradient"></i><span>Pierde</span><span>Gana</span>`:'<span>Por barco · punteado: recorrido completo</span>'}</div><label class="fleet-toggle"><input id="fleet-toggle" type="checkbox" ${state.showFleet?'checked':''}/><span>Ver flota</span></label><button class="text-button" data-action="color">${icon('layers',15)}<span id="color-mode">${state.colorMode==='gain'?'Por ganancia':'Por barco'}</span></button></div></section>
+  $('#view-content').innerHTML=`<div class="review-replay-actions"><button class="button" data-action="review-note">Marcar para revisar</button>${state.reviewRange?`<span>Intervalo ${clock(state.reviewRange.start)}–${clock(state.reviewRange.end)}</span><button class="text-button" data-action="clear-review">Ver recorrido completo</button>`:''}</div><div class="analysis-grid"><section class="map-card" id="map-card"><div class="map-toolbar"><div class="leg-tabs" role="group" aria-label="Filtrar por pierna">${legs.length?`<button data-leg="confirmed" class="${state.leg==='confirmed'?'active':''}" aria-pressed="${state.leg==='confirmed'}">Piernas confirmadas</button>`:''}<button data-leg="all" class="${state.leg==='all'?'active':''}" aria-pressed="${state.leg==='all'}">Todo el GPS</button>${legs.map(l=>`<button data-leg="${l}" class="${state.leg===String(l)?'active':''}" aria-pressed="${state.leg===String(l)}">P${l+1}</button>`).join('')}</div>${btn('fit','expand','Ajustar recorrido a la vista')}</div><div class="map-area"><div id="course-map"></div><div class="map-floating"><span class="live-dot"></span><span id="map-focused-boat"></span><span class="floating-divider"></span><span id="map-boat-speed"></span></div><div class="zoom-control">${btn('zoom-in','plus','Acercar recorrido')}${btn('zoom-out','minus','Alejar recorrido')}</div></div><div class="map-bottom"><div class="map-legend">${state.colorMode==='gain'&&boat().points.some(p=>finite(p.gainM))?`<span>Ganancia · últimos ${gainHorizon(r)} s</span><i class="legend-gradient"></i><span>Pierde</span><span>Gana</span>`:'<span>Por barco · punteado: recorrido completo</span>'}</div><label class="fleet-toggle"><input id="fleet-toggle" type="checkbox" ${state.showFleet?'checked':''}/><span>Ver flota</span></label><button class="text-button" data-action="color">${icon('layers',15)}<span id="color-mode">${state.colorMode==='gain'?'Por ganancia':'Por barco'}</span></button></div></section>
   <aside class="inspector"><section class="moments-card"><div class="section-heading"><div><span class="eyebrow">EL DEBRIEF</span><h2>Momentos clave</h2></div>${icon('chart',20)}</div><p class="card-description" id="debrief-scope">${h(b.sail||b.name)} · ${legLabel}</p><div id="moments-list"></div><div class="moments-footer">Seleccioná un momento. Los giros GPS son candidatos, no maniobras confirmadas.</div></section><section class="wind-card" id="wind-card"></section></aside></div>`;
   $('#fleet-toggle').addEventListener('change',event=>{state.showFleet=event.target.checked;updateMap();});
   renderMoments();
@@ -86,6 +95,16 @@ function renderMoments() {
 
 function renderComparison() {
   $('#view-content').innerHTML=`<section class="comparison-card"><div class="comparison-intro"><div><span class="eyebrow">LADO A LADO</span><h2>Distintos recorridos. El mismo instante.</h2><p>Compará hasta tres barcos seleccionándolos en la flota.</p></div><span class="subtle-badge">${state.selected.length} / 3 barcos</span></div><div id="comparison-grid" class="comparison-grid"></div><div class="comparison-note">${icon('info',16)} Las diferencias observadas describen el recorrido. No prueban el efecto de una decisión táctica.</div></section>`;
+}
+
+function renderLegSummary() {
+  if(!state.selected.includes(state.legReference))state.legReference=state.selected.includes(state.boatId)?state.boatId:state.selected[0];
+  $('#view-content').innerHTML=legSummaryHtml(race(),state.selected,state.legReference);
+  $('#leg-reference')?.addEventListener('change',event=>{
+    const open=[...document.querySelectorAll('[data-summary-leg][open]')].map(el=>el.dataset.summaryLeg);
+    state.legReference=event.target.value;renderLegSummary();
+    document.querySelectorAll('[data-summary-leg]').forEach(el=>{el.open=open.includes(el.dataset.summaryLeg);});
+  });
 }
 
 function renderQuality() {
@@ -113,6 +132,7 @@ function renderCatalogLibrary() {
   $('#race-search').addEventListener('input',e=>{state.raceSearch=e.target.value;renderCatalogCards();});
   $('#event-filter').addEventListener('change',e=>{state.eventFilter=e.target.value;renderCatalogCards();});
   $('#status-filter').addEventListener('change',e=>{state.statusFilter=e.target.value;renderCatalogCards();});
+  $('#library-status').insertAdjacentHTML('beforebegin',predictorStatusHtml(catalog));
   renderCatalogCards();
 }
 function renderCatalogCards() {
@@ -121,7 +141,16 @@ function renderCatalogCards() {
   $('#race-cards').innerHTML=groups.length?groups.map(group=>`<section class="championship-group" data-event="${h(group.id)}"><div class="championship-heading"><h2>${h(group.name)}</h2><span>${group.races.length} regatas · ${h(group.races.at(-1).date)} — ${h(group.races[0].date)}</span></div><div class="race-cards">${group.races.map(r=>`<article class="race-card" data-catalog-status="${r.status}"><div class="race-thumbnail">${previewSvg(r)}<span class="thumbnail-badge ${r.status}">${statusLabel(r.status)}</span></div><div class="race-card-body"><span class="eyebrow">${dateLabel(r.date)} · ${h(r.className)}</span><h3>${h(r.name)}</h3><p>${r.status==='analysis_ready'?'Puestos por pierna, ganancias de 30 s y viento estimado.':r.status==='gps_ready'?(r.reason?h(r.reason):'Recorrido, velocidad GPS y piernas. Métricas tácticas pendientes.'):h(r.reason)}</p><div class="race-card-meta"><span>${icon('sail',15)}${r.boatCount} barcos con GPS</span><span>${icon('clock',15)}${finite(r.duration)?clock(r.duration):'—'}</span></div><button class="open-race" data-race="${h(r.id)}" ${r.status==='unavailable'||state.pendingRace===r.id?'disabled':''}>${state.pendingRace===r.id?'Cargando…':r.status==='analysis_ready'?'Abrir análisis':r.status==='gps_ready'?'Abrir GPS':'No disponible'} ${icon('arrow',17)}</button></div></article>`).join('')}</div></section>`).join(''):'<div class="library-empty">No hay regatas que coincidan con los filtros.</div>';
 }
 
+function openReviewedRange(interval) {
+  if(!race().boats.some(b=>b.id===interval.boatId)){toast('Ese barco no tiene GPS visible en esta sesión.');return;}
+  state.boatId=interval.boatId;if(!state.selected.includes(interval.boatId))state.selected=[interval.boatId,...state.selected].slice(0,3);
+  state.reviewRange={boatId:interval.boatId,start:Math.max(0,Math.min(race().duration,interval.start)),end:Math.min(race().duration,interval.end)};
+  state.leg='all';state.time=state.reviewRange.start;state.playing=false;state.view='analysis';render();
+  $('#map-card').scrollIntoView({block:'start'});
+}
+
 function timeBounds() {
+  if(state.reviewRange?.boatId===state.boatId)return [state.reviewRange.start,Math.max(state.reviewRange.start,state.reviewRange.end)];
   const pts=boat().points.filter(p=>matchesLeg(p,state.leg));
   return pts.length?[pts[0].t,pts.at(-1).t]:[0,race().duration];
 }
@@ -150,7 +179,7 @@ function renderWind(r,p) {
 }
 
 function updateDynamic() {
-  if(!race()||state.view==='library')return;
+  if(!race()||['library','legs','maneuvers'].includes(state.view))return;
   const r=race(),b=boat(),p=current();
   let metrics=[{label:'Velocidad actual',value:number(p?.speedKnots),unit:'kn',foot:'Sobre el fondo',icon:'chart'},{label:`Ganancia · últimos ${gainHorizon(r)} s`,value:signed(p?.gainM),unit:finite(p?.gainM)?'m':'',foot:finite(p?.gainM)?(r.source.kind==='demo'?'Valor ilustrativo':`${isBackend(r)?'Rivales fijos':'Frente a la mediana'} · ${p.gainPeers??'—'} ${isBackend(r)?'rivales':'barcos'}`):'Sin dato para esta ventana',icon:'gain',tone:finite(p?.gainM)?(p.gainM>=0?'positive':'negative'):''},{label:'Rumbo GPS',value:number(p?.courseDeg,0),unit:finite(p?.courseDeg)?'°':'',foot:'Respecto del norte',icon:'wind'},{label:'Pierna actual',value:finite(p?.leg)?String(p.leg+1).padStart(2,'0'):'—',unit:'',foot:finite(p?.leg)?'Dentro del recorrido':'Fuera de piernas confirmadas',icon:'flag'}];
   if (isBackend(r)) {
@@ -164,6 +193,8 @@ function updateDynamic() {
   }
   if(isGpsOnly(r)) metrics=[metrics[0],metrics[2],metrics[3],{label:'Puestos y ganancias',value:'Pendientes',unit:'',foot:analysisIssue(r)?'Faltan datos para completar el cálculo':'Falta confirmar una ceñida de referencia',icon:'flag'}];
   $('#metrics').innerHTML=metrics.map(m=>`<div class="metric"><div class="metric-label">${m.label}${icon(m.icon,16)}</div><div class="metric-value ${m.tone||''}">${m.value}<span>${m.unit}</span></div><div class="metric-foot">${m.foot}</div></div>`).join('');
+  const assessment=$('#segment-assessment');
+  if(assessment) renderSegmentAssessment(assessment,r,b);
   const utc=Date.parse(r.startUtc);$('#session-clock').textContent=Number.isFinite(utc)?`${new Date(utc+state.time*1000).toISOString().slice(11,19)} UTC · tiempo de sesión`:'Tiempo de sesión';
   $('#time-current').textContent=clock(state.time);$('#timeline').value=state.time;
   const [min,max]=timeBounds();$('#timeline').style.setProperty('--progress',`${100*(state.time-min)/Math.max(max-min,1)}%`);
@@ -186,7 +217,21 @@ function updateDynamic() {
   }
 }
 
+function renderSegmentAssessment(section,race,boat) {
+  const score=segmentAssessment(race.predictions,boat,state.time);
+  const label='<strong>Evaluación del tramo · 30 s</strong>';
+  if(!score) {
+    section.innerHTML=`${label}<span>Sin estimación para esta ventana. El modelo cubre la primera ceñida.</span>`;
+    return;
+  }
+  const [category,tone]=score.difference>0?['Bueno','positive']:score.difference<0?['Malo','negative']:['En línea',''];
+  const change=`${score.difference>0?'+':''}${number(score.difference)} m`;
+  const gainText=value=>number(Math.abs(value)<0.05?0:value);
+  section.innerHTML=`${label}<span>${clock(score.start)}–${clock(score.end)}</span><strong class="${tone}">${category} · ${change} frente a lo esperado</strong><span>Ganancia observada ${gainText(score.observed)} m · estimada ${gainText(score.expected)} m</span>`;
+}
+
 function selectBoat(id) {
+  if(id!==state.boatId)state.reviewRange=null;
   if(!race().boats.some(b=>b.id===id))return;
   document.body.classList.remove('sidebar-open');
   state.boatId=id;if(!state.selected.includes(id))state.selected=[id,...state.selected].slice(0,3);
@@ -195,7 +240,7 @@ function selectBoat(id) {
 }
 function activateRace(id) {
   if(!state.races.some(r=>r.id===id))return;
-  state.raceId=id;state.boatId=race().boats[0].id;state.selected=race().boats.slice(0,3).map(b=>b.id);state.time=Math.min(210,race().duration);state.leg=race().source.kind==='local'&&boat().points.some(p=>finite(p.leg))?'confirmed':'all';state.zoom=1;state.boatSearch='';state.chartMetric='speed';state.colorMode=boat().points.some(p=>finite(p.gainM))?'gain':'boat';state.playing=false;state.view='analysis';document.body.classList.remove('sidebar-open');shell();window.scrollTo(0,0);
+  state.raceId=id;state.reviewRange=null;state.legReference=null;state.boatId=race().boats[0].id;state.selected=race().boats.slice(0,3).map(b=>b.id);state.time=Math.min(210,race().duration);state.leg=race().source.kind==='local'&&boat().points.some(p=>finite(p.leg))?'confirmed':'all';state.zoom=1;state.boatSearch='';state.chartMetric='speed';state.colorMode=boat().points.some(p=>finite(p.gainM))?'gain':'boat';state.playing=false;state.view='analysis';document.body.classList.remove('sidebar-open');shell();window.scrollTo(0,0);
 }
 async function openRace(id) {
   const attempt=++raceLoadAttempt;
@@ -240,17 +285,25 @@ function showDialog(kind) {
 }
 
 document.addEventListener('click',event=>{
-  const target=event.target.closest('[data-action],[data-boat],[data-race],[data-time],[data-leg],[data-metric],[data-chart]');if(!target)return;
+  const target=event.target.closest('[data-action],[data-boat],[data-race],[data-time],[data-leg],[data-metric],[data-chart],[data-leg-replay]');if(!target)return;
+  if(target.dataset.legReplay!=null){
+    const index=Number(target.dataset.legReplay),id=target.dataset.replayBoat;
+    const time=legReplayTime(race(),id,index);if(time==null)return;
+    state.reviewRange=null;state.boatId=id;state.leg=String(index);state.time=time;state.playing=false;state.view='analysis';render();
+    $('#map-card').scrollIntoView({block:'start'});return;
+  }
   if(target.dataset.boat){selectBoat(target.dataset.boat);return;}
   if(target.dataset.race){openRace(target.dataset.race);return;}
-  if(target.dataset.time){state.time=Number(target.dataset.time);state.playing=false;render();return;}
-  if(target.dataset.leg){state.leg=target.dataset.leg;state.playing=false;state.time=timeBounds()[0];render();return;}
+  if(target.dataset.time){state.reviewRange=null;state.time=Number(target.dataset.time);state.playing=false;render();return;}
+  if(target.dataset.leg){state.reviewRange=null;state.leg=target.dataset.leg;state.playing=false;state.time=timeBounds()[0];render();return;}
   if(target.dataset.metric){state.chartMetric=target.dataset.metric;render();return;}
   if(target.dataset.chart){const rect=target.getBoundingClientRect();state.playing=false;setTime(Number(target.dataset.start)+((((event.clientX-rect.left)/rect.width)*900-34)/(900-48))*(Number(target.dataset.end)-Number(target.dataset.start)));return;}
   const action=target.dataset.action;
+  if(action==='review-note'){draftReview(race().id,{boatId:state.boatId,start:state.time,end:state.reviewRange?.end??state.time,eventId:null});setView('maneuvers');return;}
+  if(action==='clear-review'){state.reviewRange=null;render();return;}
   if(action==='retry'){connectSession();return;}
   if(action==='demo'){connectionAttempt++;useSession(demoSession);return;}
-  if(['analysis','library','compare','quality'].includes(action)){setView(action);return;}
+  if(['analysis','library','compare','quality','legs','maneuvers'].includes(action)){setView(action);return;}
   if(action==='play'){if(state.time>=timeBounds()[1])state.time=timeBounds()[0];state.playing=!state.playing;updateDynamic();}
   if(action==='restart'){state.playing=false;setTime(timeBounds()[0]);}
   if(action==='speed'){state.speed=({1:4,4:8,8:16,16:1})[state.speed];target.textContent=`${state.speed}×`;}
@@ -264,7 +317,12 @@ document.addEventListener('click',event=>{
   if(action==='close-dialog')$('#info-dialog').close();
   if(action==='choose-file')$('#file-input').click();
   if(action==='example')download('sail-data-demo.json',JSON.stringify(demoSession),'application/json');
-  if(action==='export'){download(`sail-data-${race().id.replace(/[^a-z0-9-]/gi,'')}-resumen.csv`,csvSummary(race(),state.selected),'text/csv;charset=utf-8');toast('Resumen exportado para los barcos seleccionados.');}
+  if(action==='export'){
+    const legs=state.view==='legs';
+    if(legs&&!race().legSummary){toast('Esta sesión todavía no tiene resumen por pierna.');return;}
+    download(`sail-data-${race().id.replace(/[^a-z0-9-]/gi,'')}-${legs?'piernas':'resumen'}.csv`,legs?legSummaryCsv(race(),state.selected,state.legReference):csvSummary(race(),state.selected),'text/csv;charset=utf-8');
+    toast('Resumen exportado para los barcos seleccionados.');
+  }
 });
 document.addEventListener('change',event=>{
   const id=event.target.dataset.select;if(!id)return;
@@ -274,7 +332,7 @@ document.addEventListener('change',event=>{
 });
 document.addEventListener('keydown',event=>{
   if(event.key==='Enter'&&event.target.matches('.map-boat')){selectBoat(event.target.dataset.boat);return;}
-  if(!race()||$('#info-dialog').open||event.target.closest('input,select,textarea,button')||state.view==='library')return;
+  if(!race()||$('#info-dialog').open||event.target.closest('input,select,textarea,button')||['library','legs','maneuvers'].includes(state.view))return;
   if(event.code==='Space'){event.preventDefault();state.playing=!state.playing;updateDynamic();}
   if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();state.playing=false;setTime(state.time+(event.key==='ArrowRight'?5:-5));}
 });

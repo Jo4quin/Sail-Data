@@ -1,5 +1,19 @@
 # Sail-Data · biblioteca de regatas y replay
 
+Para una **instalación desde cero**, usar la
+[guía de reproducción desde un clon limpio](docs/ARRANQUE_LIMPIO.md).
+Incluye paquete de dos regatas reales con checksum, preparación automática,
+verificación en navegador y alternativa de distribución privada por S3.
+Los comandos individuales de esta página sirven para trabajar sobre un dataset
+que ya está disponible.
+
+La pestaña **Resumen por pierna** compara duración, distancia medida, velocidad
+media, cobertura GPS y puesto de paso. Muestra las diferencias frente a un barco
+elegido y frente al primero de la clase, con acceso al replay y exportación CSV.
+La primera pierna se mide desde la señal de largada. Ver
+[definiciones, límites y actualización de bibliotecas](../docs/leg_summary.md).
+Para una biblioteca ya preparada: `npm run summarize:library`.
+
 La biblioteca permite abrir **99 regatas de 22 campeonatos**, con búsqueda y
 filtros por campeonato o disponibilidad. El análisis de **viento, puestos por
 pierna y ganancias** se puede ejecutar para todo el histórico, con la primera
@@ -88,8 +102,7 @@ Las métricas del backend son:
 
 Los puestos son por pierna, no el puesto general ni los resultados oficiales.
 Las ganancias se muestran al **final** de sus 30 segundos, sin reemplazar rivales
-faltantes. El viento no está validado contra un instrumento. El predictor sigue
-pendiente.
+faltantes. El viento no está validado contra un instrumento.
 
 La preparación sincroniza posiciones a 1 s; el viento se calcula cada segundo.
 La pantalla muestra cuadros comunes cada 5, 10, 15 o 30 s según el tamaño de la
@@ -102,6 +115,27 @@ a silver y su analítica provisional siguen disponibles para reproducir la POC:
 `npm run connect:legacy -- --dataset /ruta --max-races 2`. No producen las métricas
 nuevas y se identifican con una versión de análisis distinta. Si existe un
 catálogo, la interfaz lo prioriza sobre esa sesión individual.
+
+## Maniobras y pasos de boya
+
+Después de preparar el análisis de la biblioteca, ejecutar
+`npm run maneuvers:library` para habilitar la pestaña **Maniobras**.
+En Windows, desde la raíz: `.venv/Scripts/python.exe frontend/scripts/prepare_maneuvers.py`.
+Incluye detecciones revisables, ejecución y comparación con rivales, velocidades
+de paso de boya con parámetros ajustables y señalamientos con respuestas.
+Entrenadores y regatistas pueden confirmar o descartar. La revisión se guarda
+localmente; cuentas compartidas y sincronización quedan para una etapa futura.
+Consultar [definiciones, persistencia y regeneración](docs/MANIOBRAS.md).
+
+## Evaluación de tramos en el replay
+
+Al publicar el análisis de la biblioteca se actualizan las estimaciones del
+modelo. En **Mis regatas → Estado del modelo** se muestran la versión activa,
+la cobertura, el error y el estado de actualización. `npm run predictor:library`
+permite repetir la actualización. En **Recorrido**, la tarjeta **Evaluación del tramo**
+compara la ganancia observada y la esperada en una ventana de 30 s de la primera
+ceñida del barco seleccionado. Consultar el [entrenamiento, la reproducción y la
+regla de actualización](../experiments/predictor/README.md).
 
 ## Verificación
 

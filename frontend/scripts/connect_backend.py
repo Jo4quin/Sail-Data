@@ -19,6 +19,7 @@ from backend_replay import build_replay
 from export_silver import MAX_SESSION_BYTES, digest, utc_string
 
 from sail_data.course_geometry import build_control_tracks, resolve_control_identities
+from sail_data.leg_summary import build_leg_summary
 from sail_data.pipeline import process_race, synchronize_fleet
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -122,6 +123,17 @@ def connect(dataset, local):
         dataset_count = sum(1 for _ in csv.DictReader(f))
     race = dict(
         **replay,
+        legSummary=build_leg_summary(
+            prepared,
+            meta=meta,
+            boats=boats,
+            route=route,
+            passings=[
+                p
+                for p in tables["control_passings.csv"]
+                if p["competitor_id"] in fleet_ids
+            ],
+        ),
         id=RACE_ID,
         name=meta["race_name"],
         event=meta["event_name"],

@@ -4,6 +4,7 @@ import argparse
 import csv
 import gzip
 import hashlib
+import io
 import json
 import platform
 import subprocess
@@ -17,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from experiments.predictor.features import (
     BASE_FEATURES,
     HORIZON_MS,
+    STEP_MS,
     WIND_FEATURES,
     feature_frames,
     first_axis,
@@ -109,17 +111,24 @@ def targets_from_session(session):
     return labels
 
 
-def prepare(local, output):
+def library_snapshot(local):
     catalog_bytes = (local / "catalog.json").read_bytes()
     catalog = json.loads(catalog_bytes)
     generation = local / "library" / catalog["generation"]
     report = json.loads((generation / "report.json").read_bytes())
+    return catalog_bytes, catalog, generation, report
+
+
+def prepare(local, output, *, snapshot=None, split=None):
+    if snapshot is None:
+        snapshot = library_snapshot(local)
+    catalog_bytes, catalog, generation, report = snapshot
     dataset = Path(report["dataset"])
     hashes = {n: digest(dataset / n) for n in report["source_sha256"]}
     if hashes != report["source_sha256"]:
         raise ValueError("Source hashes do not match the published library")
     entries = [r for r in catalog["races"] if r["status"] == "analysis_ready"]
-    assignment, groups = split_events(entries)
+    assignment, groups = split_events(entries) if split is None else split
     write_json(
         output / "split.json", dict(races=assignment, events=groups, entries=entries)
     )
@@ -169,13 +178,17 @@ def prepare(local, output):
                     raise ValueError("Mixed-class race")
                 start_ms = utc_ms(meta["race_start_utc"])
                 path = generation / f"{id}.json"
-                session_hashes[id] = digest(path)
+                content = path.read_bytes()
+                session_hashes[id] = hashlib.sha256(content).hexdigest()
                 if session_hashes[id] != report["races"][id]["session_sha256"]:
                     raise ValueError("Session hash mismatch")
-                session = json.loads(path.read_bytes())["races"][0]
+                session = json.loads(content)["races"][0]
+                del content
                 if session["id"] != id or session["source"]["gainHorizonSeconds"] != 30:
                     raise ValueError("Unexpected session")
-                labels = targets_from_session(session)
+                # The initial axis and features of the trained model cover leg 0.
+                is_first_upwind = session["analysis"]["reference"]["leg_index"] == 0
+                labels = targets_from_session(session) if is_first_upwind else {}
                 diagnostic = dict(
                     partition=assignment[id],
                     event_id=meta["event_id"],
@@ -184,6 +197,18 @@ def prepare(local, output):
                     available_labels=len(labels),
                 )
                 race_reports[id] = diagnostic
+                # Count only labeled windows on the predictor's grid for coverage.
+                anchor = utc_ms(session["startUtc"])
+                diagnostic["scheduled_labels"] = sum(
+                    t >= start_ms and (t - anchor) % STEP_MS == 0 for _, t in labels
+                )
+                if not diagnostic["scheduled_labels"]:
+                    diagnostic.update(
+                        status="excluded", reason="no_scheduled_labels", examples=0
+                    )
+                    for _ in block:
+                        pass
+                    continue
                 try:
                     axis = first_axis(controls, route, id, start_ms)
                 except ValueError as exc:
@@ -193,7 +218,6 @@ def prepare(local, output):
                     print(f"SKIP {id}: {exc}", flush=True)
                     continue
                 # This grid is fixed from the replay's time origin, not chosen from successful targets.
-                anchor = utc_ms(session["startUtc"])
                 frames = feature_frames(
                     list(block),
                     grouped["control_passings"][id],
@@ -232,7 +256,11 @@ def prepare(local, output):
     }:
         raise ValueError("Inputs changed during preparation")
     # Compact, auditable examples; IDs and provenance are never model inputs.
-    with gzip.open(output / "examples.jsonl.gz", "wt", encoding="utf-8") as stream:
+    with (
+        (output / "examples.jsonl.gz").open("wb") as file,
+        gzip.GzipFile(filename="", fileobj=file, mode="wb", mtime=0) as compressed,
+        io.TextIOWrapper(compressed, encoding="utf-8", newline="\n") as stream,
+    ):
         for record in records:
             stream.write(
                 json.dumps(
@@ -319,6 +347,7 @@ def bootstrap_improvement(race_event, candidate_errors, baseline_errors):
 
 def train(records, output):
     import numpy as np
+    import scipy
     import sklearn
     from sklearn.linear_model import Ridge
     from sklearn.pipeline import make_pipeline
@@ -365,6 +394,9 @@ def train(records, output):
     models["zero"] = {p: np.zeros(len(rows)) for p, rows in parts.items()}
     models["train_median"] = {
         p: np.full(len(rows), np.median(y["train"])) for p, rows in parts.items()
+    }
+    models["train_mean"] = {
+        p: np.full(len(rows), np.mean(y["train"])) for p, rows in parts.items()
     }
     extrapolations = {
         p: (HORIZON_MS / 1000)
@@ -442,6 +474,7 @@ def train(records, output):
         versions=dict(
             python=platform.python_version(),
             numpy=np.__version__,
+            scipy=scipy.__version__,
             sklearn=sklearn.__version__,
         ),
     )

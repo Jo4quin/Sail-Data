@@ -1,0 +1,74 @@
+name: Empaquetado y despliegue de prueba
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop, feat/ciclo-vida-entrega3]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: container-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deployment:
+    name: Contenedor Linux, persistencia y reversión
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Construir y desplegar con entradas sintéticas
+        run: python deployment/smoke.py --output tmp/deployment-ci
+      - name: Exportar las imágenes probadas
+        if: github.event_name != 'pull_request'
+        run: |
+          mkdir -p tmp/release
+          python - <<'PY'
+          import gzip, json, shutil, subprocess
+          from pathlib import Path
+          report = json.loads(Path('tmp/deployment-ci/deployment-report.json').read_text(encoding='utf-8'))
+          assert report['result'] == 'passed' and not report['dirty']
+          subprocess.run(['docker', 'save', '-o', 'tmp/release/images.tar', *report['imageTags'].values()], check=True)
+          with Path('tmp/release/images.tar').open('rb') as src, gzip.open('tmp/release/images.tar.gz', 'wb') as dst:
+              shutil.copyfileobj(src, dst)
+          Path('tmp/release/images.tar').unlink()
+          shutil.copyfile('tmp/deployment-ci/deployment-report.json', 'tmp/release/release.json')
+          PY
+          cd tmp/release
+          sha256sum images.tar.gz release.json > SHA256SUMS
+      - name: Conservar artefacto probado, sin dataset
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sail-data-images-${{ github.sha }}
+          path: tmp/release/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Conservar evidencia y diagnóstico
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deployment-evidence-${{ github.sha }}
+          path: |
+            tmp/deployment-ci/deployment-report.json
+            tmp/deployment-ci/commands.log
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Registrar alcance
+        if: always()
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          Prueba de despliegue efímero en Linux (runner de GitHub): imágenes identificadas
+          por commit e ID, preparación desde un ZIP sintético, arranque, API, salud,
+          persistencia, fallo de datos y vuelta a la versión anterior.
+          No valida viento/ML ni contiene datos reales. La evidencia real se genera
+          con el mismo script y un paquete autorizado mediante --bundle.
+          Comprueba publicación y estado del predictor; la muestra sintética puede
+          no contener ventanas estimables. No despliega un servicio público.
+          EOF
