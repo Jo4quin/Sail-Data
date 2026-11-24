@@ -2,12 +2,13 @@
 
 Actualización: 23/11/2026. Este índice conserva los ADRs de Joaquín y enlaza las
 decisiones implementadas con sus pruebas. No selecciona el modelo del punto 4
-ni asigna un número de ADR que pueda colisionar con el trabajo de Joaquín.
+ni modifica sus ADRs náuticos. F007 documenta el ML publicado tras comprobar
+que no existía otro ADR para ese componente.
 Su implementación ML ya está publicada en #17 e integrada sin cambios al modelo.
 
 Los estados siguientes describen el código revisado, no la aprobación de una
-entrega. Las [versiones y ramas](README.md#versiones-revisadas) siguen separadas;
-las pruebas deben repetirse sobre el commit que finalmente las integre.
+entrega. Las [versiones revisadas](README.md#versiones-revisadas) se combinan en #18;
+el [registro CI](evidencia-ci-cierre.json) identifica el commit integrado ensayado.
 
 ## Procesamiento y reglas náuticas conservadas
 
@@ -46,25 +47,20 @@ estimador experimental en una medición instrumental validada.
 | [F004](../../frontend/docs/adr/F004-paquete-reproducible-de-entrada.md) | Formato y verificación conservados; muestra incluida por Joaquín en #14 | [configuración](../../frontend/config/reproduction-bundle.json), [tests del paquete](../../frontend/tests/test_data_bundle.py), [flujo real](../../frontend/tests/reproduction.e2e.mjs); no contiene el dataset de entrenamiento |
 | [F005](../../frontend/docs/adr/F005-contenedores-y-despliegue-privado.md) | Preparación y web separadas, datos de lectura, revisiones persistentes, acceso privado | [ensayo local](../../deployment/evidence-local.json), [CI Linux](../../deployment/evidence-ci.json); [ensayo integrado con ML](../../deployment/evidence-predictor-operations.json) |
 | [F006](../../frontend/docs/adr/F006-observabilidad-y-respaldo-local.md) | Salud, logs, métricas HTTP y respaldo/restauración implementados | [ensayo operativo](../../deployment/evidence-operations.json), [operación](../../deployment/OPERACION.md); no acredita calidad del modelo ni del viento |
+| [F007](../../frontend/docs/adr/F007-predictor-reproducible-y-publicacion.md) | Entrenamiento, selección, publicación batch, promoción, recuperación y monitoreo del ML publicado | [Dos corridas](evidencia-entrenamiento.json), [transporte](entrenamiento.md), tests del pipeline y API; test histórico exploratorio |
 
 Se anotó la evolución en los ADRs originales sin borrar su contexto ni presentar
 alternativas antiguas como decisiones actuales. La publicación atómica conserva
 generaciones anteriores; no equivale a una base de datos transaccional multiusuario.
 
-## Qué falta para consolidar las decisiones publicadas
+## Consolidación
 
-El punto 6 queda preparado para el sistema descriptivo. Para cerrarlo completo:
-
-1. Revisar los ADRs y el SRD que publique Joaquín antes de crear archivos nuevos
-   sobre los mismos temas. Incorporar sus motivos y enlaces, sin renumerarlos.
-2. Vincular la decisión del modelo a la comparación realmente ejecutada, el
-   objetivo, datos/features y partición. Una mejora exploratoria no sustituye una
-   evaluación independiente.
-3. Registrar su modalidad de serving, compatibilidad de datos/modelo, promoción,
-   reversión y monitoreo según la implementación elegida. No presuponer una API.
-4. Resolver los pendientes de alcance del PRD y verificar que el SRD y los ADRs
-   describen el mismo commit integrado que se entrega.
+F007 enlaza el objetivo, features, partición, comparación realmente ejecutada,
+serving, compatibilidad, promoción/rechazo y recuperación. El [SRD E3](SRD.md)
+consolida esa implementación con el resto del sistema. No registra árboles ni
+nuevas razones de selección ausentes de la evidencia de Joaquín.
 
 Los detalles de resumen y maniobras se conservan en
-[resumen por pierna](../leg_summary.md) y en la implementación/pruebas del #10;
-su aceptación científica no se infiere de que pasen las pruebas de software.
+[resumen por pierna](../leg_summary.md) y en la implementación/pruebas del #10.
+Los pendientes de validación y alcance permanecen en la [matriz PRD](requisitos.md);
+la aceptación científica no se infiere de que pasen las pruebas de software.

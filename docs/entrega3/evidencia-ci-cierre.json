@@ -1,0 +1,57 @@
+{
+  "checkedAt": "2026-11-24T02:38:53.339271+00:00",
+  "pullRequest": "https://github.com/Jo4quin/Sail-Data/pull/18",
+  "head": "c01ff3147d7c9ed938f25a727b3e2a4a685235f9",
+  "base": "58ccc20eadd63edbfb472a5bc168ffd5ac12383b",
+  "checks": [
+    {
+      "name": "Dos regatas y navegador (windows-latest)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/45309813587/job/138162436120"
+    },
+    {
+      "name": "Tests",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/45309813565/job/138162436085"
+    },
+    {
+      "name": "Dos regatas y navegador (ubuntu-latest)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/45309813587/job/138162435818"
+    },
+    {
+      "name": "Piloto predictivo sin dataset externo",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/45309813565/job/138162435816"
+    },
+    {
+      "name": "Biblioteca en Windows sin modo UTF-8",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/45309813565/job/138162435775"
+    },
+    {
+      "name": "Frontend",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/45309813565/job/138162435698"
+    },
+    {
+      "name": "Contenedor Linux, persistencia y reversión",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/45309813547/job/138162435679"
+    },
+    {
+      "name": "Calidad de código",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Jo4quin/Sail-Data/actions/runs/45309813565/job/138162435674"
+    }
+  ],
+  "scope": "Versión integrada anterior al cierre documental y al test adicional de recuperación. Cada push vuelve a ejecutar estas verificaciones; el estado vigente se consulta en el PR."
+}

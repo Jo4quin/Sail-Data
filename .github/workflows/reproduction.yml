@@ -1,4 +1,4 @@
-name: Reproducción descriptiva desde entradas reales
+name: Reproducción integrada desde entradas reales
 
 on:
   workflow_dispatch:
@@ -37,7 +37,7 @@ jobs:
           from pathlib import Path
           subprocess.run([sys.executable, "-m", "venv", ".venv"], check=True)
           py = Path(".venv") / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-          subprocess.run([str(py), "-m", "pip", "install", "-r", "requirements-dev.txt"], check=True)
+          subprocess.run([str(py), "-m", "pip", "install", "-r", "requirements-dev.txt", "-r", "experiments/predictor/requirements.txt"], check=True)
       - name: Instalar frontend y navegador
         working-directory: frontend
         run: |
@@ -74,6 +74,6 @@ jobs:
           with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as stream:
               stream.write(
                   "Dos regatas reales desde un checkout nuevo, sin sesiones ni cachés previas. "
-                  "Comprueba GPS, análisis de flota, maniobras, contratos y navegador. "
-                  "No acredita entrenamiento/serving ML, exactitud náutica ni el cierre completo de E3.\n"
+                  "Comprueba GPS, análisis de flota, maniobras, contratos, predicciones, monitoreo y navegador. "
+                  "No acredita reentrenamiento del histórico, generalización predictiva ni exactitud náutica.\n"
               )
