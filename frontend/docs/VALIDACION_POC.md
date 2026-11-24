@@ -1,5 +1,13 @@
 # Protocolo de validación de la POC
 
+Nota de vigencia (22/11/2026): este documento conserva las propuestas y el estado
+del prototipo de octubre, incluidas sus heurísticas iniciales. Para el estimador
+actual por bisectriz, su respaldo observable y la evidencia de Entrega 3, consultar
+[el punto 3](../../docs/entrega3/no-funcionales.md) y [la política de viento](../../docs/wind.md).
+El estimador vigente expresa dirección desde donde viene el viento, módulo 360°;
+las referencias al eje módulo 180° de abajo describen el prototipo anterior.
+Las metas numéricas propuestas aquí no se convirtieron en requisitos aprobados.
+
 Fecha: 29/10/2026. **Propuesta para acordar antes de evaluar**. No contiene
 resultados de precisión ni aprobación del equipo/docente. Los umbrales siguientes
 son metas iniciales de ingeniería a revisar con alguien del dominio, no estándares

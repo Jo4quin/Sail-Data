@@ -1,6 +1,7 @@
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
+import { errorCode, setGeneration } from './observability.mjs';
 
 const jsonHeaders = { 'Content-Type':'application/json; charset=utf-8', 'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff' };
 const reply = (res, req, code, body, headers) => {
@@ -57,6 +58,7 @@ export function libraryApi(directory) {
       const raw=await readFile(join(directory,'catalog.json'),'utf8');
       const catalog=JSON.parse(raw);
       if (catalog.schemaVersion!==1 || !/^\d{1,30}$/.test(catalog.generation) || !Array.isArray(catalog.races)) throw new Error('Invalid catalog');
+      setGeneration(res,catalog.generation);
       if (url.pathname==='/api/catalog') {
         const predictor=await predictorStatus(directory,catalog);
         reply(res,req,200,predictor?JSON.stringify({...catalog,predictor}):raw);
@@ -96,6 +98,7 @@ export function libraryApi(directory) {
       const headers=manifest&&sha256(content)===manifest.races[id].sessionSha256?{'X-Sail-Predictions':'1'}:undefined;
       reply(res,req,200,content,headers);
     } catch(error) {
+      res.sailErrorCode=errorCode(error);
       reply(res,req,error.code==='ENOENT'?404:500,JSON.stringify({error:error.code==='ENOENT'?'library_not_connected':'library_unavailable'}));
     }
     return true;

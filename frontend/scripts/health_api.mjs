@@ -1,6 +1,7 @@
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { validateCatalog } from '../src/session.js';
+import { errorCode, setGeneration } from './observability.mjs';
 
 // Process health and serving readiness, not accuracy of wind or predictions.
 // Full hashes/contracts are verified before the packaged server starts.
@@ -17,6 +18,7 @@ export function healthApi(directory, webRoot, release = process.env.SAIL_RELEASE
       try {
         if (!(await stat(join(webRoot, 'index.html'))).isFile()) throw new Error('Missing UI');
         const catalog = validateCatalog(JSON.parse(await readFile(join(directory, 'catalog.json'), 'utf8')));
+        setGeneration(res, catalog.generation);
         const available = catalog.races.filter(r => ['gps_ready', 'analysis_ready'].includes(r.status));
         // The maneuvers API reads this report on every request, not just at startup.
         // Check its metadata without hashing all large artifacts at each probe.
@@ -36,7 +38,8 @@ export function healthApi(directory, webRoot, release = process.env.SAIL_RELEASE
         }
         Object.assign(body, { generation: catalog.generation, races: catalog.races.length,
           availableRaces: available.length, predictorStatusUrl: '/api/catalog' });
-      } catch {
+      } catch (error) {
+        res.sailErrorCode = errorCode(error);
         status = 503;
         Object.assign(body, { status: 'not_ready', reason: 'data_or_ui_unavailable' });
       }

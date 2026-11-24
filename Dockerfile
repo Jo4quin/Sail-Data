@@ -40,7 +40,7 @@ LABEL org.opencontainers.image.revision=$SAIL_RELEASE
 ENV NODE_ENV=production PORT=8080 SAIL_HOST=0.0.0.0 SAIL_DATA_DIR=/data SAIL_REVIEWS_DIR=/reviews SAIL_RELEASE=$SAIL_RELEASE
 COPY --from=build /app/frontend/dist ./frontend/dist
 COPY frontend/src/*.js frontend/src/*.css ./frontend/src/
-COPY frontend/scripts/serve.mjs frontend/scripts/library_api.mjs frontend/scripts/review_api.mjs frontend/scripts/health_api.mjs frontend/scripts/check_health.mjs frontend/scripts/verify_library.mjs ./frontend/scripts/
+COPY frontend/scripts/serve.mjs frontend/scripts/library_api.mjs frontend/scripts/review_api.mjs frontend/scripts/health_api.mjs frontend/scripts/check_health.mjs frontend/scripts/verify_library.mjs frontend/scripts/observability.mjs ./frontend/scripts/
 COPY deployment/start.sh ./deployment/start.sh
 USER node
 EXPOSE 8080

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "checkedDate": "2026-11-21",
+  "run": {
+    "id": 44926119492,
+    "html_url": "https://github.com/Jo4quin/Sail-Data/actions/runs/44926119492",
+    "event": "push",
+    "head_sha": "5b84b43ca98c9f48edf77db78a94430d884b40aa",
+    "conclusion": "success",
+    "created_at": "2026-11-21T16:43:26Z",
+    "updated_at": "2026-11-21T16:44:35Z"
+  },
+  "inputKind": "synthetic_fixture",
+  "workingTreeWasClean": true,
+  "result": "passed",
+  "images": {
+    "prepare": "sha256:d657379fd08c1d289212fc909f44d8c5e581be254304774714d4c4fe96de5ec1",
+    "web": "sha256:df120647fe34bc318602e01986ee79894fe607ed77c9844ac176abb423e08ada"
+  },
+  "runtime": {
+    "node": "v24.22.3",
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.36",
+    "python": "3.12.16"
+  },
+  "checks": [
+    "prepared_from_checksummed_inputs",
+    "ui_catalog_sessions_maneuvers_and_health",
+    "reviews_survive_container_replacement_and_reject_foreign_origin",
+    "analysis_volume_is_read_only",
+    "readiness_detects_broken_catalog_and_recovers",
+    "invalid_release_rejected_and_previous_pair_restored",
+    "runtime_image_excludes_datasets_git_and_dependencies"
+  ],
+  "artifacts": [
+    {
+      "id": 14716095257,
+      "name": "sail-data-images-5b84b43ca98c9f48edf77db78a94430d884b40aa",
+      "sizeInBytes": 172947221,
+      "digest": "sha256:beed3e89927baf169a20e1f0ccd8531a7dab729e33fb0cd484225126be7e00ed",
+      "expiresAt": "2026-12-05T16:44:24Z",
+      "expiredAtCheck": false
+    },
+    {
+      "id": 14715706171,
+      "name": "deployment-evidence-5b84b43ca98c9f48edf77db78a94430d884b40aa",
+      "sizeInBytes": 14973,
+      "digest": "sha256:fd44d051106e9c914ea84ea5da81aca460eaa1e7b52ab99c998714c3a9520dc5",
+      "expiresAt": "2026-12-05T16:44:31Z",
+      "expiredAtCheck": false
+    }
+  ],
+  "downloadedEvidenceSha256": {
+    "deployment-report.json": "92545727b08dd04f3b6783cfbcc2354cc0330afda70ce270298d186c83bdbbdd",
+    "commands.log": "473889ff581ccf4f1deb22ff203f9fe831b7a99c103220a719365942139528ea"
+  },
+  "limitations": [
+    "Prueba con datos sintéticos; la evidencia real arm64 se conserva por separado.",
+    "No integra el modelo ni los PR #11/#12/#14.",
+    "La descarga del archivo de evidencia se verificó; no se descargó el archivo grande de imágenes."
+  ]
+}

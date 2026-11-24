@@ -1,0 +1,2588 @@
+{
+  "schemaVersion": 1,
+  "caseDefinitionSha256": "01cd31564740e3a916c6164e89b6f872cd7f0d54beef42480aef7d50abac15b1",
+  "scriptSha256": "bc7b799658271287dced7f322d09f5e907694a25477f29fd9bcc1a39b85b914a",
+  "generation": "1795380057006124000",
+  "independentWindReference": null,
+  "reviewedDate": "2026-11-23",
+  "retainedContextSha256": "f63aaab945cbad2bab4362ab37b465c0bfd66092863e56e3d3bf0339577a2951",
+  "method": "Technical review of immutable exported frames and stored calibration; not instrumental or independent validation.",
+  "cases": [
+    {
+      "number": 1,
+      "raceId": "d336b280-786c-013f-5e61-04421a259aad",
+      "name": "Race 6",
+      "event": "VI Trofeo Club Marítimo Melilla Ciudad del Deporte clase Optimist",
+      "raceStartUtc": "2026-08-16T14:19:15.000Z",
+      "secondsAfterGun": -30.0,
+      "evidenceSha256": "f92c146052f8a54c9e08656f7ff3b352f38d76550c1905ddb4b25cc8e22ac88d",
+      "sessionSha256": "9cefea217cabc8dc11e3c0f91a0845f9365dc3c5861df84595a55cf5923c961f",
+      "samplingSeconds": 10,
+      "selected": {
+        "timestamp_ms": 1786889925000,
+        "timestamp_utc": "2026-08-16T14:18:45+00:00",
+        "source": "unavailable",
+        "from_deg": null,
+        "avg_from_deg": null,
+        "age_s": null,
+        "reference_leg_index": null,
+        "fresh_boats": 0,
+        "min_boats_per_tack": null,
+        "max_tack_deviation_deg": null,
+        "assigned_by_leg": {},
+        "classified_by_leg": {},
+        "fresh_tack_sizes": [],
+        "candidate_legs": []
+      },
+      "before": [],
+      "after": [
+        {
+          "timestamp_ms": 1786889935000,
+          "timestamp_utc": "2026-08-16T14:18:55+00:00",
+          "source": "unavailable",
+          "from_deg": null,
+          "avg_from_deg": null,
+          "age_s": null,
+          "reference_leg_index": null,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {},
+          "classified_by_leg": {},
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        },
+        {
+          "timestamp_ms": 1786889945000,
+          "timestamp_utc": "2026-08-16T14:19:05+00:00",
+          "source": "unavailable",
+          "from_deg": null,
+          "avg_from_deg": null,
+          "age_s": null,
+          "reference_leg_index": null,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {},
+          "classified_by_leg": {},
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        },
+        {
+          "timestamp_ms": 1786889955000,
+          "timestamp_utc": "2026-08-16T14:19:15+00:00",
+          "source": "course_axis",
+          "from_deg": 61.171103866128036,
+          "avg_from_deg": null,
+          "age_s": 0.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {
+            "0": 1
+          },
+          "classified_by_leg": {
+            "0:upwind": 1
+          },
+          "fresh_tack_sizes": [],
+          "candidate_legs": [
+            0
+          ]
+        }
+      ],
+      "lastAssignedDisplayFrameUtc": "2026-08-16T14:58:25+00:00",
+      "previousCalibration": null,
+      "selectedCalibration": null
+    },
+    {
+      "number": 2,
+      "raceId": "d336b280-786c-013f-5e61-04421a259aad",
+      "name": "Race 6",
+      "event": "VI Trofeo Club Marítimo Melilla Ciudad del Deporte clase Optimist",
+      "raceStartUtc": "2026-08-16T14:19:15.000Z",
+      "secondsAfterGun": 0.0,
+      "evidenceSha256": "f92c146052f8a54c9e08656f7ff3b352f38d76550c1905ddb4b25cc8e22ac88d",
+      "sessionSha256": "9cefea217cabc8dc11e3c0f91a0845f9365dc3c5861df84595a55cf5923c961f",
+      "samplingSeconds": 10,
+      "selected": {
+        "timestamp_ms": 1786889955000,
+        "timestamp_utc": "2026-08-16T14:19:15+00:00",
+        "source": "course_axis",
+        "from_deg": 61.171103866128036,
+        "avg_from_deg": null,
+        "age_s": 0.0,
+        "reference_leg_index": 0,
+        "fresh_boats": 0,
+        "min_boats_per_tack": null,
+        "max_tack_deviation_deg": null,
+        "assigned_by_leg": {
+          "0": 1
+        },
+        "classified_by_leg": {
+          "0:upwind": 1
+        },
+        "fresh_tack_sizes": [],
+        "candidate_legs": [
+          0
+        ]
+      },
+      "before": [
+        {
+          "timestamp_ms": 1786889925000,
+          "timestamp_utc": "2026-08-16T14:18:45+00:00",
+          "source": "unavailable",
+          "from_deg": null,
+          "avg_from_deg": null,
+          "age_s": null,
+          "reference_leg_index": null,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {},
+          "classified_by_leg": {},
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        },
+        {
+          "timestamp_ms": 1786889935000,
+          "timestamp_utc": "2026-08-16T14:18:55+00:00",
+          "source": "unavailable",
+          "from_deg": null,
+          "avg_from_deg": null,
+          "age_s": null,
+          "reference_leg_index": null,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {},
+          "classified_by_leg": {},
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        },
+        {
+          "timestamp_ms": 1786889945000,
+          "timestamp_utc": "2026-08-16T14:19:05+00:00",
+          "source": "unavailable",
+          "from_deg": null,
+          "avg_from_deg": null,
+          "age_s": null,
+          "reference_leg_index": null,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {},
+          "classified_by_leg": {},
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        }
+      ],
+      "after": [
+        {
+          "timestamp_ms": 1786889965000,
+          "timestamp_utc": "2026-08-16T14:19:25+00:00",
+          "source": "estimated_tack_bisector",
+          "from_deg": 49.30120478483267,
+          "avg_from_deg": 49.301204985610696,
+          "age_s": 0.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 12,
+          "min_boats_per_tack": 1,
+          "max_tack_deviation_deg": 9.646586605120092,
+          "assigned_by_leg": {
+            "0": 18
+          },
+          "classified_by_leg": {
+            "0:upwind": 18
+          },
+          "fresh_tack_sizes": [
+            11,
+            1
+          ],
+          "candidate_legs": [
+            0
+          ]
+        },
+        {
+          "timestamp_ms": 1786889975000,
+          "timestamp_utc": "2026-08-16T14:19:35+00:00",
+          "source": "estimated_tack_bisector",
+          "from_deg": 56.766989313444114,
+          "avg_from_deg": 54.9728859749564,
+          "age_s": 0.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 30,
+          "min_boats_per_tack": 5,
+          "max_tack_deviation_deg": 16.895264800360735,
+          "assigned_by_leg": {
+            "0": 34
+          },
+          "classified_by_leg": {
+            "0:upwind": 34
+          },
+          "fresh_tack_sizes": [
+            25,
+            5
+          ],
+          "candidate_legs": [
+            0
+          ]
+        },
+        {
+          "timestamp_ms": 1786889985000,
+          "timestamp_utc": "2026-08-16T14:19:45+00:00",
+          "source": "estimated_tack_bisector",
+          "from_deg": 55.018581284744315,
+          "avg_from_deg": 55.77225437242163,
+          "age_s": 0.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 43,
+          "min_boats_per_tack": 14,
+          "max_tack_deviation_deg": 17.888877042073375,
+          "assigned_by_leg": {
+            "0": 47
+          },
+          "classified_by_leg": {
+            "0:upwind": 47
+          },
+          "fresh_tack_sizes": [
+            29,
+            14
+          ],
+          "candidate_legs": [
+            0
+          ]
+        }
+      ],
+      "lastAssignedDisplayFrameUtc": "2026-08-16T14:58:25+00:00",
+      "previousCalibration": null,
+      "selectedCalibration": null
+    },
+    {
+      "number": 3,
+      "raceId": "d336b280-786c-013f-5e61-04421a259aad",
+      "name": "Race 6",
+      "event": "VI Trofeo Club Marítimo Melilla Ciudad del Deporte clase Optimist",
+      "raceStartUtc": "2026-08-16T14:19:15.000Z",
+      "secondsAfterGun": 10.0,
+      "evidenceSha256": "f92c146052f8a54c9e08656f7ff3b352f38d76550c1905ddb4b25cc8e22ac88d",
+      "sessionSha256": "9cefea217cabc8dc11e3c0f91a0845f9365dc3c5861df84595a55cf5923c961f",
+      "samplingSeconds": 10,
+      "selected": {
+        "timestamp_ms": 1786889965000,
+        "timestamp_utc": "2026-08-16T14:19:25+00:00",
+        "source": "estimated_tack_bisector",
+        "from_deg": 49.30120478483267,
+        "avg_from_deg": 49.301204985610696,
+        "age_s": 0.0,
+        "reference_leg_index": 0,
+        "fresh_boats": 12,
+        "min_boats_per_tack": 1,
+        "max_tack_deviation_deg": 9.646586605120092,
+        "assigned_by_leg": {
+          "0": 18
+        },
+        "classified_by_leg": {
+          "0:upwind": 18
+        },
+        "fresh_tack_sizes": [
+          11,
+          1
+        ],
+        "candidate_legs": [
+          0
+        ]
+      },
+      "before": [
+        {
+          "timestamp_ms": 1786889935000,
+          "timestamp_utc": "2026-08-16T14:18:55+00:00",
+          "source": "unavailable",
+          "from_deg": null,
+          "avg_from_deg": null,
+          "age_s": null,
+          "reference_leg_index": null,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {},
+          "classified_by_leg": {},
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        },
+        {
+          "timestamp_ms": 1786889945000,
+          "timestamp_utc": "2026-08-16T14:19:05+00:00",
+          "source": "unavailable",
+          "from_deg": null,
+          "avg_from_deg": null,
+          "age_s": null,
+          "reference_leg_index": null,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {},
+          "classified_by_leg": {},
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        },
+        {
+          "timestamp_ms": 1786889955000,
+          "timestamp_utc": "2026-08-16T14:19:15+00:00",
+          "source": "course_axis",
+          "from_deg": 61.171103866128036,
+          "avg_from_deg": null,
+          "age_s": 0.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {
+            "0": 1
+          },
+          "classified_by_leg": {
+            "0:upwind": 1
+          },
+          "fresh_tack_sizes": [],
+          "candidate_legs": [
+            0
+          ]
+        }
+      ],
+      "after": [
+        {
+          "timestamp_ms": 1786889975000,
+          "timestamp_utc": "2026-08-16T14:19:35+00:00",
+          "source": "estimated_tack_bisector",
+          "from_deg": 56.766989313444114,
+          "avg_from_deg": 54.9728859749564,
+          "age_s": 0.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 30,
+          "min_boats_per_tack": 5,
+          "max_tack_deviation_deg": 16.895264800360735,
+          "assigned_by_leg": {
+            "0": 34
+          },
+          "classified_by_leg": {
+            "0:upwind": 34
+          },
+          "fresh_tack_sizes": [
+            25,
+            5
+          ],
+          "candidate_legs": [
+            0
+          ]
+        },
+        {
+          "timestamp_ms": 1786889985000,
+          "timestamp_utc": "2026-08-16T14:19:45+00:00",
+          "source": "estimated_tack_bisector",
+          "from_deg": 55.018581284744315,
+          "avg_from_deg": 55.77225437242163,
+          "age_s": 0.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 43,
+          "min_boats_per_tack": 14,
+          "max_tack_deviation_deg": 17.888877042073375,
+          "assigned_by_leg": {
+            "0": 47
+          },
+          "classified_by_leg": {
+            "0:upwind": 47
+          },
+          "fresh_tack_sizes": [
+            29,
+            14
+          ],
+          "candidate_legs": [
+            0
+          ]
+        },
+        {
+          "timestamp_ms": 1786889995000,
+          "timestamp_utc": "2026-08-16T14:19:55+00:00",
+          "source": "estimated_tack_bisector",
+          "from_deg": 55.19337317766784,
+          "avg_from_deg": 55.25106067061529,
+          "age_s": 0.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 42,
+          "min_boats_per_tack": 14,
+          "max_tack_deviation_deg": 19.302049470616495,
+          "assigned_by_leg": {
+            "0": 52
+          },
+          "classified_by_leg": {
+            "0:upwind": 52
+          },
+          "fresh_tack_sizes": [
+            28,
+            14
+          ],
+          "candidate_legs": [
+            0
+          ]
+        }
+      ],
+      "lastAssignedDisplayFrameUtc": "2026-08-16T14:58:25+00:00",
+      "previousCalibration": null,
+      "selectedCalibration": {
+        "timestamp_ms": 1786889965000,
+        "timestamp_utc": "2026-08-16T14:19:25+00:00",
+        "from_deg": 49.30120478483267,
+        "historical_not_fresh_support": false,
+        "tacks": [
+          {
+            "boats": 11,
+            "representative_course_deg": 5.182727521971394,
+            "max_deviation_deg": 9.646586605120092,
+            "kinematics_using_future_data": 9
+          },
+          {
+            "boats": 1,
+            "representative_course_deg": 93.41968204769395,
+            "max_deviation_deg": 0.0,
+            "kinematics_using_future_data": 1
+          }
+        ]
+      }
+    },
+    {
+      "number": 4,
+      "raceId": "d336b280-786c-013f-5e61-04421a259aad",
+      "name": "Race 6",
+      "event": "VI Trofeo Club Marítimo Melilla Ciudad del Deporte clase Optimist",
+      "raceStartUtc": "2026-08-16T14:19:15.000Z",
+      "secondsAfterGun": 700.0,
+      "evidenceSha256": "f92c146052f8a54c9e08656f7ff3b352f38d76550c1905ddb4b25cc8e22ac88d",
+      "sessionSha256": "9cefea217cabc8dc11e3c0f91a0845f9365dc3c5861df84595a55cf5923c961f",
+      "samplingSeconds": 10,
+      "selected": {
+        "timestamp_ms": 1786890655000,
+        "timestamp_utc": "2026-08-16T14:30:55+00:00",
+        "source": "held_previous",
+        "from_deg": 24.17606974619124,
+        "avg_from_deg": 47.66141454548108,
+        "age_s": 1.0,
+        "reference_leg_index": 0,
+        "fresh_boats": 0,
+        "min_boats_per_tack": null,
+        "max_tack_deviation_deg": null,
+        "assigned_by_leg": {
+          "0": 4,
+          "1": 44,
+          "2": 10
+        },
+        "classified_by_leg": {
+          "0:upwind": 4,
+          "1:reach": 44,
+          "2:downwind": 10
+        },
+        "fresh_tack_sizes": [],
+        "candidate_legs": []
+      },
+      "before": [
+        {
+          "timestamp_ms": 1786890625000,
+          "timestamp_utc": "2026-08-16T14:30:25+00:00",
+          "source": "estimated_tack_bisector",
+          "from_deg": 43.52792293844349,
+          "avg_from_deg": 47.67345562547854,
+          "age_s": 0.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 6,
+          "min_boats_per_tack": 3,
+          "max_tack_deviation_deg": 14.398098657790285,
+          "assigned_by_leg": {
+            "0": 6,
+            "1": 48,
+            "2": 3
+          },
+          "classified_by_leg": {
+            "0:upwind": 6,
+            "1:reach": 48,
+            "2:downwind": 3
+          },
+          "fresh_tack_sizes": [
+            3,
+            3
+          ],
+          "candidate_legs": [
+            0
+          ]
+        },
+        {
+          "timestamp_ms": 1786890635000,
+          "timestamp_utc": "2026-08-16T14:30:35+00:00",
+          "source": "estimated_tack_bisector",
+          "from_deg": 48.824266140861845,
+          "avg_from_deg": 47.65939298948996,
+          "age_s": 0.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 5,
+          "min_boats_per_tack": 2,
+          "max_tack_deviation_deg": 19.39146625285173,
+          "assigned_by_leg": {
+            "0": 5,
+            "1": 48,
+            "2": 5
+          },
+          "classified_by_leg": {
+            "0:upwind": 5,
+            "1:reach": 48,
+            "2:downwind": 5
+          },
+          "fresh_tack_sizes": [
+            3,
+            2
+          ],
+          "candidate_legs": [
+            0
+          ]
+        },
+        {
+          "timestamp_ms": 1786890645000,
+          "timestamp_utc": "2026-08-16T14:30:45+00:00",
+          "source": "estimated_tack_bisector",
+          "from_deg": 55.74081377186531,
+          "avg_from_deg": 47.70269357091638,
+          "age_s": 0.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 3,
+          "min_boats_per_tack": 1,
+          "max_tack_deviation_deg": 3.1822621168404908,
+          "assigned_by_leg": {
+            "0": 4,
+            "1": 48,
+            "2": 6
+          },
+          "classified_by_leg": {
+            "0:upwind": 4,
+            "1:reach": 48,
+            "2:downwind": 6
+          },
+          "fresh_tack_sizes": [
+            2,
+            1
+          ],
+          "candidate_legs": [
+            0
+          ]
+        }
+      ],
+      "after": [
+        {
+          "timestamp_ms": 1786890665000,
+          "timestamp_utc": "2026-08-16T14:31:05+00:00",
+          "source": "held_previous",
+          "from_deg": 24.17606974619124,
+          "avg_from_deg": 47.66141454548108,
+          "age_s": 11.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {
+            "0": 4,
+            "1": 40,
+            "2": 13
+          },
+          "classified_by_leg": {
+            "0:upwind": 4,
+            "1:reach": 40,
+            "2:downwind": 13
+          },
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        },
+        {
+          "timestamp_ms": 1786890675000,
+          "timestamp_utc": "2026-08-16T14:31:15+00:00",
+          "source": "held_previous",
+          "from_deg": 24.17606974619124,
+          "avg_from_deg": 47.66141454548108,
+          "age_s": 21.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {
+            "0": 4,
+            "1": 37,
+            "2": 16
+          },
+          "classified_by_leg": {
+            "0:upwind": 4,
+            "1:reach": 37,
+            "2:downwind": 16
+          },
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        },
+        {
+          "timestamp_ms": 1786890685000,
+          "timestamp_utc": "2026-08-16T14:31:25+00:00",
+          "source": "held_previous",
+          "from_deg": 24.17606974619124,
+          "avg_from_deg": 47.66141454548108,
+          "age_s": 31.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {
+            "0": 4,
+            "1": 36,
+            "2": 17
+          },
+          "classified_by_leg": {
+            "0:upwind": 4,
+            "1:reach": 36,
+            "2:downwind": 17
+          },
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        }
+      ],
+      "lastAssignedDisplayFrameUtc": "2026-08-16T14:58:25+00:00",
+      "previousCalibration": {
+        "timestamp_ms": 1786890645000,
+        "timestamp_utc": "2026-08-16T14:30:45+00:00",
+        "from_deg": 55.74081377186531,
+        "historical_not_fresh_support": false,
+        "tacks": [
+          {
+            "boats": 2,
+            "representative_course_deg": 354.7399068114874,
+            "max_deviation_deg": 3.1822621168404908,
+            "kinematics_using_future_data": 2
+          },
+          {
+            "boats": 1,
+            "representative_course_deg": 116.74172073224324,
+            "max_deviation_deg": 0.0,
+            "kinematics_using_future_data": 0
+          }
+        ]
+      },
+      "selectedCalibration": {
+        "timestamp_ms": 1786890654000,
+        "timestamp_utc": "2026-08-16T14:30:54+00:00",
+        "from_deg": 24.17606974619124,
+        "historical_not_fresh_support": true,
+        "tacks": [
+          {
+            "boats": 2,
+            "representative_course_deg": 353.34438649124814,
+            "max_deviation_deg": 5.568031794871047,
+            "kinematics_using_future_data": 2
+          },
+          {
+            "boats": 1,
+            "representative_course_deg": 55.007753001134326,
+            "max_deviation_deg": 0.0,
+            "kinematics_using_future_data": 0
+          }
+        ]
+      }
+    },
+    {
+      "number": 5,
+      "raceId": "d336b280-786c-013f-5e61-04421a259aad",
+      "name": "Race 6",
+      "event": "VI Trofeo Club Marítimo Melilla Ciudad del Deporte clase Optimist",
+      "raceStartUtc": "2026-08-16T14:19:15.000Z",
+      "secondsAfterGun": 2690.0,
+      "evidenceSha256": "f92c146052f8a54c9e08656f7ff3b352f38d76550c1905ddb4b25cc8e22ac88d",
+      "sessionSha256": "9cefea217cabc8dc11e3c0f91a0845f9365dc3c5861df84595a55cf5923c961f",
+      "samplingSeconds": 10,
+      "selected": {
+        "timestamp_ms": 1786892645000,
+        "timestamp_utc": "2026-08-16T15:04:05+00:00",
+        "source": "held_previous",
+        "from_deg": 57.01623786285045,
+        "avg_from_deg": 51.48832743837568,
+        "age_s": 964.0,
+        "reference_leg_index": 3,
+        "fresh_boats": 0,
+        "min_boats_per_tack": null,
+        "max_tack_deviation_deg": null,
+        "assigned_by_leg": {},
+        "classified_by_leg": {},
+        "fresh_tack_sizes": [],
+        "candidate_legs": []
+      },
+      "before": [
+        {
+          "timestamp_ms": 1786892615000,
+          "timestamp_utc": "2026-08-16T15:03:35+00:00",
+          "source": "held_previous",
+          "from_deg": 57.01623786285045,
+          "avg_from_deg": 51.48832743837568,
+          "age_s": 934.0,
+          "reference_leg_index": 3,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {},
+          "classified_by_leg": {},
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        },
+        {
+          "timestamp_ms": 1786892625000,
+          "timestamp_utc": "2026-08-16T15:03:45+00:00",
+          "source": "held_previous",
+          "from_deg": 57.01623786285045,
+          "avg_from_deg": 51.48832743837568,
+          "age_s": 944.0,
+          "reference_leg_index": 3,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {},
+          "classified_by_leg": {},
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        },
+        {
+          "timestamp_ms": 1786892635000,
+          "timestamp_utc": "2026-08-16T15:03:55+00:00",
+          "source": "held_previous",
+          "from_deg": 57.01623786285045,
+          "avg_from_deg": 51.48832743837568,
+          "age_s": 954.0,
+          "reference_leg_index": 3,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {},
+          "classified_by_leg": {},
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        }
+      ],
+      "after": [],
+      "lastAssignedDisplayFrameUtc": "2026-08-16T14:58:25+00:00",
+      "previousCalibration": {
+        "timestamp_ms": 1786891681000,
+        "timestamp_utc": "2026-08-16T14:48:01+00:00",
+        "from_deg": 57.01623786285045,
+        "historical_not_fresh_support": true,
+        "tacks": [
+          {
+            "boats": 1,
+            "representative_course_deg": 355.5545974589844,
+            "max_deviation_deg": 0.0,
+            "kinematics_using_future_data": 0
+          },
+          {
+            "boats": 1,
+            "representative_course_deg": 118.47787826671652,
+            "max_deviation_deg": 0.0,
+            "kinematics_using_future_data": 0
+          }
+        ]
+      },
+      "selectedCalibration": {
+        "timestamp_ms": 1786891681000,
+        "timestamp_utc": "2026-08-16T14:48:01+00:00",
+        "from_deg": 57.01623786285045,
+        "historical_not_fresh_support": true,
+        "tacks": [
+          {
+            "boats": 1,
+            "representative_course_deg": 355.5545974589844,
+            "max_deviation_deg": 0.0,
+            "kinematics_using_future_data": 0
+          },
+          {
+            "boats": 1,
+            "representative_course_deg": 118.47787826671652,
+            "max_deviation_deg": 0.0,
+            "kinematics_using_future_data": 0
+          }
+        ]
+      }
+    },
+    {
+      "number": 6,
+      "raceId": "64554050-642f-013c-b37b-342e996a9920",
+      "name": "Race2",
+      "event": "2023 OPTIMIST JAPAN CHAMPIONSHIP",
+      "raceStartUtc": "2023-11-19T01:00:00.000Z",
+      "secondsAfterGun": 1020.0,
+      "evidenceSha256": "6d54aaaa0dca32efaa4240d02e9183dc53d7f5511a6c361cf9ab5d194a6f0655",
+      "sessionSha256": "700ec5acd6ee0bf427bf56fb3e1659b3f4c5b541d65740db5b6207db8f94ac52",
+      "samplingSeconds": 10,
+      "selected": {
+        "timestamp_ms": 1700356620000,
+        "timestamp_utc": "2023-11-19T01:17:00+00:00",
+        "source": "course_axis",
+        "from_deg": 271.1154545872346,
+        "avg_from_deg": 280.53246229352214,
+        "age_s": 0.0,
+        "reference_leg_index": 3,
+        "fresh_boats": 0,
+        "min_boats_per_tack": null,
+        "max_tack_deviation_deg": null,
+        "assigned_by_leg": {
+          "2": 81,
+          "3": 1
+        },
+        "classified_by_leg": {
+          "2:downwind": 81,
+          "3:upwind": 1
+        },
+        "fresh_tack_sizes": [],
+        "candidate_legs": [
+          3
+        ]
+      },
+      "before": [
+        {
+          "timestamp_ms": 1700356590000,
+          "timestamp_utc": "2023-11-19T01:16:30+00:00",
+          "source": "held_previous",
+          "from_deg": 57.32204115807826,
+          "avg_from_deg": 280.53246229352214,
+          "age_s": 368.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {
+            "2": 82
+          },
+          "classified_by_leg": {
+            "2:downwind": 82
+          },
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        },
+        {
+          "timestamp_ms": 1700356600000,
+          "timestamp_utc": "2023-11-19T01:16:40+00:00",
+          "source": "held_previous",
+          "from_deg": 57.32204115807826,
+          "avg_from_deg": 280.53246229352214,
+          "age_s": 378.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {
+            "2": 82
+          },
+          "classified_by_leg": {
+            "2:downwind": 82
+          },
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        },
+        {
+          "timestamp_ms": 1700356610000,
+          "timestamp_utc": "2023-11-19T01:16:50+00:00",
+          "source": "held_previous",
+          "from_deg": 57.32204115807826,
+          "avg_from_deg": 280.53246229352214,
+          "age_s": 388.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {
+            "2": 82
+          },
+          "classified_by_leg": {
+            "2:downwind": 82
+          },
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        }
+      ],
+      "after": [
+        {
+          "timestamp_ms": 1700356630000,
+          "timestamp_utc": "2023-11-19T01:17:10+00:00",
+          "source": "course_axis",
+          "from_deg": 271.0228303770007,
+          "avg_from_deg": 280.53246229352214,
+          "age_s": 0.0,
+          "reference_leg_index": 3,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {
+            "2": 81,
+            "3": 1
+          },
+          "classified_by_leg": {
+            "2:downwind": 81,
+            "3:upwind": 1
+          },
+          "fresh_tack_sizes": [],
+          "candidate_legs": [
+            3
+          ]
+        },
+        {
+          "timestamp_ms": 1700356640000,
+          "timestamp_utc": "2023-11-19T01:17:20+00:00",
+          "source": "course_axis",
+          "from_deg": 271.07788134209943,
+          "avg_from_deg": 280.53246229352214,
+          "age_s": 0.0,
+          "reference_leg_index": 3,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {
+            "2": 81,
+            "3": 1
+          },
+          "classified_by_leg": {
+            "2:downwind": 81,
+            "3:upwind": 1
+          },
+          "fresh_tack_sizes": [],
+          "candidate_legs": [
+            3
+          ]
+        },
+        {
+          "timestamp_ms": 1700356650000,
+          "timestamp_utc": "2023-11-19T01:17:30+00:00",
+          "source": "estimated_tack_bisector",
+          "from_deg": 273.5046889309722,
+          "avg_from_deg": 278.7331427850682,
+          "age_s": 0.0,
+          "reference_leg_index": 3,
+          "fresh_boats": 4,
+          "min_boats_per_tack": 1,
+          "max_tack_deviation_deg": 6.418123668056438,
+          "assigned_by_leg": {
+            "2": 77,
+            "3": 5
+          },
+          "classified_by_leg": {
+            "2:downwind": 77,
+            "3:upwind": 5
+          },
+          "fresh_tack_sizes": [
+            3,
+            1
+          ],
+          "candidate_legs": [
+            3
+          ]
+        }
+      ],
+      "lastAssignedDisplayFrameUtc": "2023-11-19T01:47:50+00:00",
+      "previousCalibration": {
+        "timestamp_ms": 1700356222000,
+        "timestamp_utc": "2023-11-19T01:10:22+00:00",
+        "from_deg": 57.32204115807826,
+        "historical_not_fresh_support": true,
+        "tacks": [
+          {
+            "boats": 1,
+            "representative_course_deg": 342.38622538888217,
+            "max_deviation_deg": 0.0,
+            "kinematics_using_future_data": 0
+          },
+          {
+            "boats": 1,
+            "representative_course_deg": 132.25785692727433,
+            "max_deviation_deg": 0.0,
+            "kinematics_using_future_data": 0
+          }
+        ]
+      },
+      "selectedCalibration": null
+    },
+    {
+      "number": 7,
+      "raceId": "7ce46750-5006-013b-a7db-342e996a9920",
+      "name": "Day4 Race 8",
+      "event": "2022 OPTIMIST JAPAN CHAMPIONSHIP",
+      "raceStartUtc": "2022-11-27T03:10:00.000Z",
+      "secondsAfterGun": 1950.0,
+      "evidenceSha256": "879f0e1f29afc1c2d10855b4e1caf31535bd22ddbfa66cf7d31782f671250bd1",
+      "sessionSha256": "5017526b0cbeb9ae0a490eb3319a3a4ef29e392119dd50e43404a3af008b052a",
+      "samplingSeconds": 10,
+      "selected": {
+        "timestamp_ms": 1669520550000,
+        "timestamp_utc": "2022-11-27T03:42:30+00:00",
+        "source": "course_axis",
+        "from_deg": 61.69544722497477,
+        "avg_from_deg": 47.950578404632665,
+        "age_s": 0.0,
+        "reference_leg_index": 3,
+        "fresh_boats": 0,
+        "min_boats_per_tack": null,
+        "max_tack_deviation_deg": null,
+        "assigned_by_leg": {
+          "2": 83,
+          "3": 1
+        },
+        "classified_by_leg": {
+          "2:downwind": 83,
+          "3:upwind": 1
+        },
+        "fresh_tack_sizes": [],
+        "candidate_legs": [
+          3
+        ]
+      },
+      "before": [
+        {
+          "timestamp_ms": 1669520520000,
+          "timestamp_utc": "2022-11-27T03:42:00+00:00",
+          "source": "held_previous",
+          "from_deg": 324.34075510689604,
+          "avg_from_deg": 47.950578404632665,
+          "age_s": 576.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {
+            "2": 84
+          },
+          "classified_by_leg": {
+            "2:downwind": 84
+          },
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        },
+        {
+          "timestamp_ms": 1669520530000,
+          "timestamp_utc": "2022-11-27T03:42:10+00:00",
+          "source": "held_previous",
+          "from_deg": 324.34075510689604,
+          "avg_from_deg": 47.950578404632665,
+          "age_s": 586.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {
+            "2": 84
+          },
+          "classified_by_leg": {
+            "2:downwind": 84
+          },
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        },
+        {
+          "timestamp_ms": 1669520540000,
+          "timestamp_utc": "2022-11-27T03:42:20+00:00",
+          "source": "held_previous",
+          "from_deg": 324.34075510689604,
+          "avg_from_deg": 47.950578404632665,
+          "age_s": 596.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {
+            "2": 84
+          },
+          "classified_by_leg": {
+            "2:downwind": 84
+          },
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        }
+      ],
+      "after": [
+        {
+          "timestamp_ms": 1669520560000,
+          "timestamp_utc": "2022-11-27T03:42:40+00:00",
+          "source": "course_axis",
+          "from_deg": 61.85661990392753,
+          "avg_from_deg": 47.950578404632665,
+          "age_s": 0.0,
+          "reference_leg_index": 3,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {
+            "2": 83,
+            "3": 1
+          },
+          "classified_by_leg": {
+            "2:downwind": 83,
+            "3:upwind": 1
+          },
+          "fresh_tack_sizes": [],
+          "candidate_legs": [
+            3
+          ]
+        },
+        {
+          "timestamp_ms": 1669520570000,
+          "timestamp_utc": "2022-11-27T03:42:50+00:00",
+          "source": "course_axis",
+          "from_deg": 61.960302617048455,
+          "avg_from_deg": 47.950578404632665,
+          "age_s": 0.0,
+          "reference_leg_index": 3,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {
+            "2": 83,
+            "3": 1
+          },
+          "classified_by_leg": {
+            "2:downwind": 83,
+            "3:upwind": 1
+          },
+          "fresh_tack_sizes": [],
+          "candidate_legs": [
+            3
+          ]
+        },
+        {
+          "timestamp_ms": 1669520580000,
+          "timestamp_utc": "2022-11-27T03:43:00+00:00",
+          "source": "course_axis",
+          "from_deg": 61.97735854394613,
+          "avg_from_deg": 47.950578404632665,
+          "age_s": 0.0,
+          "reference_leg_index": 3,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {
+            "2": 83,
+            "3": 1
+          },
+          "classified_by_leg": {
+            "2:downwind": 83,
+            "3:upwind": 1
+          },
+          "fresh_tack_sizes": [],
+          "candidate_legs": [
+            3
+          ]
+        }
+      ],
+      "lastAssignedDisplayFrameUtc": "2022-11-27T04:05:30+00:00",
+      "previousCalibration": {
+        "timestamp_ms": 1669519944000,
+        "timestamp_utc": "2022-11-27T03:32:24+00:00",
+        "from_deg": 324.34075510689604,
+        "historical_not_fresh_support": true,
+        "tacks": [
+          {
+            "boats": 1,
+            "representative_course_deg": 303.16210386399143,
+            "max_deviation_deg": 0.0,
+            "kinematics_using_future_data": 0
+          },
+          {
+            "boats": 2,
+            "representative_course_deg": 345.5194063498007,
+            "max_deviation_deg": 2.9477402889945665,
+            "kinematics_using_future_data": 0
+          }
+        ]
+      },
+      "selectedCalibration": null
+    },
+    {
+      "number": 8,
+      "raceId": "d184d6c0-786c-013f-5d33-04421a259aad",
+      "name": "Race 4",
+      "event": "VI Trofeo Club Marítimo Melilla Ciudad del Deporte clase Optimist",
+      "raceStartUtc": "2026-08-16T12:19:15.000Z",
+      "secondsAfterGun": 950.0,
+      "evidenceSha256": "c9af9a2a9dd693cfc9818078ab55bdcee8cbe0881d7ab2e9f2dec2cb394f719e",
+      "sessionSha256": "af83ffa5600cbae5460267dcd5ecbae93ca51743c3741d9a54ec2a3e48fb6377",
+      "samplingSeconds": 10,
+      "selected": {
+        "timestamp_ms": 1786883705000,
+        "timestamp_utc": "2026-08-16T12:35:05+00:00",
+        "source": "estimated_tack_bisector",
+        "from_deg": 48.30484899216222,
+        "avg_from_deg": 51.1726818591618,
+        "age_s": 0.0,
+        "reference_leg_index": 0,
+        "fresh_boats": 2,
+        "min_boats_per_tack": 1,
+        "max_tack_deviation_deg": 0.0,
+        "assigned_by_leg": {
+          "0": 2,
+          "1": 41,
+          "2": 6,
+          "4": 4,
+          "3": 5
+        },
+        "classified_by_leg": {
+          "0:upwind": 2,
+          "1:reach": 41,
+          "2:downwind": 6,
+          "4:downwind": 4,
+          "3:upwind": 5
+        },
+        "fresh_tack_sizes": [
+          1,
+          1
+        ],
+        "candidate_legs": [
+          0
+        ]
+      },
+      "before": [
+        {
+          "timestamp_ms": 1786883675000,
+          "timestamp_utc": "2026-08-16T12:34:35+00:00",
+          "source": "estimated_tack_bisector",
+          "from_deg": 328.5802330117578,
+          "avg_from_deg": 41.4856997183565,
+          "age_s": 0.0,
+          "reference_leg_index": 3,
+          "fresh_boats": 6,
+          "min_boats_per_tack": 1,
+          "max_tack_deviation_deg": 11.437141734541797,
+          "assigned_by_leg": {
+            "0": 4,
+            "1": 44,
+            "4": 3,
+            "3": 6,
+            "2": 1
+          },
+          "classified_by_leg": {
+            "0:upwind": 4,
+            "1:reach": 44,
+            "4:downwind": 3,
+            "3:upwind": 6,
+            "2:downwind": 1
+          },
+          "fresh_tack_sizes": [
+            5,
+            1
+          ],
+          "candidate_legs": [
+            3
+          ]
+        },
+        {
+          "timestamp_ms": 1786883685000,
+          "timestamp_utc": "2026-08-16T12:34:45+00:00",
+          "source": "estimated_tack_bisector",
+          "from_deg": 324.5912146408655,
+          "avg_from_deg": 40.681878856866604,
+          "age_s": 0.0,
+          "reference_leg_index": 3,
+          "fresh_boats": 6,
+          "min_boats_per_tack": 1,
+          "max_tack_deviation_deg": 9.92679243336255,
+          "assigned_by_leg": {
+            "0": 3,
+            "1": 43,
+            "2": 3,
+            "4": 3,
+            "3": 6
+          },
+          "classified_by_leg": {
+            "0:upwind": 3,
+            "1:reach": 43,
+            "2:downwind": 3,
+            "4:downwind": 3,
+            "3:upwind": 6
+          },
+          "fresh_tack_sizes": [
+            5,
+            1
+          ],
+          "candidate_legs": [
+            3
+          ]
+        },
+        {
+          "timestamp_ms": 1786883695000,
+          "timestamp_utc": "2026-08-16T12:34:55+00:00",
+          "source": "held_previous",
+          "from_deg": 314.22185266318616,
+          "avg_from_deg": 39.959276277350114,
+          "age_s": 1.0,
+          "reference_leg_index": 3,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {
+            "0": 2,
+            "1": 42,
+            "2": 4,
+            "4": 4,
+            "3": 5
+          },
+          "classified_by_leg": {
+            "0:upwind": 2,
+            "1:reach": 42,
+            "2:downwind": 4,
+            "4:downwind": 4,
+            "3:upwind": 5
+          },
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        }
+      ],
+      "after": [
+        {
+          "timestamp_ms": 1786883715000,
+          "timestamp_utc": "2026-08-16T12:35:15+00:00",
+          "source": "estimated_tack_bisector",
+          "from_deg": 50.47742850300848,
+          "avg_from_deg": 51.14785927502737,
+          "age_s": 0.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 2,
+          "min_boats_per_tack": 1,
+          "max_tack_deviation_deg": 0.0,
+          "assigned_by_leg": {
+            "0": 2,
+            "1": 40,
+            "2": 6,
+            "4": 4,
+            "3": 5
+          },
+          "classified_by_leg": {
+            "0:upwind": 2,
+            "1:reach": 40,
+            "2:downwind": 6,
+            "4:downwind": 4,
+            "3:upwind": 5
+          },
+          "fresh_tack_sizes": [
+            1,
+            1
+          ],
+          "candidate_legs": [
+            0
+          ]
+        },
+        {
+          "timestamp_ms": 1786883725000,
+          "timestamp_utc": "2026-08-16T12:35:25+00:00",
+          "source": "held_previous",
+          "from_deg": 50.47742743664361,
+          "avg_from_deg": 51.14712953477681,
+          "age_s": 9.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {
+            "0": 2,
+            "1": 36,
+            "2": 10,
+            "4": 4,
+            "3": 5
+          },
+          "classified_by_leg": {
+            "0:upwind": 2,
+            "1:reach": 36,
+            "2:downwind": 10,
+            "4:downwind": 4,
+            "3:upwind": 5
+          },
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        },
+        {
+          "timestamp_ms": 1786883735000,
+          "timestamp_utc": "2026-08-16T12:35:35+00:00",
+          "source": "estimated_tack_bisector",
+          "from_deg": 42.99877434959544,
+          "avg_from_deg": 51.17880820153607,
+          "age_s": 0.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 2,
+          "min_boats_per_tack": 1,
+          "max_tack_deviation_deg": 0.0,
+          "assigned_by_leg": {
+            "0": 2,
+            "1": 35,
+            "2": 12,
+            "4": 4,
+            "3": 5
+          },
+          "classified_by_leg": {
+            "0:upwind": 2,
+            "1:reach": 35,
+            "2:downwind": 12,
+            "4:downwind": 4,
+            "3:upwind": 5
+          },
+          "fresh_tack_sizes": [
+            1,
+            1
+          ],
+          "candidate_legs": [
+            0
+          ]
+        }
+      ],
+      "lastAssignedDisplayFrameUtc": "2026-08-16T13:03:05+00:00",
+      "previousCalibration": {
+        "timestamp_ms": 1786883694000,
+        "timestamp_utc": "2026-08-16T12:34:54+00:00",
+        "from_deg": 314.22185266318616,
+        "historical_not_fresh_support": true,
+        "tacks": [
+          {
+            "boats": 4,
+            "representative_course_deg": 293.3411926049549,
+            "max_deviation_deg": 7.697265578238529,
+            "kinematics_using_future_data": 1
+          },
+          {
+            "boats": 1,
+            "representative_course_deg": 335.1025127214174,
+            "max_deviation_deg": 0.0,
+            "kinematics_using_future_data": 1
+          }
+        ]
+      },
+      "selectedCalibration": {
+        "timestamp_ms": 1786883705000,
+        "timestamp_utc": "2026-08-16T12:35:05+00:00",
+        "from_deg": 48.30484899216222,
+        "historical_not_fresh_support": false,
+        "tacks": [
+          {
+            "boats": 1,
+            "representative_course_deg": 2.9206854644697984,
+            "max_deviation_deg": 0.0,
+            "kinematics_using_future_data": 0
+          },
+          {
+            "boats": 1,
+            "representative_course_deg": 93.68901251985464,
+            "max_deviation_deg": 0.0,
+            "kinematics_using_future_data": 1
+          }
+        ]
+      }
+    },
+    {
+      "number": 9,
+      "raceId": "d265b470-786c-013f-5dca-04421a259aad",
+      "name": "Race 5",
+      "event": "VI Trofeo Club Marítimo Melilla Ciudad del Deporte clase Optimist",
+      "raceStartUtc": "2026-08-16T13:24:17.000Z",
+      "secondsAfterGun": 5.0,
+      "evidenceSha256": "5a439dd9962bef29f1ef7af32d4c6ae2ef84a45d6368b8e9f58a318323a701b9",
+      "sessionSha256": "871d08d2d4542c7de57f06ed3f19a72595d87911ae7bd2a8f459d060c5fedc96",
+      "samplingSeconds": 5,
+      "selected": {
+        "timestamp_ms": 1786886662000,
+        "timestamp_utc": "2026-08-16T13:24:22+00:00",
+        "source": "estimated_tack_bisector",
+        "from_deg": 42.47403896702686,
+        "avg_from_deg": 42.47403896702684,
+        "age_s": 0.0,
+        "reference_leg_index": 0,
+        "fresh_boats": 13,
+        "min_boats_per_tack": 1,
+        "max_tack_deviation_deg": 12.468113777585046,
+        "assigned_by_leg": {
+          "0": 14
+        },
+        "classified_by_leg": {
+          "0:upwind": 14
+        },
+        "fresh_tack_sizes": [
+          12,
+          1
+        ],
+        "candidate_legs": [
+          0
+        ]
+      },
+      "before": [
+        {
+          "timestamp_ms": 1786886647000,
+          "timestamp_utc": "2026-08-16T13:24:07+00:00",
+          "source": "unavailable",
+          "from_deg": null,
+          "avg_from_deg": null,
+          "age_s": null,
+          "reference_leg_index": null,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {},
+          "classified_by_leg": {},
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        },
+        {
+          "timestamp_ms": 1786886652000,
+          "timestamp_utc": "2026-08-16T13:24:12+00:00",
+          "source": "unavailable",
+          "from_deg": null,
+          "avg_from_deg": null,
+          "age_s": null,
+          "reference_leg_index": null,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {},
+          "classified_by_leg": {},
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        },
+        {
+          "timestamp_ms": 1786886657000,
+          "timestamp_utc": "2026-08-16T13:24:17+00:00",
+          "source": "course_axis",
+          "from_deg": 60.02309256324227,
+          "avg_from_deg": null,
+          "age_s": 0.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {
+            "0": 1
+          },
+          "classified_by_leg": {
+            "0:upwind": 1
+          },
+          "fresh_tack_sizes": [],
+          "candidate_legs": [
+            0
+          ]
+        }
+      ],
+      "after": [
+        {
+          "timestamp_ms": 1786886667000,
+          "timestamp_utc": "2026-08-16T13:24:27+00:00",
+          "source": "estimated_tack_bisector",
+          "from_deg": 35.027049622100776,
+          "avg_from_deg": 39.865066414801106,
+          "age_s": 0.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 19,
+          "min_boats_per_tack": 3,
+          "max_tack_deviation_deg": 18.58769468660529,
+          "assigned_by_leg": {
+            "0": 25
+          },
+          "classified_by_leg": {
+            "0:upwind": 25
+          },
+          "fresh_tack_sizes": [
+            16,
+            3
+          ],
+          "candidate_legs": [
+            0
+          ]
+        },
+        {
+          "timestamp_ms": 1786886672000,
+          "timestamp_utc": "2026-08-16T13:24:32+00:00",
+          "source": "estimated_tack_bisector",
+          "from_deg": 44.22471129644498,
+          "avg_from_deg": 41.566774329240445,
+          "age_s": 0.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 31,
+          "min_boats_per_tack": 9,
+          "max_tack_deviation_deg": 16.566793684046672,
+          "assigned_by_leg": {
+            "0": 32
+          },
+          "classified_by_leg": {
+            "0:upwind": 32
+          },
+          "fresh_tack_sizes": [
+            22,
+            9
+          ],
+          "candidate_legs": [
+            0
+          ]
+        },
+        {
+          "timestamp_ms": 1786886677000,
+          "timestamp_utc": "2026-08-16T13:24:37+00:00",
+          "source": "estimated_tack_bisector",
+          "from_deg": 44.6255732186568,
+          "avg_from_deg": 42.524004963138964,
+          "age_s": 0.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 34,
+          "min_boats_per_tack": 11,
+          "max_tack_deviation_deg": 15.866432673727445,
+          "assigned_by_leg": {
+            "0": 38
+          },
+          "classified_by_leg": {
+            "0:upwind": 38
+          },
+          "fresh_tack_sizes": [
+            23,
+            11
+          ],
+          "candidate_legs": [
+            0
+          ]
+        }
+      ],
+      "lastAssignedDisplayFrameUtc": "2026-08-16T14:05:22+00:00",
+      "previousCalibration": null,
+      "selectedCalibration": {
+        "timestamp_ms": 1786886662000,
+        "timestamp_utc": "2026-08-16T13:24:22+00:00",
+        "from_deg": 42.47403896702686,
+        "historical_not_fresh_support": false,
+        "tacks": [
+          {
+            "boats": 12,
+            "representative_course_deg": 3.9710399263368714,
+            "max_deviation_deg": 12.468113777585046,
+            "kinematics_using_future_data": 10
+          },
+          {
+            "boats": 1,
+            "representative_course_deg": 80.97703800771684,
+            "max_deviation_deg": 0.0,
+            "kinematics_using_future_data": 1
+          }
+        ]
+      }
+    },
+    {
+      "number": 10,
+      "raceId": "d184d6c0-786c-013f-5d33-04421a259aad",
+      "name": "Race 4",
+      "event": "VI Trofeo Club Marítimo Melilla Ciudad del Deporte clase Optimist",
+      "raceStartUtc": "2026-08-16T12:19:15.000Z",
+      "secondsAfterGun": 20.0,
+      "evidenceSha256": "c9af9a2a9dd693cfc9818078ab55bdcee8cbe0881d7ab2e9f2dec2cb394f719e",
+      "sessionSha256": "af83ffa5600cbae5460267dcd5ecbae93ca51743c3741d9a54ec2a3e48fb6377",
+      "samplingSeconds": 10,
+      "selected": {
+        "timestamp_ms": 1786882775000,
+        "timestamp_utc": "2026-08-16T12:19:35+00:00",
+        "source": "estimated_tack_bisector",
+        "from_deg": 33.30932336616268,
+        "avg_from_deg": 45.71709323605171,
+        "age_s": 0.0,
+        "reference_leg_index": 0,
+        "fresh_boats": 27,
+        "min_boats_per_tack": 1,
+        "max_tack_deviation_deg": 19.54105329196662,
+        "assigned_by_leg": {
+          "0": 32,
+          "3": 8,
+          "1": 3,
+          "2": 1
+        },
+        "classified_by_leg": {
+          "0:upwind": 32,
+          "3:upwind": 8,
+          "1:reach": 3,
+          "2:downwind": 1
+        },
+        "fresh_tack_sizes": [
+          26,
+          1
+        ],
+        "candidate_legs": [
+          0
+        ]
+      },
+      "before": [
+        {
+          "timestamp_ms": 1786882745000,
+          "timestamp_utc": "2026-08-16T12:19:05+00:00",
+          "source": "course_axis",
+          "from_deg": 48.61740797862509,
+          "avg_from_deg": 52.32733108483387,
+          "age_s": 0.0,
+          "reference_leg_index": 3,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {
+            "0": 16,
+            "3": 8,
+            "1": 3,
+            "2": 1
+          },
+          "classified_by_leg": {
+            "0:upwind": 16,
+            "3:upwind": 8,
+            "1:reach": 3,
+            "2:downwind": 1
+          },
+          "fresh_tack_sizes": [],
+          "candidate_legs": [
+            3
+          ]
+        },
+        {
+          "timestamp_ms": 1786882755000,
+          "timestamp_utc": "2026-08-16T12:19:15+00:00",
+          "source": "held_previous",
+          "from_deg": 62.153906290711184,
+          "avg_from_deg": 57.01596855894462,
+          "age_s": 2.0,
+          "reference_leg_index": 3,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {
+            "0": 17,
+            "3": 8,
+            "1": 3,
+            "2": 1
+          },
+          "classified_by_leg": {
+            "0:upwind": 17,
+            "3:upwind": 8,
+            "1:reach": 3,
+            "2:downwind": 1
+          },
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        },
+        {
+          "timestamp_ms": 1786882765000,
+          "timestamp_utc": "2026-08-16T12:19:25+00:00",
+          "source": "held_previous",
+          "from_deg": 62.153906290711184,
+          "avg_from_deg": 57.01596855894462,
+          "age_s": 12.0,
+          "reference_leg_index": 3,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {
+            "0": 24,
+            "3": 8,
+            "1": 3,
+            "2": 1
+          },
+          "classified_by_leg": {
+            "0:upwind": 24,
+            "3:upwind": 8,
+            "1:reach": 3,
+            "2:downwind": 1
+          },
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        }
+      ],
+      "after": [
+        {
+          "timestamp_ms": 1786882785000,
+          "timestamp_utc": "2026-08-16T12:19:45+00:00",
+          "source": "estimated_tack_bisector",
+          "from_deg": 50.58475386630836,
+          "avg_from_deg": 50.425782019502776,
+          "age_s": 0.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 29,
+          "min_boats_per_tack": 3,
+          "max_tack_deviation_deg": 19.60680984428302,
+          "assigned_by_leg": {
+            "0": 35,
+            "3": 8,
+            "1": 3,
+            "2": 1
+          },
+          "classified_by_leg": {
+            "0:upwind": 35,
+            "3:upwind": 8,
+            "1:reach": 3,
+            "2:downwind": 1
+          },
+          "fresh_tack_sizes": [
+            26,
+            3
+          ],
+          "candidate_legs": [
+            0
+          ]
+        },
+        {
+          "timestamp_ms": 1786882795000,
+          "timestamp_utc": "2026-08-16T12:19:55+00:00",
+          "source": "estimated_tack_bisector",
+          "from_deg": 48.5336414403116,
+          "avg_from_deg": 50.37506464487427,
+          "age_s": 0.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 32,
+          "min_boats_per_tack": 10,
+          "max_tack_deviation_deg": 18.949417796503326,
+          "assigned_by_leg": {
+            "0": 38,
+            "3": 8,
+            "1": 3,
+            "2": 1
+          },
+          "classified_by_leg": {
+            "0:upwind": 38,
+            "3:upwind": 8,
+            "1:reach": 3,
+            "2:downwind": 1
+          },
+          "fresh_tack_sizes": [
+            22,
+            10
+          ],
+          "candidate_legs": [
+            0,
+            3
+          ]
+        },
+        {
+          "timestamp_ms": 1786882805000,
+          "timestamp_utc": "2026-08-16T12:20:05+00:00",
+          "source": "estimated_tack_bisector",
+          "from_deg": 51.883141853066356,
+          "avg_from_deg": 50.340316644470704,
+          "age_s": 0.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 34,
+          "min_boats_per_tack": 15,
+          "max_tack_deviation_deg": 18.144414665550926,
+          "assigned_by_leg": {
+            "0": 43,
+            "3": 8,
+            "1": 3,
+            "2": 1
+          },
+          "classified_by_leg": {
+            "0:upwind": 43,
+            "3:upwind": 8,
+            "1:reach": 3,
+            "2:downwind": 1
+          },
+          "fresh_tack_sizes": [
+            15,
+            19
+          ],
+          "candidate_legs": [
+            0,
+            3
+          ]
+        }
+      ],
+      "lastAssignedDisplayFrameUtc": "2026-08-16T13:03:05+00:00",
+      "previousCalibration": {
+        "timestamp_ms": 1786882753000,
+        "timestamp_utc": "2026-08-16T12:19:13+00:00",
+        "from_deg": 62.153906290711184,
+        "historical_not_fresh_support": true,
+        "tacks": [
+          {
+            "boats": 5,
+            "representative_course_deg": 346.8712248582793,
+            "max_deviation_deg": 19.84427864302569,
+            "kinematics_using_future_data": 4
+          },
+          {
+            "boats": 1,
+            "representative_course_deg": 137.4365877231431,
+            "max_deviation_deg": 0.0,
+            "kinematics_using_future_data": 0
+          }
+        ]
+      },
+      "selectedCalibration": {
+        "timestamp_ms": 1786882775000,
+        "timestamp_utc": "2026-08-16T12:19:35+00:00",
+        "from_deg": 33.30932336616268,
+        "historical_not_fresh_support": false,
+        "tacks": [
+          {
+            "boats": 26,
+            "representative_course_deg": 7.105427357601002e-15,
+            "max_deviation_deg": 19.54105329196662,
+            "kinematics_using_future_data": 19
+          },
+          {
+            "boats": 1,
+            "representative_course_deg": 66.61864673232535,
+            "max_deviation_deg": 0.0,
+            "kinematics_using_future_data": 0
+          }
+        ]
+      },
+      "laterLegBeforeGun": [
+        {
+          "competitor_id": "ad60f600-786c-013f-5b4b-04421a259aad",
+          "leg_index": 3,
+          "leg_start_timestamp_ms": 1786882385382,
+          "leg_end_timestamp_ms": 1786883665879,
+          "leg_passing_source_records": [
+            13742,
+            13743
+          ]
+        },
+        {
+          "competitor_id": "ad92e100-786c-013f-5b73-04421a259aad",
+          "leg_index": 3,
+          "leg_start_timestamp_ms": 1786882386000,
+          "leg_end_timestamp_ms": 1786883818333,
+          "leg_passing_source_records": [
+            13952,
+            13953
+          ]
+        },
+        {
+          "competitor_id": "ad9a6ff0-786c-013f-5b79-04421a259aad",
+          "leg_index": 3,
+          "leg_start_timestamp_ms": 1786882344053,
+          "leg_end_timestamp_ms": 1786883690173,
+          "leg_passing_source_records": [
+            13602,
+            13603
+          ]
+        },
+        {
+          "competitor_id": "add385a0-786c-013f-5ba7-04421a259aad",
+          "leg_index": 3,
+          "leg_start_timestamp_ms": 1786882467000,
+          "leg_end_timestamp_ms": 1786883663497,
+          "leg_passing_source_records": [
+            13812,
+            13813
+          ]
+        },
+        {
+          "competitor_id": "addb0140-786c-013f-5bad-04421a259aad",
+          "leg_index": 3,
+          "leg_start_timestamp_ms": 1786882320017,
+          "leg_end_timestamp_ms": 1786883787982,
+          "leg_passing_source_records": [
+            13728,
+            13729
+          ]
+        },
+        {
+          "competitor_id": "ae06aaf0-786c-013f-5bcf-04421a259aad",
+          "leg_index": 3,
+          "leg_start_timestamp_ms": 1786882178398,
+          "leg_end_timestamp_ms": 1786883643364,
+          "leg_passing_source_records": [
+            13693,
+            13694
+          ]
+        },
+        {
+          "competitor_id": "ae0e10c0-786c-013f-5bd5-04421a259aad",
+          "leg_index": 3,
+          "leg_start_timestamp_ms": 1786882400000,
+          "leg_end_timestamp_ms": 1786883762323,
+          "leg_passing_source_records": [
+            13567,
+            13568
+          ]
+        },
+        {
+          "competitor_id": "ae195730-786c-013f-5bde-04421a259aad",
+          "leg_index": 3,
+          "leg_start_timestamp_ms": 1786882653000,
+          "leg_end_timestamp_ms": 1786883810066,
+          "leg_passing_source_records": [
+            13931,
+            13932
+          ]
+        }
+      ]
+    },
+    {
+      "number": 11,
+      "raceId": "cc833490-7a22-013f-5674-04421a259aad",
+      "name": "Junior R7",
+      "event": "Irish National Optimist Championships 2026",
+      "raceStartUtc": "2026-08-16T10:16:00.000Z",
+      "secondsAfterGun": 1020.0,
+      "evidenceSha256": "7da05092564e198ee43b8f191d85822ba616ffa8a50344fdb691c06e27f52746",
+      "sessionSha256": "8f7e673cd7069811e972fba03ffa21a2ad1dbdd5383f54f57fe63ccbd9184139",
+      "samplingSeconds": 10,
+      "selected": {
+        "timestamp_ms": 1786876380000,
+        "timestamp_utc": "2026-08-16T10:33:00+00:00",
+        "source": "estimated_tack_bisector",
+        "from_deg": 215.10099855483838,
+        "avg_from_deg": 206.16036891955625,
+        "age_s": 0.0,
+        "reference_leg_index": 0,
+        "fresh_boats": 11,
+        "min_boats_per_tack": 1,
+        "max_tack_deviation_deg": 7.863864356577878,
+        "assigned_by_leg": {
+          "0": 11,
+          "1": 41
+        },
+        "classified_by_leg": {
+          "0:upwind": 11,
+          "1:reach": 41
+        },
+        "fresh_tack_sizes": [
+          10,
+          1
+        ],
+        "candidate_legs": [
+          0
+        ]
+      },
+      "before": [
+        {
+          "timestamp_ms": 1786876350000,
+          "timestamp_utc": "2026-08-16T10:32:30+00:00",
+          "source": "estimated_tack_bisector",
+          "from_deg": 206.71262010329764,
+          "avg_from_deg": 206.267515362998,
+          "age_s": 0.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 17,
+          "min_boats_per_tack": 5,
+          "max_tack_deviation_deg": 19.353389642604782,
+          "assigned_by_leg": {
+            "0": 19,
+            "1": 34
+          },
+          "classified_by_leg": {
+            "0:upwind": 19,
+            "1:reach": 34
+          },
+          "fresh_tack_sizes": [
+            12,
+            5
+          ],
+          "candidate_legs": [
+            0
+          ]
+        },
+        {
+          "timestamp_ms": 1786876360000,
+          "timestamp_utc": "2026-08-16T10:32:40+00:00",
+          "source": "estimated_tack_bisector",
+          "from_deg": 192.3942374361558,
+          "avg_from_deg": 206.1703949750372,
+          "age_s": 0.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 15,
+          "min_boats_per_tack": 2,
+          "max_tack_deviation_deg": 14.579212223674233,
+          "assigned_by_leg": {
+            "0": 17,
+            "1": 36
+          },
+          "classified_by_leg": {
+            "0:upwind": 17,
+            "1:reach": 36
+          },
+          "fresh_tack_sizes": [
+            13,
+            2
+          ],
+          "candidate_legs": [
+            0
+          ]
+        },
+        {
+          "timestamp_ms": 1786876370000,
+          "timestamp_utc": "2026-08-16T10:32:50+00:00",
+          "source": "estimated_tack_bisector",
+          "from_deg": 205.3506421879644,
+          "avg_from_deg": 206.1538407221338,
+          "age_s": 0.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 14,
+          "min_boats_per_tack": 2,
+          "max_tack_deviation_deg": 15.772050648239968,
+          "assigned_by_leg": {
+            "0": 14,
+            "1": 39
+          },
+          "classified_by_leg": {
+            "0:upwind": 14,
+            "1:reach": 39
+          },
+          "fresh_tack_sizes": [
+            12,
+            2
+          ],
+          "candidate_legs": [
+            0
+          ]
+        }
+      ],
+      "after": [
+        {
+          "timestamp_ms": 1786876390000,
+          "timestamp_utc": "2026-08-16T10:33:10+00:00",
+          "source": "estimated_tack_bisector",
+          "from_deg": 200.07427015321136,
+          "avg_from_deg": 206.1655048721067,
+          "age_s": 0.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 11,
+          "min_boats_per_tack": 3,
+          "max_tack_deviation_deg": 13.093885380006881,
+          "assigned_by_leg": {
+            "0": 11,
+            "1": 42
+          },
+          "classified_by_leg": {
+            "0:upwind": 11,
+            "1:reach": 42
+          },
+          "fresh_tack_sizes": [
+            8,
+            3
+          ],
+          "candidate_legs": [
+            0
+          ]
+        },
+        {
+          "timestamp_ms": 1786876400000,
+          "timestamp_utc": "2026-08-16T10:33:20+00:00",
+          "source": "held_previous",
+          "from_deg": 189.56270277791535,
+          "avg_from_deg": 206.13105537387838,
+          "age_s": 7.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {
+            "0": 7,
+            "1": 46
+          },
+          "classified_by_leg": {
+            "0:upwind": 7,
+            "1:reach": 46
+          },
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        },
+        {
+          "timestamp_ms": 1786876410000,
+          "timestamp_utc": "2026-08-16T10:33:30+00:00",
+          "source": "held_previous",
+          "from_deg": 189.56270277791535,
+          "avg_from_deg": 206.13105537387838,
+          "age_s": 17.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {
+            "0": 6,
+            "1": 47
+          },
+          "classified_by_leg": {
+            "0:upwind": 6,
+            "1:reach": 47
+          },
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        }
+      ],
+      "lastAssignedDisplayFrameUtc": "2026-08-16T10:55:20+00:00",
+      "previousCalibration": {
+        "timestamp_ms": 1786876370000,
+        "timestamp_utc": "2026-08-16T10:32:50+00:00",
+        "from_deg": 205.3506421879644,
+        "historical_not_fresh_support": false,
+        "tacks": [
+          {
+            "boats": 12,
+            "representative_course_deg": 148.66372739968784,
+            "max_deviation_deg": 15.772050648239968,
+            "kinematics_using_future_data": 7
+          },
+          {
+            "boats": 2,
+            "representative_course_deg": 262.03755697624104,
+            "max_deviation_deg": 6.212215045118711,
+            "kinematics_using_future_data": 1
+          }
+        ]
+      },
+      "selectedCalibration": {
+        "timestamp_ms": 1786876380000,
+        "timestamp_utc": "2026-08-16T10:33:00+00:00",
+        "from_deg": 215.10099855483838,
+        "historical_not_fresh_support": false,
+        "tacks": [
+          {
+            "boats": 10,
+            "representative_course_deg": 145.33913019295784,
+            "max_deviation_deg": 7.863864356577878,
+            "kinematics_using_future_data": 7
+          },
+          {
+            "boats": 1,
+            "representative_course_deg": 284.86286691671893,
+            "max_deviation_deg": 0.0,
+            "kinematics_using_future_data": 1
+          }
+        ]
+      }
+    },
+    {
+      "number": 12,
+      "raceId": "6f812820-7b55-013f-6b1d-04421a259aad",
+      "name": "Senior R10",
+      "event": "Irish National Optimist Championships 2026",
+      "raceStartUtc": "2026-08-16T12:30:00.000Z",
+      "secondsAfterGun": 10.0,
+      "evidenceSha256": "31adfbd080a18f087afe4371f9f3fef3d38e095cf76b34759ec7804aa4721d16",
+      "sessionSha256": "63338527fec6ba916d680f84a771cc887c44a71c8b864566f4f39d4ef0aa2709",
+      "samplingSeconds": 10,
+      "selected": {
+        "timestamp_ms": 1786883410000,
+        "timestamp_utc": "2026-08-16T12:30:10+00:00",
+        "source": "estimated_tack_bisector",
+        "from_deg": 213.02947916158402,
+        "avg_from_deg": 217.06665802819984,
+        "age_s": 0.0,
+        "reference_leg_index": 0,
+        "fresh_boats": 12,
+        "min_boats_per_tack": 1,
+        "max_tack_deviation_deg": 14.572646200299971,
+        "assigned_by_leg": {
+          "0": 16
+        },
+        "classified_by_leg": {
+          "0:upwind": 16
+        },
+        "fresh_tack_sizes": [
+          11,
+          1
+        ],
+        "candidate_legs": [
+          0
+        ]
+      },
+      "before": [
+        {
+          "timestamp_ms": 1786883380000,
+          "timestamp_utc": "2026-08-16T12:29:40+00:00",
+          "source": "unavailable",
+          "from_deg": null,
+          "avg_from_deg": null,
+          "age_s": null,
+          "reference_leg_index": null,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {},
+          "classified_by_leg": {},
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        },
+        {
+          "timestamp_ms": 1786883390000,
+          "timestamp_utc": "2026-08-16T12:29:50+00:00",
+          "source": "unavailable",
+          "from_deg": null,
+          "avg_from_deg": null,
+          "age_s": null,
+          "reference_leg_index": null,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {},
+          "classified_by_leg": {},
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        },
+        {
+          "timestamp_ms": 1786883400000,
+          "timestamp_utc": "2026-08-16T12:30:00+00:00",
+          "source": "unavailable",
+          "from_deg": null,
+          "avg_from_deg": null,
+          "age_s": null,
+          "reference_leg_index": null,
+          "fresh_boats": 0,
+          "min_boats_per_tack": null,
+          "max_tack_deviation_deg": null,
+          "assigned_by_leg": {},
+          "classified_by_leg": {},
+          "fresh_tack_sizes": [],
+          "candidate_legs": []
+        }
+      ],
+      "after": [
+        {
+          "timestamp_ms": 1786883420000,
+          "timestamp_utc": "2026-08-16T12:30:20+00:00",
+          "source": "estimated_tack_bisector",
+          "from_deg": 215.83077132914468,
+          "avg_from_deg": 215.36448302975595,
+          "age_s": 0.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 43,
+          "min_boats_per_tack": 5,
+          "max_tack_deviation_deg": 14.437540177840376,
+          "assigned_by_leg": {
+            "0": 47
+          },
+          "classified_by_leg": {
+            "0:upwind": 47
+          },
+          "fresh_tack_sizes": [
+            38,
+            5
+          ],
+          "candidate_legs": [
+            0
+          ]
+        },
+        {
+          "timestamp_ms": 1786883430000,
+          "timestamp_utc": "2026-08-16T12:30:30+00:00",
+          "source": "estimated_tack_bisector",
+          "from_deg": 216.53266475931025,
+          "avg_from_deg": 215.58919829455547,
+          "age_s": 0.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 47,
+          "min_boats_per_tack": 13,
+          "max_tack_deviation_deg": 16.614571467186494,
+          "assigned_by_leg": {
+            "0": 52
+          },
+          "classified_by_leg": {
+            "0:upwind": 52
+          },
+          "fresh_tack_sizes": [
+            34,
+            13
+          ],
+          "candidate_legs": [
+            0
+          ]
+        },
+        {
+          "timestamp_ms": 1786883440000,
+          "timestamp_utc": "2026-08-16T12:30:40+00:00",
+          "source": "estimated_tack_bisector",
+          "from_deg": 216.07608465864797,
+          "avg_from_deg": 215.6013958045319,
+          "age_s": 0.0,
+          "reference_leg_index": 0,
+          "fresh_boats": 48,
+          "min_boats_per_tack": 18,
+          "max_tack_deviation_deg": 10.284246093111022,
+          "assigned_by_leg": {
+            "0": 53
+          },
+          "classified_by_leg": {
+            "0:upwind": 53
+          },
+          "fresh_tack_sizes": [
+            30,
+            18
+          ],
+          "candidate_legs": [
+            0
+          ]
+        }
+      ],
+      "lastAssignedDisplayFrameUtc": "2026-08-16T13:34:20+00:00",
+      "previousCalibration": null,
+      "selectedCalibration": {
+        "timestamp_ms": 1786883410000,
+        "timestamp_utc": "2026-08-16T12:30:10+00:00",
+        "from_deg": 213.02947916158402,
+        "historical_not_fresh_support": false,
+        "tacks": [
+          {
+            "boats": 11,
+            "representative_course_deg": 171.76262685116504,
+            "max_deviation_deg": 14.572646200299971,
+            "kinematics_using_future_data": 9
+          },
+          {
+            "boats": 1,
+            "representative_course_deg": 254.296331472003,
+            "max_deviation_deg": 0.0,
+            "kinematics_using_future_data": 1
+          }
+        ]
+      }
+    }
+  ],
+  "race4RecordedPassages": {
+    "sourceFile": "control_passings.csv",
+    "sourceFileSha256": "5f397b5658973fd882d13d827f1be0df40f4e8823aad368e9ed7452d3d7a8736",
+    "rows": [
+      {
+        "source_record": 13567,
+        "race_id": "d184d6c0-786c-013f-5d33-04421a259aad",
+        "competitor_id": "ae0e10c0-786c-013f-5bd5-04421a259aad",
+        "sequence": "3",
+        "control_id": "e7ebb210-786a-013f-5afa-04421a259aad",
+        "timestamp_utc": "2026-08-16T12:13:20.000Z",
+        "timestamp_unix_ms": "1786882400000"
+      },
+      {
+        "source_record": 13568,
+        "race_id": "d184d6c0-786c-013f-5d33-04421a259aad",
+        "competitor_id": "ae0e10c0-786c-013f-5bd5-04421a259aad",
+        "sequence": "4",
+        "control_id": "e7e83af0-786a-013f-5af6-04421a259aad",
+        "timestamp_utc": "2026-08-16T12:36:02.323Z",
+        "timestamp_unix_ms": "1786883762323"
+      },
+      {
+        "source_record": 13602,
+        "race_id": "d184d6c0-786c-013f-5d33-04421a259aad",
+        "competitor_id": "ad9a6ff0-786c-013f-5b79-04421a259aad",
+        "sequence": "3",
+        "control_id": "e7ebb210-786a-013f-5afa-04421a259aad",
+        "timestamp_utc": "2026-08-16T12:12:24.053Z",
+        "timestamp_unix_ms": "1786882344053"
+      },
+      {
+        "source_record": 13603,
+        "race_id": "d184d6c0-786c-013f-5d33-04421a259aad",
+        "competitor_id": "ad9a6ff0-786c-013f-5b79-04421a259aad",
+        "sequence": "4",
+        "control_id": "e7e83af0-786a-013f-5af6-04421a259aad",
+        "timestamp_utc": "2026-08-16T12:34:50.173Z",
+        "timestamp_unix_ms": "1786883690173"
+      },
+      {
+        "source_record": 13693,
+        "race_id": "d184d6c0-786c-013f-5d33-04421a259aad",
+        "competitor_id": "ae06aaf0-786c-013f-5bcf-04421a259aad",
+        "sequence": "3",
+        "control_id": "e7ebb210-786a-013f-5afa-04421a259aad",
+        "timestamp_utc": "2026-08-16T12:09:38.398Z",
+        "timestamp_unix_ms": "1786882178398"
+      },
+      {
+        "source_record": 13694,
+        "race_id": "d184d6c0-786c-013f-5d33-04421a259aad",
+        "competitor_id": "ae06aaf0-786c-013f-5bcf-04421a259aad",
+        "sequence": "4",
+        "control_id": "e7e83af0-786a-013f-5af6-04421a259aad",
+        "timestamp_utc": "2026-08-16T12:34:03.364Z",
+        "timestamp_unix_ms": "1786883643364"
+      },
+      {
+        "source_record": 13728,
+        "race_id": "d184d6c0-786c-013f-5d33-04421a259aad",
+        "competitor_id": "addb0140-786c-013f-5bad-04421a259aad",
+        "sequence": "3",
+        "control_id": "e7ebb210-786a-013f-5afa-04421a259aad",
+        "timestamp_utc": "2026-08-16T12:12:00.017Z",
+        "timestamp_unix_ms": "1786882320017"
+      },
+      {
+        "source_record": 13729,
+        "race_id": "d184d6c0-786c-013f-5d33-04421a259aad",
+        "competitor_id": "addb0140-786c-013f-5bad-04421a259aad",
+        "sequence": "4",
+        "control_id": "e7e83af0-786a-013f-5af6-04421a259aad",
+        "timestamp_utc": "2026-08-16T12:36:27.982Z",
+        "timestamp_unix_ms": "1786883787982"
+      },
+      {
+        "source_record": 13742,
+        "race_id": "d184d6c0-786c-013f-5d33-04421a259aad",
+        "competitor_id": "ad60f600-786c-013f-5b4b-04421a259aad",
+        "sequence": "3",
+        "control_id": "e7ebb210-786a-013f-5afa-04421a259aad",
+        "timestamp_utc": "2026-08-16T12:13:05.382Z",
+        "timestamp_unix_ms": "1786882385382"
+      },
+      {
+        "source_record": 13743,
+        "race_id": "d184d6c0-786c-013f-5d33-04421a259aad",
+        "competitor_id": "ad60f600-786c-013f-5b4b-04421a259aad",
+        "sequence": "4",
+        "control_id": "e7e83af0-786a-013f-5af6-04421a259aad",
+        "timestamp_utc": "2026-08-16T12:34:25.879Z",
+        "timestamp_unix_ms": "1786883665879"
+      },
+      {
+        "source_record": 13812,
+        "race_id": "d184d6c0-786c-013f-5d33-04421a259aad",
+        "competitor_id": "add385a0-786c-013f-5ba7-04421a259aad",
+        "sequence": "3",
+        "control_id": "e7ebb210-786a-013f-5afa-04421a259aad",
+        "timestamp_utc": "2026-08-16T12:14:27.000Z",
+        "timestamp_unix_ms": "1786882467000"
+      },
+      {
+        "source_record": 13813,
+        "race_id": "d184d6c0-786c-013f-5d33-04421a259aad",
+        "competitor_id": "add385a0-786c-013f-5ba7-04421a259aad",
+        "sequence": "4",
+        "control_id": "e7e83af0-786a-013f-5af6-04421a259aad",
+        "timestamp_utc": "2026-08-16T12:34:23.497Z",
+        "timestamp_unix_ms": "1786883663497"
+      },
+      {
+        "source_record": 13931,
+        "race_id": "d184d6c0-786c-013f-5d33-04421a259aad",
+        "competitor_id": "ae195730-786c-013f-5bde-04421a259aad",
+        "sequence": "3",
+        "control_id": "e7ebb210-786a-013f-5afa-04421a259aad",
+        "timestamp_utc": "2026-08-16T12:17:33.000Z",
+        "timestamp_unix_ms": "1786882653000"
+      },
+      {
+        "source_record": 13932,
+        "race_id": "d184d6c0-786c-013f-5d33-04421a259aad",
+        "competitor_id": "ae195730-786c-013f-5bde-04421a259aad",
+        "sequence": "4",
+        "control_id": "e7e83af0-786a-013f-5af6-04421a259aad",
+        "timestamp_utc": "2026-08-16T12:36:50.066Z",
+        "timestamp_unix_ms": "1786883810066"
+      },
+      {
+        "source_record": 13952,
+        "race_id": "d184d6c0-786c-013f-5d33-04421a259aad",
+        "competitor_id": "ad92e100-786c-013f-5b73-04421a259aad",
+        "sequence": "3",
+        "control_id": "e7ebb210-786a-013f-5afa-04421a259aad",
+        "timestamp_utc": "2026-08-16T12:13:06.000Z",
+        "timestamp_unix_ms": "1786882386000"
+      },
+      {
+        "source_record": 13953,
+        "race_id": "d184d6c0-786c-013f-5d33-04421a259aad",
+        "competitor_id": "ad92e100-786c-013f-5b73-04421a259aad",
+        "sequence": "4",
+        "control_id": "e7e83af0-786a-013f-5af6-04421a259aad",
+        "timestamp_utc": "2026-08-16T12:36:58.333Z",
+        "timestamp_unix_ms": "1786883818333"
+      }
+    ]
+  },
+  "externalCheck": {
+    "date": "2026-11-23",
+    "url": "https://em.liveserver1.tractrac.com/events/4be70370-60e1-013f-698f-04421a259aad/races/d184d6c0-786c-013f-5d33-04421a259aad.json",
+    "httpStatus": 401,
+    "confirmed": false
+  }
+}

@@ -80,6 +80,7 @@ def smoke(args):
         except urllib.error.HTTPError as error:
             response = error
         with response:
+            check(bool(response.headers.get("X-Request-Id")), "Missing request ID")
             data = response.read()
             check(
                 response.status == expected,
@@ -295,6 +296,18 @@ def smoke(args):
                     f"/api/maneuvers/{race['id']}?generation={catalog['generation']}"
                 )
         report["checks"].append("ui_catalog_sessions_maneuvers_and_health")
+        metrics = request("/health/metrics")
+        check(metrics["requests"]["completed"] > 0, "HTTP counters missing")
+        check(metrics["memoryBytes"]["rss"] > 0, "Memory sample missing")
+        check(
+            metrics["lastObservedGeneration"] == catalog["generation"],
+            "Data version missing",
+        )
+        check(
+            metrics["predictorStatusUrl"] == "/api/catalog",
+            "Missing predictor status link",
+        )
+        report["observability"] = {"beforeFailure": metrics}
         state = json.loads((prepared / "predictor/current.json").read_bytes())
         status = catalog.get("predictor", {})
         check(
@@ -333,8 +346,39 @@ def smoke(args):
         saved = request(review_url, "PUT", review)
         check(saved["revision"] == 1, "Review not persisted")
         run([*compose, "down"])
+        archive = output / "reviews-backup.zip"
+        restored = output / "restored-reviews"
+        backup = json.loads(
+            run(
+                [
+                    sys.executable,
+                    "deployment/reviews_backup.py",
+                    "backup",
+                    "--source",
+                    reviews,
+                    "--archive",
+                    archive,
+                ]
+            ).stdout
+        )
+        run(
+            [
+                sys.executable,
+                "deployment/reviews_backup.py",
+                "restore",
+                "--archive",
+                archive,
+                "--target",
+                restored,
+                "--sha256",
+                backup["sha256"],
+            ]
+        )
+        env["SAIL_REVIEWS_DIR"] = str(restored)
+        report["reviewBackup"] = backup
         run([*compose, "up", "-d", "--wait", "--wait-timeout", "90"])
         check(request(review_url) == saved, "Review lost after replacing container")
+        report["checks"].append("review_backup_restored_to_new_directory")
         report["checks"].append(
             "reviews_survive_container_replacement_and_reject_foreign_origin"
         )
@@ -357,10 +401,42 @@ def smoke(args):
             catalog_file.write_bytes(b"{")
             wait_status("/health/ready", expected=503)
             request("/health/live")
+            request("/api/catalog", expected=500)
         finally:
             catalog_file.write_bytes(original)
         wait_status("/health/ready")
         report["checks"].append("readiness_detects_broken_catalog_and_recovers")
+        metrics = request("/health/metrics")
+        check(metrics["requests"]["serverErrors"] >= 2, "Failures not counted")
+        report["observability"]["afterRecovery"] = metrics
+        container = run([*compose, "ps", "-q", "web"]).stdout.strip()
+        raw_logs = run(["docker", "logs", container]).stdout.splitlines()
+        events = []
+        for line in raw_logs:
+            try:
+                event = json.loads(line)
+                if isinstance(event, dict) and event.get("event") == "http_request":
+                    events.append(event)
+            except ValueError:
+                pass
+        failures = [
+            event
+            for event in events
+            if event.get("status") == 500 and event.get("route") == "/api/catalog"
+        ]
+        check(
+            bool(failures) and failures[-1]["errorCode"] == "INVALID_JSON",
+            "Failure log missing",
+        )
+        check(
+            all(
+                event.get("requestId") and event.get("durationMs") >= 0
+                for event in events
+            ),
+            "Missing request diagnostics",
+        )
+        report["observability"]["verifiedHttpLogCount"] = len(events)
+        report["checks"].append("versioned_http_logs_metrics_and_failure_diagnostics")
         # The maneuvers endpoint depends on the generation report after startup.
         report_file = prepared / "library" / catalog["generation"] / "report.json"
         original_report = report_file.read_bytes()

@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-21",
+  "testedCommit": "1ed2728265b1e5b4bc6b6b068eb92d314184c659",
+  "workingTreeWasClean": true,
+  "result": "passed",
+  "inputKind": "real_bundle",
+  "bundleSha256": "e9b0f777f3f89f3ae6f211a0d803b63035456a087ec91270ec1ffd4f0523e40c",
+  "images": {
+    "prepare": "sha256:eddefa9d7b2fb25d75fc8dd231136f58a7490cfc59a50bd5fda9e9c0715a4430",
+    "web": "sha256:4490e9b72fafd4172604625bb70424a72a61fb0b005a8617d3d6c8f7751e653f"
+  },
+  "runtime": {
+    "node": "v24.22.3",
+    "platform": "Linux-6.10.14-linuxkit-aarch64-with-glibc2.36",
+    "python": "3.12.16"
+  },
+  "counts": {
+    "analysis_ready": 2,
+    "gps_ready": 0,
+    "unavailable": 0
+  },
+  "checks": [
+    "prepared_from_checksummed_inputs",
+    "ui_catalog_sessions_maneuvers_and_health",
+    "review_backup_restored_to_new_directory",
+    "reviews_survive_container_replacement_and_reject_foreign_origin",
+    "analysis_volume_is_read_only",
+    "readiness_detects_broken_catalog_and_recovers",
+    "versioned_http_logs_metrics_and_failure_diagnostics",
+    "invalid_release_rejected_and_previous_pair_restored",
+    "runtime_image_excludes_datasets_git_and_dependencies"
+  ],
+  "observability": {
+    "beforeFailure": {
+      "schemaVersion": 1,
+      "release": "1ed2728265b1e5b4bc6b6b068eb92d314184c659",
+      "startedAt": "2026-11-21T23:08:19.031Z",
+      "uptimeSeconds": 5.663173378,
+      "model": "not_integrated",
+      "lastObservedGeneration": "1795302493707604344",
+      "memoryBytes": {
+        "rss": 93679616,
+        "heapUsed": 9036088,
+        "heapTotal": 15847424
+      },
+      "requests": {
+        "completed": 9,
+        "inFlight": 1,
+        "serverErrors": 0,
+        "aborted": 0
+      },
+      "byRoute": [
+        {
+          "method": "GET",
+          "route": "/health/ready",
+          "outcome": "2xx",
+          "count": 2,
+          "totalMs": 10.963666999999987,
+          "maxMs": 7.060999999999694,
+          "meanMs": 5.481833499999993
+        },
+        {
+          "method": "GET",
+          "route": "/health/live",
+          "outcome": "2xx",
+          "count": 1,
+          "totalMs": 0.23629199999959383,
+          "maxMs": 0.23629199999959383,
+          "meanMs": 0.23629199999959383
+        },
+        {
+          "method": "GET",
+          "route": "/",
+          "outcome": "2xx",
+          "count": 1,
+          "totalMs": 0.922458000000006,
+          "maxMs": 0.922458000000006,
+          "meanMs": 0.922458000000006
+        },
+        {
+          "method": "GET",
+          "route": "/api/catalog",
+          "outcome": "2xx",
+          "count": 1,
+          "totalMs": 0.7494999999998981,
+          "maxMs": 0.7494999999998981,
+          "meanMs": 0.7494999999998981
+        },
+        {
+          "method": "GET",
+          "route": "/api/races/:id",
+          "outcome": "2xx",
+          "count": 2,
+          "totalMs": 42.39812400000028,
+          "maxMs": 27.95141599999988,
+          "meanMs": 21.19906200000014
+        },
+        {
+          "method": "GET",
+          "route": "/api/maneuvers/:id",
+          "outcome": "2xx",
+          "count": 2,
+          "totalMs": 61.73258299999998,
+          "maxMs": 33.359958000000006,
+          "meanMs": 30.86629149999999
+        }
+      ]
+    },
+    "afterRecovery": {
+      "schemaVersion": 1,
+      "release": "1ed2728265b1e5b4bc6b6b068eb92d314184c659",
+      "startedAt": "2026-11-21T23:08:26.055Z",
+      "uptimeSeconds": 6.620945336000001,
+      "model": "not_integrated",
+      "lastObservedGeneration": "1795302493707604344",
+      "memoryBytes": {
+        "rss": 63385600,
+        "heapUsed": 8811928,
+        "heapTotal": 10289152
+      },
+      "requests": {
+        "completed": 7,
+        "inFlight": 1,
+        "serverErrors": 3,
+        "aborted": 0
+      },
+      "byRoute": [
+        {
+          "method": "GET",
+          "route": "/health/ready",
+          "outcome": "2xx",
+          "count": 2,
+          "totalMs": 75.4007500000007,
+          "maxMs": 70.37437500000033,
+          "meanMs": 37.70037500000035
+        },
+        {
+          "method": "GET",
+          "route": "/api/reviews/:id",
+          "outcome": "2xx",
+          "count": 1,
+          "totalMs": 7.329459000000497,
+          "maxMs": 7.329459000000497,
+          "meanMs": 7.329459000000497
+        },
+        {
+          "method": "GET",
+          "route": "/health/ready",
+          "outcome": "5xx",
+          "count": 2,
+          "totalMs": 7.270332999999482,
+          "maxMs": 4.599207999999635,
+          "meanMs": 3.635166499999741
+        },
+        {
+          "method": "GET",
+          "route": "/health/live",
+          "outcome": "2xx",
+          "count": 1,
+          "totalMs": 0.9513329999999769,
+          "maxMs": 0.9513329999999769,
+          "meanMs": 0.9513329999999769
+        },
+        {
+          "method": "GET",
+          "route": "/api/catalog",
+          "outcome": "5xx",
+          "count": 1,
+          "totalMs": 3.625082999999904,
+          "maxMs": 3.625082999999904,
+          "meanMs": 3.625082999999904
+        }
+      ]
+    },
+    "verifiedHttpLogCount": 8
+  },
+  "reviewBackup": {
+    "files": 1,
+    "sha256": "93b289996a8799ae34d6f29a7e47b460651e54858e6da2375446fde22c9e3754"
+  },
+  "analysisUnchanged": {
+    "comparedToCommit": "202830c21f1bd1e4d80b7ba40d23fb2bc74e4524",
+    "artifactHashesIdentical": true,
+    "artifacts": {
+      "6258aa40-7b55-013f-6a2f-04421a259aad.json": "569cf7d0caed0249aff5f1783820577d588fe143750b7b8c1b4dfbc7147b29fe",
+      "6258aa40-7b55-013f-6a2f-04421a259aad.maneuvers.json": "05a6d28e3db99fe7184f12e4e8836ed7d9fe60d366d7a6547f1118c260512de5",
+      "d336b280-786c-013f-5e61-04421a259aad.json": "08a72dce773724289c8ab92dbe279f1ccf889d60a8d7dd3b3ec69e29e9d93414",
+      "d336b280-786c-013f-5e61-04421a259aad.maneuvers.json": "3cf5a1b367a1d9a5a6018f0d4393e1584a4135fc9004eed52a3a9130095fc87c"
+    }
+  },
+  "additionalChecks": {
+    "nodeTestsLinux": 27,
+    "browserTestsSynthetic": 10,
+    "backupTestsWithEncodingWarningsAsErrors": 4,
+    "ruffPythonFiles": 126
+  },
+  "retainedLocalEvidenceSha256": {
+    "deployment-report.json": "48774d0cf574aa85fcbfc5da9fe835f694f4c8ecaf82fedcef73a24eb16c9a8a",
+    "commands.log": "c06ddc83f5a8f0938178f90f9f3479441544c72e208f52af51a984514218a031"
+  },
+  "limitations": [
+    "La ejecución remota de esta rama queda pendiente del push; evidence-ci.json corresponde al #15.",
+    "Muestra de dos regatas, sin benchmark de 50–100 ni validación física del viento.",
+    "Las métricas son del proceso HTTP; no miden pico de memoria del batch ni calidad ML.",
+    "Modelo explícitamente no integrado; sin prueba de modelos ausentes/incompatibles.",
+    "Respaldo con servicio detenido; sin migración de esquema ni snapshot multiusuario."
+  ]
+}

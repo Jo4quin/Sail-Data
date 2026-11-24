@@ -1,0 +1,398 @@
+{
+  "schemaVersion": 1,
+  "documentedDate": "2026-11-23",
+  "counts": {
+    "analyzed_races": 89,
+    "pending_races": 10
+  },
+  "sourcesAtOneSecond": {
+    "unavailable": 2406,
+    "course_axis": 4521,
+    "estimated_tack_bisector": 185287,
+    "held_previous": 127217
+  },
+  "sourcesInDisplayFrames": {
+    "unavailable": 342,
+    "course_axis": 562,
+    "estimated_tack_bisector": 22091,
+    "held_previous": 13751
+  },
+  "freshDisplayFramesWithOneBoatOnSmallerTack": 1255,
+  "invariantViolations": {},
+  "directionAccuracy": "not_evaluated_no_independent_reference",
+  "confidenceValidation": "not_validated",
+  "limits": [
+    "Support, dispersion and freshness describe evidence, not an accuracy probability",
+    "Detailed distributions use display frames; only sources_at_1s counts every second",
+    "Long holds can include reach, downwind and post-finish periods",
+    "Melilla reviewed leg types test consistency on one known course, not wind direction",
+    "Review cases are selected extremes, not an unbiased validation set",
+    "Preparation is retrospective; interpolation can use later GPS samples"
+  ],
+  "catalogSha256": "82486769ee6041371c1716f63f3c3ae9a05438a392eae9b67f53fb209bcd55c8",
+  "generationReportSha256": "1bc12eff8dd878844c82c8bea632092d2ecb17106623c3435ff649dd5fef01b7",
+  "auditScriptSha256": "8536bdab0700b2a2831a691102f035e24c4e0a9fc909207d96123c5fa72684b8",
+  "retainedEvidenceSha256": {
+    "wind-audit.json": "67d8953bb73183fd6c3dafb84bb07a813374e8461237e8c4f82691576e26deab",
+    "review-cases.csv": "2a8a291e03a7c057e824dcdfb4b8ddcc26083761a625da328039b816d7b69dcf"
+  },
+  "melillaFullResolution": {
+    "raceId": "d336b280-786c-013f-5e61-04421a259aad",
+    "python": "3.12.16",
+    "sourceSha256": {
+      "boats.csv": "eefd28c3aba7522c953aa1c22c2323900897d1c4165b9e9aad00ef1a23333681",
+      "classes.csv": "a03500bb8e807141c0eab6cf61699d561a762b3916566d903c4cf144b0e7d6b2",
+      "control_passings.csv": "5f397b5658973fd882d13d827f1be0df40f4e8823aad368e9ed7452d3d7a8736",
+      "control_positions.csv.gz": "452811c77ecbea5898a9afedd71ff92fb3b364b99a90a109cde8537886e45a35",
+      "manifest.json": "da937cbdcadb2b914e6eb762f1d8cf4b5c7eab7961ceab4f13c6f94e370d627d",
+      "races.csv": "7bffa1408b7f0a58927a5c50fcd664727830d09ad3d0ce9de9cd24c9ad7e29c0",
+      "routes.csv": "7b283fe2932998f2c7e4e2a1fad38114d02320e7c12bd3411517a09db061d7c0",
+      "telemetry.csv.gz": "874902a13c5f36ccdd8948eb62550c95a5f3d16b144602ba980158bca160f917"
+    },
+    "codeSha256": {
+      "__init__.py": "52aefd3ae203196d0c008e3b26aecdc19fd6fda0cdfdfe7b9b05820a25f22daf",
+      "cleaning.py": "795db39031f38dcb845790926711940a055f3abacc2121a0c39cc27809df9a67",
+      "control_estimation.py": "6724cf9d998e64307b72bb69c4a9fac42224082fd87f42a49a1eddc67b45feb6",
+      "control_review.py": "2a97443f46a77c4ec0213c76f531fd0157b5965925820c02ae667bb86a930823",
+      "course_geometry.py": "a9a24aae08a3b2ee69d81b57c2f044cc65cda54365c83d5d4a836396d1390e0e",
+      "diagnostics.py": "b879a4f060b1f532fcd2975682f649458c958c367d11ef20904a8bff5044b47d",
+      "fleet_ranking.py": "bad092011b69f2856b2b4cc0b9c9ccd182d46fabec7b5740009add37b7370134",
+      "gps.py": "ee2b3b98c908e9dbf7794f18830dad1e3320e96d370f229daa4079572a199a99",
+      "leg_summary.py": "b1a38e3fe145e9891e6aa505007bcd7c8ceb93d175bdabe278973f0f2fb33fa9",
+      "leg_types.py": "d26e3eea0920bc9a590b5c4abf8eb25fbfadcf2efeac1c38e6045d5563dadc22",
+      "legs.py": "7e0308e674ad65d80cdfed94a634a0f13552ec02d884b57adff6f84ee1a4218e",
+      "maneuvers.py": "169074ea449f133968b5fbff7fc227cbcaf2af8eccf1549eb7b39f8530969f48",
+      "normalization.py": "8aec3a5fc979cc6e89e3aff6e78892acbb59ebba1e143182a3bb7995f41455bb",
+      "pipeline.py": "d21fcf4a0e4234f5c77dfafeeafeb6735597e898d72a2abb4ec68dc7fdf85cf7",
+      "ranking.py": "324856a48066d72d3946b278b5f69f25c6407abf4d399bde5dedd342c3a2d7a3",
+      "relative_gain.py": "5dc67b16bfd8bfd8b6ebcf32da2471f187e7a9c3097aa3d4c3506c8b729c61c4",
+      "synchronization.py": "5420a9f040bc3f9394bc028e6e1421ecb475817cc84d46578ed8aa237a087f13",
+      "wind.py": "924917089a29756bddc96c54293c25a81c858b370f748e98be77d4730db0bc16",
+      "wind_baseline.py": "a77dce686cf8d000be776e45c918c19705f027604a34e23134e9d5c085a9d424"
+    },
+    "runs": {
+      "original": {
+        "input_rows": 49260,
+        "timestamps": 2725,
+        "wind_sources": {
+          "course_axis": 27,
+          "estimated_tack_bisector": 1099,
+          "held_previous": 1570,
+          "unavailable": 29
+        },
+        "bisector_support_boats": {
+          "count": 1099,
+          "max": 26,
+          "median": 15,
+          "p95": 23
+        },
+        "classified_rows": 34191,
+        "incorrect_classified_rows": 0,
+        "assigned_unclassified_rows": 0,
+        "classification_transitions": [],
+        "absolute_ins_changes_deg": {
+          "count": 2695,
+          "max": 32.349023419540345,
+          "median": 0.0,
+          "p95": 8.71673238134639
+        },
+        "timeline_sha256": "683d3fadda2e70f169aaef5ee974b75f10f4a71bc31ce5159d350715cfc86862"
+      },
+      "synchronized": {
+        "input_rows": 181673,
+        "timestamps": 2725,
+        "wind_sources": {
+          "course_axis": 36,
+          "estimated_tack_bisector": 1295,
+          "held_previous": 1365,
+          "unavailable": 29
+        },
+        "bisector_support_boats": {
+          "count": 1295,
+          "max": 58,
+          "median": 47,
+          "p95": 57
+        },
+        "classified_rows": 101877,
+        "incorrect_classified_rows": 0,
+        "assigned_unclassified_rows": 0,
+        "classification_transitions": [],
+        "absolute_ins_changes_deg": {
+          "count": 2695,
+          "max": 27.52350000250388,
+          "median": 0.0,
+          "p95": 3.245517863182897
+        },
+        "timeline_sha256": "52c98baa62f5c98a631b175a639ca384bbee093c02aaaeaa459aa031b2af1a4d"
+      }
+    },
+    "reportSha256": "cb0cad4ee9c989b76cd6c01523c0ac4d5580681ca13fc22fe05f887669c8d75e"
+  },
+  "reviewCases": [
+    {
+      "raceId": "d336b280-786c-013f-5e61-04421a259aad",
+      "event": "VI Trofeo Club Marítimo Melilla Ciudad del Deporte clase Optimist",
+      "race": "Race 6",
+      "samplingSeconds": 10,
+      "reason": "first_unavailable",
+      "timestampUtc": "2026-08-16T14:18:45+00:00",
+      "timestamp_ms": 1786889925000,
+      "assigned_boats": 0,
+      "observed_leg_types": [],
+      "source": "unavailable",
+      "from_deg": null,
+      "avg_from_deg": null,
+      "age_s": null,
+      "reference_leg_index": null,
+      "fresh_boats": 0,
+      "min_boats_per_tack": null,
+      "max_tack_deviation_deg": null
+    },
+    {
+      "raceId": "d336b280-786c-013f-5e61-04421a259aad",
+      "event": "VI Trofeo Club Marítimo Melilla Ciudad del Deporte clase Optimist",
+      "race": "Race 6",
+      "samplingSeconds": 10,
+      "reason": "first_course_axis",
+      "timestampUtc": "2026-08-16T14:19:15+00:00",
+      "timestamp_ms": 1786889955000,
+      "assigned_boats": 1,
+      "observed_leg_types": [
+        "upwind"
+      ],
+      "source": "course_axis",
+      "from_deg": 61.171103866128036,
+      "avg_from_deg": null,
+      "age_s": 0.0,
+      "reference_leg_index": 0,
+      "fresh_boats": 0,
+      "min_boats_per_tack": null,
+      "max_tack_deviation_deg": null
+    },
+    {
+      "raceId": "d336b280-786c-013f-5e61-04421a259aad",
+      "event": "VI Trofeo Club Marítimo Melilla Ciudad del Deporte clase Optimist",
+      "race": "Race 6",
+      "samplingSeconds": 10,
+      "reason": "smallest_tack",
+      "timestampUtc": "2026-08-16T14:19:25+00:00",
+      "timestamp_ms": 1786889965000,
+      "assigned_boats": 18,
+      "observed_leg_types": [
+        "upwind"
+      ],
+      "source": "estimated_tack_bisector",
+      "from_deg": 49.30120478483267,
+      "avg_from_deg": 49.301204985610696,
+      "age_s": 0.0,
+      "reference_leg_index": 0,
+      "fresh_boats": 12,
+      "min_boats_per_tack": 1,
+      "max_tack_deviation_deg": 9.646586605120092
+    },
+    {
+      "raceId": "d336b280-786c-013f-5e61-04421a259aad",
+      "event": "VI Trofeo Club Marítimo Melilla Ciudad del Deporte clase Optimist",
+      "race": "Race 6",
+      "samplingSeconds": 10,
+      "reason": "largest_change",
+      "timestampUtc": "2026-08-16T14:30:55+00:00",
+      "timestamp_ms": 1786890655000,
+      "assigned_boats": 58,
+      "observed_leg_types": [
+        "downwind",
+        "reach",
+        "upwind"
+      ],
+      "source": "held_previous",
+      "from_deg": 24.17606974619124,
+      "avg_from_deg": 47.66141454548108,
+      "age_s": 1.0,
+      "reference_leg_index": 0,
+      "fresh_boats": 0,
+      "min_boats_per_tack": null,
+      "max_tack_deviation_deg": null,
+      "change_deg": 31.564744025674088,
+      "gap_s": 10.0
+    },
+    {
+      "raceId": "d336b280-786c-013f-5e61-04421a259aad",
+      "event": "VI Trofeo Club Marítimo Melilla Ciudad del Deporte clase Optimist",
+      "race": "Race 6",
+      "samplingSeconds": 10,
+      "reason": "oldest_held",
+      "timestampUtc": "2026-08-16T15:04:05+00:00",
+      "timestamp_ms": 1786892645000,
+      "assigned_boats": 0,
+      "observed_leg_types": [],
+      "source": "held_previous",
+      "from_deg": 57.01623786285045,
+      "avg_from_deg": 51.48832743837568,
+      "age_s": 964.0,
+      "reference_leg_index": 3,
+      "fresh_boats": 0,
+      "min_boats_per_tack": null,
+      "max_tack_deviation_deg": null
+    },
+    {
+      "raceId": "64554050-642f-013c-b37b-342e996a9920",
+      "event": "2023 OPTIMIST JAPAN CHAMPIONSHIP",
+      "race": "Race2",
+      "samplingSeconds": 10,
+      "reason": "largest_change",
+      "timestampUtc": "2023-11-19T01:17:00+00:00",
+      "timestamp_ms": 1700356620000,
+      "assigned_boats": 82,
+      "observed_leg_types": [
+        "downwind",
+        "upwind"
+      ],
+      "source": "course_axis",
+      "from_deg": 271.1154545872346,
+      "avg_from_deg": 280.53246229352214,
+      "age_s": 0.0,
+      "reference_leg_index": 3,
+      "fresh_boats": 0,
+      "min_boats_per_tack": null,
+      "max_tack_deviation_deg": null,
+      "change_deg": 146.20658657084368,
+      "gap_s": 10.0
+    },
+    {
+      "raceId": "7ce46750-5006-013b-a7db-342e996a9920",
+      "event": "2022 OPTIMIST JAPAN CHAMPIONSHIP",
+      "race": "Day4 Race 8",
+      "samplingSeconds": 10,
+      "reason": "largest_change",
+      "timestampUtc": "2022-11-27T03:42:30+00:00",
+      "timestamp_ms": 1669520550000,
+      "assigned_boats": 84,
+      "observed_leg_types": [
+        "downwind",
+        "upwind"
+      ],
+      "source": "course_axis",
+      "from_deg": 61.69544722497477,
+      "avg_from_deg": 47.950578404632665,
+      "age_s": 0.0,
+      "reference_leg_index": 3,
+      "fresh_boats": 0,
+      "min_boats_per_tack": null,
+      "max_tack_deviation_deg": null,
+      "change_deg": 97.35469211807873,
+      "gap_s": 10.0
+    },
+    {
+      "raceId": "d184d6c0-786c-013f-5d33-04421a259aad",
+      "event": "VI Trofeo Club Marítimo Melilla Ciudad del Deporte clase Optimist",
+      "race": "Race 4",
+      "samplingSeconds": 10,
+      "reason": "largest_change",
+      "timestampUtc": "2026-08-16T12:35:05+00:00",
+      "timestamp_ms": 1786883705000,
+      "assigned_boats": 58,
+      "observed_leg_types": [
+        "downwind",
+        "reach",
+        "upwind"
+      ],
+      "source": "estimated_tack_bisector",
+      "from_deg": 48.30484899216222,
+      "avg_from_deg": 51.1726818591618,
+      "age_s": 0.0,
+      "reference_leg_index": 0,
+      "fresh_boats": 2,
+      "min_boats_per_tack": 1,
+      "max_tack_deviation_deg": 0.0,
+      "change_deg": 94.08299632897604,
+      "gap_s": 10.0
+    },
+    {
+      "raceId": "d265b470-786c-013f-5dca-04421a259aad",
+      "event": "VI Trofeo Club Marítimo Melilla Ciudad del Deporte clase Optimist",
+      "race": "Race 5",
+      "samplingSeconds": 5,
+      "reason": "smallest_tack",
+      "timestampUtc": "2026-08-16T13:24:22+00:00",
+      "timestamp_ms": 1786886662000,
+      "assigned_boats": 14,
+      "observed_leg_types": [
+        "upwind"
+      ],
+      "source": "estimated_tack_bisector",
+      "from_deg": 42.47403896702686,
+      "avg_from_deg": 42.47403896702684,
+      "age_s": 0.0,
+      "reference_leg_index": 0,
+      "fresh_boats": 13,
+      "min_boats_per_tack": 1,
+      "max_tack_deviation_deg": 12.468113777585046
+    },
+    {
+      "raceId": "d184d6c0-786c-013f-5d33-04421a259aad",
+      "event": "VI Trofeo Club Marítimo Melilla Ciudad del Deporte clase Optimist",
+      "race": "Race 4",
+      "samplingSeconds": 10,
+      "reason": "smallest_tack",
+      "timestampUtc": "2026-08-16T12:19:35+00:00",
+      "timestamp_ms": 1786882775000,
+      "assigned_boats": 44,
+      "observed_leg_types": [
+        "downwind",
+        "reach",
+        "upwind"
+      ],
+      "source": "estimated_tack_bisector",
+      "from_deg": 33.30932336616268,
+      "avg_from_deg": 45.71709323605171,
+      "age_s": 0.0,
+      "reference_leg_index": 0,
+      "fresh_boats": 27,
+      "min_boats_per_tack": 1,
+      "max_tack_deviation_deg": 19.54105329196662
+    },
+    {
+      "raceId": "cc833490-7a22-013f-5674-04421a259aad",
+      "event": "Irish National Optimist Championships 2026",
+      "race": "Junior R7",
+      "samplingSeconds": 10,
+      "reason": "smallest_tack",
+      "timestampUtc": "2026-08-16T10:33:00+00:00",
+      "timestamp_ms": 1786876380000,
+      "assigned_boats": 52,
+      "observed_leg_types": [
+        "reach",
+        "upwind"
+      ],
+      "source": "estimated_tack_bisector",
+      "from_deg": 215.10099855483838,
+      "avg_from_deg": 206.16036891955625,
+      "age_s": 0.0,
+      "reference_leg_index": 0,
+      "fresh_boats": 11,
+      "min_boats_per_tack": 1,
+      "max_tack_deviation_deg": 7.863864356577878
+    },
+    {
+      "raceId": "6f812820-7b55-013f-6b1d-04421a259aad",
+      "event": "Irish National Optimist Championships 2026",
+      "race": "Senior R10",
+      "samplingSeconds": 10,
+      "reason": "smallest_tack",
+      "timestampUtc": "2026-08-16T12:30:10+00:00",
+      "timestamp_ms": 1786883410000,
+      "assigned_boats": 16,
+      "observed_leg_types": [
+        "upwind"
+      ],
+      "source": "estimated_tack_bisector",
+      "from_deg": 213.02947916158402,
+      "avg_from_deg": 217.06665802819984,
+      "age_s": 0.0,
+      "reference_leg_index": 0,
+      "fresh_boats": 12,
+      "min_boats_per_tack": 1,
+      "max_tack_deviation_deg": 14.572646200299971
+    }
+  ]
+}

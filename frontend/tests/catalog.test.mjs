@@ -49,7 +49,7 @@ test('library API serves only listed ready sessions from the current generation'
   const api=libraryApi(dir);
   async function request(path,method='GET'){
     const result={};
-    const handled=await api({method},{writeHead(code,headers){Object.assign(result,{code,headers});},end(body){result.body=body?.toString();}},new URL(path,'http://local'));
+    const handled=await api({method},{setHeader(name,value){result[name]=value;},writeHead(code,headers){Object.assign(result,{code,headers});},end(body){result.body=body?.toString();}},new URL(path,'http://local'));
     return {...result,handled};
   }
   assert.equal((await request('/api/catalog')).code,200);
@@ -96,7 +96,7 @@ test('predictor status reports the latest failure and compatible races still ser
   const api=libraryApi(dir);
   const get=async path=>{
     const res={};
-    await api({method:'GET'},{writeHead(code,headers){Object.assign(res,{code,headers});},end(body){res.body=body?.toString();}},new URL(path,'http://local'));
+    await api({method:'GET'},{setHeader(){},writeHead(code,headers){Object.assign(res,{code,headers});},end(body){res.body=body?.toString();}},new URL(path,'http://local'));
     return res;
   };
   const status=JSON.parse((await get('/api/catalog')).body).predictor;

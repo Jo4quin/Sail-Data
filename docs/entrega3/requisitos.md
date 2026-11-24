@@ -42,7 +42,7 @@ Los IDs RF01–RF11 son identificadores de esta auditoría, no numeración del o
 | Variables comparables | Progreso/separación normalizados y variables relativas; ganancias en metros con definición explícita | Documentar qué sigue siendo absoluto y límites de comparación entre recorridos, clases y condiciones |
 | Incertidumbre explícita | UI distingue estimación GPS, ausencias y fuentes; no inventa viento instrumental | Definir y verificar la medida de confianza, su interpretación y sus límites |
 | Explicabilidad | Analítica auditable; pilotos con inputs y modelos versionados | El PRD pide comparar acciones y reconocer variables influyentes: no está resuelto por un MAE agregado |
-| Rendimiento | En esta Mac, ~60 s sumando tres etapas de preparación de dos regatas; carga por regata | Medir tiempo/memoria de la muestra objetivo y documentar máquina, denominadores y límites |
+| Rendimiento | 99 regatas: 49 min 35 s incluyendo verificadores; máximo observado 4,44 GiB RSS, Mac M2 Pro / 16 GiB. [Evidencia](../../deployment/evidence-history.json) | Medir entrenamiento/serving del modelo definitivo y verificar la versión final integrada; no extrapolar esta medición a otras plataformas |
 | Modularidad | Python de dominio, adaptadores y UI separados; estimador de viento separado del piloto | Contratos de modelo/features/inferencia que permitan reemplazar el modelo sin alterar cálculo náutico |
 
 El PRD pide una medida/nivel de confianza y validación del estimador. No fija una
@@ -52,7 +52,9 @@ son propuestas identificadas como tales, no nuevas obligaciones docentes.
 
 La consigna de E3 agrega demostración de operación y observabilidad: estado de
 salud/disponibilidad, versiones activas, errores/tiempos, recuperación y reversión.
-No se encontró implementado el circuito completo en las ramas revisadas.
+Los puntos 2 y 3 agregaron empaquetado, salud, logs, métricas y recuperación
+verificados. Sigue pendiente combinar las ramas publicadas con el punto 4 de
+Joaquín y verificar el circuito de la versión final.
 
 ## Diferencias del estado actual, sin recortes implícitos
 
