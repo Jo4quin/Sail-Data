@@ -135,3 +135,63 @@ def test_refresh_records_failure_without_replacing_active_model(tmp_path, monkey
     failure = json.loads((directory / "last-failure.json").read_bytes())
     assert failure["generation"] == "123"
     assert failure["error"] == "datos de prueba inutilizables"
+
+
+@pytest.mark.parametrize("bad_content", [None, b"{}"], ids=["missing", "corrupt"])
+def test_refresh_regenerates_an_invalid_prediction(tmp_path, monkeypatch, bad_content):
+    race_ids = ("race-a", "race-b")
+    entries = [
+        dict(id=race_id, status="analysis_ready", eventId="old", date="2026-01-01")
+        for race_id in race_ids
+    ]
+    pipeline.write_json(
+        tmp_path / "catalog.json", dict(generation="123", races=entries)
+    )
+    generation = tmp_path / "library" / "123"
+    generation.mkdir(parents=True)
+    session_hashes = {race_id: f"session-{race_id}" for race_id in race_ids}
+    pipeline.write_json(
+        generation / "report.json",
+        {
+            "source_sha256": {},
+            "races": {
+                race_id: {"session_sha256": sha}
+                for race_id, sha in session_hashes.items()
+            },
+        },
+    )
+
+    model = initial_state()["model"]
+    records = [
+        dict(
+            race_id=race_id,
+            boat_id="boat",
+            label_end_ms=30000,
+            target_gain_m=0.0,
+            features={name: 0.0 for name in model["features"]},
+        )
+        for race_id in race_ids
+    ]
+    provenance = {
+        "session_sha256": session_hashes,
+        "races": {race_id: {"scheduled_labels": 1} for race_id in race_ids},
+    }
+    monkeypatch.setattr(
+        pipeline, "prepare", lambda *args, **kwargs: (records, provenance)
+    )
+
+    first = pipeline.refresh(tmp_path)
+    assert pipeline.refresh(tmp_path)["run"] == first["run"]
+
+    runs = tmp_path / "predictor" / "runs"
+    damaged = runs / first["run"] / "race-b.predictions.json"
+    if bad_content is None:
+        damaged.unlink()
+    else:
+        damaged.write_bytes(bad_content)
+
+    repaired = pipeline.refresh(tmp_path)
+    assert repaired["run"] != first["run"]
+    assert repaired["modelId"] == first["modelId"]
+    regenerated = runs / repaired["run"] / "race-b.predictions.json"
+    assert pipeline.digest(regenerated) == repaired["races"]["race-b"]["sha256"]

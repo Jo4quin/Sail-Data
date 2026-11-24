@@ -1,6 +1,6 @@
 # Entrega 3 — seguimiento de los siete puntos
 
-Actualizado el 23/11/2026. Candidato integrado en el [PR #18](https://github.com/Jo4quin/Sail-Data/pull/18).
+Actualizado el 24/11/2026. Candidato integrado en el [PR #18](https://github.com/Jo4quin/Sail-Data/pull/18).
 Este registro separa trabajo técnico comprobado de requisitos cuya validación o
 aceptación de alcance sigue pendiente. No equivale a una aprobación docente.
 
@@ -44,11 +44,14 @@ utilizables. No son tres conteos intercambiables.
   de maniobras; integrado en `develop` en `8372f5b`.
 - PR #17: implementación de Joaquín e integración de `develop`; integrado en
   `main` en `58ccc20`.
-- PR #16: observabilidad, conciliada con el modelo, `7a02280`; contenida también en
-  este candidato. Su revisión sigue separada.
+- PR #16: observabilidad, conciliada con el modelo, `7a02280`; integrada en
+  `main` en `780d078` y contenida también en este candidato.
 - PR #18: incluye lo anterior y el cierre documental/verificación; actualizado con
-  `main` antes de cerrar. No modifica `sail_data/`, `experiments/predictor/` ni
-  `frontend/src/` respecto de la implementación integrada de Joaquín.
+  `main` antes de cerrar. Conserva las reglas náuticas, el modelo, el entrenamiento
+  y la UI de Joaquín. La corrección del 24/11 verifica todos los archivos de
+  predicciones antes de reutilizar una publicación: si falta alguno o no coincide
+  su SHA-256, ejecuta la regeneración existente. Dos casos de regresión comprueban
+  archivo faltante/corrupto en la segunda regata, sin cambiar el modelo activo.
 
 Los ocho checks de `c01ff31` pasaron, incluida la reproducción real con navegador
 en Windows y Ubuntu, Docker, backend, frontend, ML y UTF-8 en Windows.
