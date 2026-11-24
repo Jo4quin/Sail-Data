@@ -2,10 +2,12 @@ import { mountManeuvers, draftReview } from './maneuver-ui.js';
 import { legSummaryHtml } from './leg-summary-view.js';
 import { legReplayTime, legSummaryCsv } from './leg-summary.js';
 import { demoSession } from './demo.js';
-import { escapeHtml as h, finite, number, signed, clock, sampleAt, mean, findMoments, validateSession, csvSummary, windAt, isBackend, gainHorizon, isGpsOnly } from './domain.js';
+import { escapeHtml as h, finite, number, signed, clock, sampleAt, mean, findMoments, matchesLeg, validateSession, csvSummary, windAt, isBackend, gainHorizon, isGpsOnly } from './domain.js';
 import { groupCatalog, previewSvg, statusLabel } from './catalog.js';
 import { icon } from './icons.js';
 import { mapSvg, chartSvg } from './visuals.js';
+import { segmentAssessment } from './predictions.js';
+import { predictorStatusHtml } from './predictor-status.js';
 import { loadConnectedSession, loadCatalog, loadCatalogRace } from './session.js';
 
 let raceLoadAttempt=0;
@@ -54,6 +56,7 @@ function render() {
   $('#main').innerHTML=`<section class="page-heading"><div><div class="eyebrow"><span class="tiny-line"></span> ${h(r.event)}</div><h1>${h(r.name)}<span class="title-divider">/</span><span class="title-class">${h(r.className)}</span></h1><div class="page-meta"><span>${icon('pin',14)}${h(r.location)}</span><span>${icon('clock',14)}${clock(r.duration)} de registro GPS</span><span>${icon('sail',14)}${r.boats.length} barcos${isBackend(r)?` con GPS · ${r.source.fleetSize} en la flota`:''}</span></div></div><button class="button" data-action="export" ${state.view==='maneuvers'?'hidden':''}>${icon('download',16)}<span>Exportar resumen</span></button></section>
   <div class="view-bar"><div class="view-tabs" role="tablist" aria-label="Vista de análisis"><button role="tab" aria-selected="${state.view==='analysis'}" data-action="analysis" class="${state.view==='analysis'?'active':''}">${icon('map',16)}Recorrido</button><button role="tab" aria-selected="${state.view==='compare'}" data-action="compare" class="${state.view==='compare'?'active':''}">${icon('compare',16)}Comparación</button><button role="tab" aria-selected="${state.view==='legs'}" data-action="legs" class="${state.view==='legs'?'active':''}">${icon('flag',16)}Resumen por pierna</button><button role="tab" aria-selected="${state.view==='maneuvers'}" data-action="maneuvers" class="${state.view==='maneuvers'?'active':''}">${icon('compare',16)}Maniobras</button><button role="tab" aria-selected="${state.view==='quality'}" data-action="quality" class="${state.view==='quality'?'active':''}">${icon('shield',16)}Calidad de datos</button></div><button class="view-note text-button" data-action="chart" ${['legs','maneuvers'].includes(state.view)?'hidden':''}>${icon('chart',14)} Ver gráfico</button></div>
   ${isGpsOnly(r)?`<div class="gps-status-note" role="note"><strong>GPS y piernas disponibles.</strong> ${analysisIssue(r)?h(pendingExplanation(r)):'Los puestos, las ganancias y el viento quedan pendientes de confirmar una ceñida de referencia para esta regata.'}</div>`:''}<div class="metrics-row" id="metrics"></div>
+  ${r.predictions&&state.view==='analysis'?'<section class="segment-assessment" id="segment-assessment" aria-label="Evaluación del tramo"></section>':''}
   <div id="view-content"></div>
   <section class="timeline-card timeline-overview" aria-label="Controles de reproducción"><div class="timeline-top"><div class="play-buttons">${btn('restart','back','Volver al inicio')}<button class="play-button" data-action="play" id="play-button" aria-label="Reproducir">${icon('play',19)}</button><button class="speed-button" data-action="speed" aria-label="Cambiar velocidad de reproducción">${state.speed}×</button></div><div class="time-display"><strong id="time-current">${clock(state.time)}</strong><span>/ <span id="time-end">${clock(r.duration)}</span></span></div><div id="leg-indicator" class="leg-indicator"></div><span class="keyboard-hint"><kbd>espacio</kbd> para reproducir</span></div><label class="sr-only" for="timeline">Tiempo de la sesión, en segundos</label><input id="timeline" class="timeline" type="range" min="0" max="${r.duration}" step="1" value="${state.time}"/><div class="timeline-labels"><span id="range-start">00:00</span><span id="session-clock">Tiempo de registro GPS</span><span id="range-end">${clock(r.duration)}</span></div></section>
   <section class="chart-card" id="chart-section" tabindex="-1"><div class="chart-header"><div><h2>Evolución durante la sesión</h2><div class="chart-legend" id="chart-legend"></div></div><div class="segmented"><button data-metric="speed" class="${state.chartMetric==='speed'?'active':''}" aria-pressed="${state.chartMetric==='speed'}">Velocidad <span>kn</span></button><button data-metric="gain" ${isGpsOnly(r)?'disabled title="Ganancias todavía no calculadas"':''} class="${state.chartMetric==='gain'?'active':''}" aria-pressed="${state.chartMetric==='gain'}">Ganancia <span>m</span></button></div></div><div id="speed-chart"></div></section>`;
@@ -75,17 +78,19 @@ function renderBoats() {
 }
 
 function renderAnalysis() {
-  const r=race();
-  const legs=[...new Set(boat().points.map(p=>p.leg).filter(finite))].sort((a,b)=>a-b);
+  const r=race(), b=boat();
+  const legs=[...new Set(b.points.map(p=>p.leg).filter(finite))].sort((a,b)=>a-b);
+  const legLabel=state.leg==='all'?'Todo el GPS':state.leg==='confirmed'?'Piernas confirmadas':`Pierna ${Number(state.leg)+1}`;
   $('#view-content').innerHTML=`<div class="review-replay-actions"><button class="button" data-action="review-note">Marcar para revisar</button>${state.reviewRange?`<span>Intervalo ${clock(state.reviewRange.start)}–${clock(state.reviewRange.end)}</span><button class="text-button" data-action="clear-review">Ver recorrido completo</button>`:''}</div><div class="analysis-grid"><section class="map-card" id="map-card"><div class="map-toolbar"><div class="leg-tabs" role="group" aria-label="Filtrar por pierna">${legs.length?`<button data-leg="confirmed" class="${state.leg==='confirmed'?'active':''}" aria-pressed="${state.leg==='confirmed'}">Piernas confirmadas</button>`:''}<button data-leg="all" class="${state.leg==='all'?'active':''}" aria-pressed="${state.leg==='all'}">Todo el GPS</button>${legs.map(l=>`<button data-leg="${l}" class="${state.leg===String(l)?'active':''}" aria-pressed="${state.leg===String(l)}">P${l+1}</button>`).join('')}</div>${btn('fit','expand','Ajustar recorrido a la vista')}</div><div class="map-area"><div id="course-map"></div><div class="map-floating"><span class="live-dot"></span><span id="map-focused-boat"></span><span class="floating-divider"></span><span id="map-boat-speed"></span></div><div class="zoom-control">${btn('zoom-in','plus','Acercar recorrido')}${btn('zoom-out','minus','Alejar recorrido')}</div></div><div class="map-bottom"><div class="map-legend">${state.colorMode==='gain'&&boat().points.some(p=>finite(p.gainM))?`<span>Ganancia · últimos ${gainHorizon(r)} s</span><i class="legend-gradient"></i><span>Pierde</span><span>Gana</span>`:'<span>Por barco · punteado: recorrido completo</span>'}</div><label class="fleet-toggle"><input id="fleet-toggle" type="checkbox" ${state.showFleet?'checked':''}/><span>Ver flota</span></label><button class="text-button" data-action="color">${icon('layers',15)}<span id="color-mode">${state.colorMode==='gain'?'Por ganancia':'Por barco'}</span></button></div></section>
-  <aside class="inspector"><section class="moments-card"><div class="section-heading"><div><span class="eyebrow">EL DEBRIEF</span><h2>Momentos clave</h2></div>${icon('chart',20)}</div><p class="card-description">Ganancias, pérdidas y cambios de rumbo observados.</p><div id="moments-list"></div><div class="moments-footer">Seleccioná un momento. Los giros GPS son candidatos, no maniobras confirmadas.</div></section><section class="wind-card" id="wind-card"></section></aside></div>`;
+  <aside class="inspector"><section class="moments-card"><div class="section-heading"><div><span class="eyebrow">EL DEBRIEF</span><h2>Momentos clave</h2></div>${icon('chart',20)}</div><p class="card-description" id="debrief-scope">${h(b.sail||b.name)} · ${legLabel}</p><div id="moments-list"></div><div class="moments-footer">Seleccioná un momento. Los giros GPS son candidatos, no maniobras confirmadas.</div></section><section class="wind-card" id="wind-card"></section></aside></div>`;
   $('#fleet-toggle').addEventListener('change',event=>{state.showFleet=event.target.checked;updateMap();});
   renderMoments();
 }
 
 function renderMoments() {
-  const moments=findMoments(boat());
-  $('#moments-list').innerHTML=moments.length?moments.slice(0,4).map(m=>`<button class="moment ${m.type}" data-time="${m.t}"><span class="moment-icon">${icon(m.type,18)}</span><span class="moment-text"><strong>${m.title}</strong><small>${clock(m.t)} ${finite(m.leg)?`· Pierna ${m.leg+1}`:''}</small></span><span class="moment-value">${m.type==='turn'?(finite(m.turnAngleDeg)?`${number(m.turnAngleDeg,0)}<small>°</small>`:icon('chevron',16)):`${signed(m.gainM)}<small>m</small>`}</span></button>`).join(''):`<div class="empty-moments">${icon('flag',24)}<strong>Todavía no hay momentos calculados</strong><p>Podés explorar el GPS y la velocidad. Los eventos aparecerán cuando estén disponibles.</p></div>`;
+  const moments=findMoments(boat(),state.leg);
+  $('#moments-list').innerHTML=moments.length?moments.slice(0,4).map(m=>`<button class="moment ${m.type}" data-time="${m.t}"><span class="moment-icon">${icon(m.type,18)}</span><span class="moment-text"><strong>${m.title}</strong><small>${clock(m.t)} ${finite(m.leg)?`· Pierna ${m.leg+1}`:''}</small></span><span class="moment-value">${m.type==='turn'?(finite(m.turnAngleDeg)?`${number(m.turnAngleDeg,0)}<small>°</small>`:icon('chevron',16)):`${signed(m.gainM)}<small>m</small>`}</span></button>`).join(''):`<div class="empty-moments">${icon('flag',24)}<strong>Sin momentos en esta selección</strong><p>Podés explorar el GPS y la velocidad.</p></div>`;
+  $('.moments-footer').hidden=!moments.length;
 }
 
 function renderComparison() {
@@ -127,6 +132,7 @@ function renderCatalogLibrary() {
   $('#race-search').addEventListener('input',e=>{state.raceSearch=e.target.value;renderCatalogCards();});
   $('#event-filter').addEventListener('change',e=>{state.eventFilter=e.target.value;renderCatalogCards();});
   $('#status-filter').addEventListener('change',e=>{state.statusFilter=e.target.value;renderCatalogCards();});
+  $('#library-status').insertAdjacentHTML('beforebegin',predictorStatusHtml(catalog));
   renderCatalogCards();
 }
 function renderCatalogCards() {
@@ -145,7 +151,7 @@ function openReviewedRange(interval) {
 
 function timeBounds() {
   if(state.reviewRange?.boatId===state.boatId)return [state.reviewRange.start,Math.max(state.reviewRange.start,state.reviewRange.end)];
-  const pts=boat().points.filter(p=>state.leg==='all'||(state.leg==='confirmed'?finite(p.leg):p.leg===Number(state.leg)));
+  const pts=boat().points.filter(p=>matchesLeg(p,state.leg));
   return pts.length?[pts[0].t,pts.at(-1).t]:[0,race().duration];
 }
 function updateTimeBounds() {
@@ -187,6 +193,8 @@ function updateDynamic() {
   }
   if(isGpsOnly(r)) metrics=[metrics[0],metrics[2],metrics[3],{label:'Puestos y ganancias',value:'Pendientes',unit:'',foot:analysisIssue(r)?'Faltan datos para completar el cálculo':'Falta confirmar una ceñida de referencia',icon:'flag'}];
   $('#metrics').innerHTML=metrics.map(m=>`<div class="metric"><div class="metric-label">${m.label}${icon(m.icon,16)}</div><div class="metric-value ${m.tone||''}">${m.value}<span>${m.unit}</span></div><div class="metric-foot">${m.foot}</div></div>`).join('');
+  const assessment=$('#segment-assessment');
+  if(assessment) renderSegmentAssessment(assessment,r,b);
   const utc=Date.parse(r.startUtc);$('#session-clock').textContent=Number.isFinite(utc)?`${new Date(utc+state.time*1000).toISOString().slice(11,19)} UTC · tiempo de sesión`:'Tiempo de sesión';
   $('#time-current').textContent=clock(state.time);$('#timeline').value=state.time;
   const [min,max]=timeBounds();$('#timeline').style.setProperty('--progress',`${100*(state.time-min)/Math.max(max-min,1)}%`);
@@ -203,10 +211,23 @@ function updateDynamic() {
   }
   if(state.view==='compare') {
     $('#comparison-grid').innerHTML=r.boats.filter(x=>state.selected.includes(x.id)).map(x=>{
-      const s=sampleAt(x,state.time),speeds=x.points.filter(z=>state.leg==='all'||(state.leg==='confirmed'?finite(z.leg):z.leg===Number(state.leg))).map(z=>z.speedKnots).filter(finite);
+      const s=sampleAt(x,state.time),speeds=x.points.filter(z=>matchesLeg(z,state.leg)).map(z=>z.speedKnots).filter(finite);
       return `<article class="comparison-boat" style="--boat-color:${x.color}"><div class="comparison-boat-header"><span class="boat-icon">${icon('sail',24)}</span><strong>${h(x.name)}</strong><small>${h(x.sail)}</small></div><div class="compare-main-value">${number(s?.speedKnots)}<span>kn ahora</span></div><dl>${isBackend(r)?`<div><dt>Puesto en la pierna ${finite(s?.leg)?s.leg+1:'—'}</dt><dd>${number(s?.legRank,0)} / ${number(s?.rankComparedBoats,0)}</dd></div><div><dt>Puestos en el grupo · 30 s</dt><dd>${signed(s?.positionsGained)}</dd></div>`:''}<div><dt>Media de muestras del tramo</dt><dd>${number(mean(speeds))} kn</dd></div><div><dt>Máxima de muestras del tramo</dt><dd>${number(speeds.length?Math.max(...speeds):null)} kn</dd></div><div><dt>Ganancia · últimos ${gainHorizon(r)} s</dt><dd class="${finite(s?.gainM)?(s.gainM>=0?'positive':'negative'):''}">${signed(s?.gainM)}${finite(s?.gainM)?' m':''}</dd></div><div><dt>Rumbo GPS</dt><dd>${number(s?.courseDeg,0)}${finite(s?.courseDeg)?'°':''}</dd></div><div><dt>Pierna</dt><dd>${finite(s?.leg)?s.leg+1:'Sin dato'}</dd></div></dl></article>`;
     }).join('')+(state.selected.length<3?`<div class="comparison-add">${icon('plus',26)}<strong>Sumá otro punto de vista</strong><p>Marcá otro barco en la lista de la izquierda.</p><button class="button" data-action="sidebar">Ver flota</button></div>`:'');
   }
+}
+
+function renderSegmentAssessment(section,race,boat) {
+  const score=segmentAssessment(race.predictions,boat,state.time);
+  const label='<strong>Evaluación del tramo · 30 s</strong>';
+  if(!score) {
+    section.innerHTML=`${label}<span>Sin estimación para esta ventana. El modelo cubre la primera ceñida.</span>`;
+    return;
+  }
+  const [category,tone]=score.difference>0?['Bueno','positive']:score.difference<0?['Malo','negative']:['En línea',''];
+  const change=`${score.difference>0?'+':''}${number(score.difference)} m`;
+  const gainText=value=>number(Math.abs(value)<0.05?0:value);
+  section.innerHTML=`${label}<span>${clock(score.start)}–${clock(score.end)}</span><strong class="${tone}">${category} · ${change} frente a lo esperado</strong><span>Ganancia observada ${gainText(score.observed)} m · estimada ${gainText(score.expected)} m</span>`;
 }
 
 function selectBoat(id) {
@@ -214,7 +235,7 @@ function selectBoat(id) {
   if(!race().boats.some(b=>b.id===id))return;
   document.body.classList.remove('sidebar-open');
   state.boatId=id;if(!state.selected.includes(id))state.selected=[id,...state.selected].slice(0,3);
-  if(state.leg!=='all'&&!boat().points.some(p=>state.leg==='confirmed'?finite(p.leg):p.leg===Number(state.leg)))state.leg='all';
+  if(state.leg!=='all'&&!boat().points.some(p=>matchesLeg(p,state.leg)))state.leg='all';
   state.playing=false;render();
 }
 function activateRace(id) {
@@ -273,7 +294,7 @@ document.addEventListener('click',event=>{
   }
   if(target.dataset.boat){selectBoat(target.dataset.boat);return;}
   if(target.dataset.race){openRace(target.dataset.race);return;}
-  if(target.dataset.time){state.reviewRange=null;state.leg='all';state.playing=false;render();setTime(Number(target.dataset.time));return;}
+  if(target.dataset.time){state.reviewRange=null;state.time=Number(target.dataset.time);state.playing=false;render();return;}
   if(target.dataset.leg){state.reviewRange=null;state.leg=target.dataset.leg;state.playing=false;state.time=timeBounds()[0];render();return;}
   if(target.dataset.metric){state.chartMetric=target.dataset.metric;render();return;}
   if(target.dataset.chart){const rect=target.getBoundingClientRect();state.playing=false;setTime(Number(target.dataset.start)+((((event.clientX-rect.left)/rect.width)*900-34)/(900-48))*(Number(target.dataset.end)-Number(target.dataset.start)));return;}

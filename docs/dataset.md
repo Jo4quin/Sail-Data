@@ -220,7 +220,8 @@ El uso previsto del dataset es académico. Que los recursos sean accesibles desd
 un visor público no acredita una licencia de redistribución. La documentación
 de la extracción original indica que esa licencia no fue verificada.
 
-Los archivos completos, ZIP, cachés y resultados regenerables se mantienen fuera
-de Git común. En Sail-Data se versionan el código propio, esta documentación y
-los metadatos necesarios para identificar cada versión. Una muestra sintética
-puede incorporarse para pruebas sin distribuir registros de competidores.
+Para la corrección académica, el repositorio privado incluye únicamente el
+[paquete de dos regatas de la POC](../data/poc/sail-data-poc-v1.zip) junto con su
+[SHA-256](../data/poc/sail-data-poc-v1.sha256). El histórico completo, las cachés,
+las sesiones y otros resultados regenerables quedan fuera de Git. La muestra
+sintética se usa para pruebas independientes de los datos reales.

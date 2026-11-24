@@ -100,8 +100,13 @@ export function validateSession(input) {
   return { schemaVersion: 1, races };
 }
 
-export function findMoments(boat) {
-  const valid = boat.points.filter(p => finite(p.gainM));
+export function matchesLeg(point, leg) {
+  return leg === 'all' || (leg === 'confirmed' ? finite(point.leg) : point.leg === Number(leg));
+}
+
+export function findMoments(boat, leg = 'all') {
+  const points = boat.points.filter(p => matchesLeg(p, leg));
+  const valid = points.filter(p => finite(p.gainM));
   const candidates = [];
   if (valid.length) {
     const max = valid.reduce((a,b) => a.gainM > b.gainM ? a : b);
@@ -109,7 +114,7 @@ export function findMoments(boat) {
     if (max.gainM > 0) candidates.push({ ...max, type: 'gain', title: 'Mayor ganancia relativa' });
     if (min.gainM < 0) candidates.push({ ...min, type: 'loss', title: 'Mayor pérdida relativa' });
   }
-  for (const point of boat.points.filter(p=>p.turnCandidate).sort((a,b)=>(b.turnAngleDeg??0)-(a.turnAngleDeg??0))) {
+  for (const point of points.filter(p=>p.turnCandidate).sort((a,b)=>(b.turnAngleDeg??0)-(a.turnAngleDeg??0))) {
     if (candidates.filter(p=>p.type==='turn').length<2 && !candidates.some(p => p.type === 'turn' && Math.abs(p.t-point.t) < 90)) candidates.push({ ...point, type: 'turn', title: 'Cambio de rumbo GPS' });
   }
   return candidates.sort((a,b) => a.t-b.t).slice(0,6);

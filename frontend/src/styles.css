@@ -64,3 +64,35 @@ dialog{width:min(500px,calc(100vw - 32px));border:1px solid #e2e9e6;border-radiu
 .leg-summary-notes{margin-top:24px;color:#526c75;font-size:14px;display:grid;gap:10px}
 @media(max-width:780px){.leg-summary-panel{padding:16px}.leg-summary-heading h2{font-size:22px}.leg-summary-preview{gap:8px;font-size:12px}.leg-summary-card summary{padding:12px}.leg-summary-table th,.leg-summary-table td{padding:10px}.leg-reference{width:100%}}
 @media(max-width:600px){.leg-summary-table{min-width:0;display:block}.leg-summary-table thead,.leg-summary-table tbody{display:block}.leg-summary-table tr{display:grid;grid-template-columns:repeat(var(--summary-boat-count),minmax(0,1fr))}.leg-summary-table th:first-child{width:auto}.leg-summary-table thead th:first-child{display:none}.leg-summary-table tbody th{grid-column:1/-1;background:#f8faf9}.leg-summary-table th,.leg-summary-table td{text-align:left;padding:10px 7px;font-size:14px;overflow-wrap:break-word}.leg-summary-table small{font-size:12px}.leg-summary-table .button{font-size:13px;padding:6px 4px}.leg-summary-preview{max-width:44%}.leg-summary-card summary{gap:6px}.leg-comparison-start td{border-top:0}}
+.segment-assessment {
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:6px 16px;
+  padding:10px 14px;
+  margin:-8px 0 14px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:#fff;
+  color:#456068;
+  font-size:12px;
+}
+.predictor-status {
+  margin:0 0 16px;
+  padding:12px 14px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:#fff;
+  color:#456068;
+  font-size:12px;
+}
+.predictor-status summary {cursor:pointer;font-weight:600}
+.predictor-status summary span {margin-left:8px;font-weight:400}
+.predictor-status p,.predictor-status h3 {margin:12px 0 0}
+.predictor-status dl {display:flex;flex-wrap:wrap;gap:10px 24px;margin:12px 0}
+.predictor-status dd {margin:4px 0 0;font-weight:600}
+.predictor-status-table {overflow:auto;max-height:340px}
+.predictor-status table {border-collapse:collapse;width:100%;text-align:left}
+.predictor-status caption {text-align:left;font-weight:600;margin-bottom:6px}
+.predictor-status th,.predictor-status td {padding:7px;border-bottom:1px solid var(--line)}
+.predictor-status tbody th {font-weight:400}
