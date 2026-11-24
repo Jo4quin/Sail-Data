@@ -15,8 +15,10 @@ Parámetros y métricas coinciden con los publicados dentro de tolerancia absolu
 
 La variante elegida por validación es Ridge GPS + viento. Su MAE medio por regata
 en test es **3,308 m** frente a **3,200 m** de VMG atenuada y **3,381 m** de cero.
-Se conserva este resultado, sin cambiar de modelo usando el test. Es exploratorio:
-estos campeonatos ya fueron examinados; reproducirlo no crea una evaluación nueva.
+Se conserva el resultado como evidencia exploratoria. Los campeonatos del test
+ya se examinaron y actualmente faltan regatas nuevas. La entrega aplica la
+contingencia del roadmap y conserva el piloto con la hipótesis predictiva sin
+validar. [Alcance de Entrega 3](cambios-prd.md#3-alcance-de-cierre-de-entrega-3).
 
 ## Insumos transportables
 
@@ -67,5 +69,5 @@ son archivos locales; el informe versionado omite los ejemplos completos.
 Para reproducir la publicación/serving del modelo existente, seguir la
 [guía de arranque](../../frontend/docs/ARRANQUE_LIMPIO.md). Para actualización,
 promoción y recuperación, consultar [F007](../../frontend/docs/adr/F007-predictor-reproducible-y-publicacion.md)
-y el [SRD](SRD.md). La comprobación de generalización requiere campeonatos nuevos
-que no están disponibles en este paquete.
+y el [SRD](SRD.md). La evaluación de generalización queda diferida hasta disponer
+de regatas de campeonatos nuevos.

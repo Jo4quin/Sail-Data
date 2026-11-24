@@ -1,13 +1,12 @@
 # Evolución respecto del PRD y justificación de decisiones
 
-Actualizado: 23/11/2026. Cierre documental del punto 1 de la entrega 3.
+Actualizado: 24/11/2026. Cierre documental del punto 1 de la entrega 3.
 Fuente original y alcance completo: [matriz del PRD](requisitos.md).
 Versiones y evidencia: [seguimiento](README.md) y
 [revisión de los PR](revision-prs.md).
 
-Se mantienen los imprescindibles del PRD. Este documento explica el diseño
-observado y sus motivos documentados; no presenta un piloto como producto
-terminado, no cambia las reglas de Joaquín y no aprueba reducciones de alcance.
+Este documento explica el diseño implementado y registra el alcance definido
+para la entrega frente a los requisitos originales del PRD.
 
 ## 1. Decisiones existentes con motivo verificable
 
@@ -133,17 +132,22 @@ evaluar calidad y documentar la interpretación de «costo» con esos indicadore
 
 Fuente: [maniobras del #10](https://github.com/Jo4quin/Sail-Data/blob/c1ba2a6907e978dac71012951c3f9da55b70b2aa/frontend/docs/MANIOBRAS.md).
 
-## 3. Requisitos que siguen pendientes, sin declararlos recortes
+## 3. Alcance de cierre de Entrega 3
 
-| Pendiente original o de E3 | Lo que se conserva como trabajo por hacer |
-| --- | --- |
-| Estado y acción para comparar resultados esperados (PRD 3.5) | El piloto de ganancia aún no lo cubre. Verificar alcance del modelo definitivo y completar la comparación en el punto 4. Comparar predicciones no demuestra por sí solo causalidad |
-| Dirección de viento con una medida de confianza y validación | Definir el significado de la medida y aportar evidencia. El PRD no impone una probabilidad calibrada o un intervalo estadístico particular. Se mantiene el pendiente del punto 3 |
-| Evaluación con regatas no utilizadas para ajustar el modelo | La reevaluación publicada declara que reutiliza test histórico. Separar una evaluación nueva cuando se use ese historial para tomar decisiones (punto 4) |
+El 24/11/2026 se definió presentar la analítica descriptiva y conservar el
+predictor integrado como piloto exploratorio. Se aplica la contingencia del
+roadmap para el caso en que el modelo no supere la referencia. La aceptación
+docente de este alcance queda por confirmar.
 
-No se agrega como obligatorio lo que el PRD excluye: recomendaciones en tiempo
-real, ruta óptima, navegación autónoma, móvil, video o soporte de todas las clases.
-La intensidad del viento sigue siendo deseable condicionada a datos.
+| Requisito original | Alcance de Entrega 3 | Motivo y efecto en el producto |
+| --- | --- | --- |
+| Estado y acción para comparar resultados esperados (PRD §3.5) y explicabilidad (PRD §5) | Entrada de acción, comparación de alternativas y explicación de variables por predicción fuera de E3 | El piloto integrado estima ganancia relativa a 30 s en primera ceñida. El usuario consulta la ganancia observada, la estimada y su diferencia |
+| Dirección del viento con confianza y validación (PRD §3.3, §5 y Fase 0) | Se conserva el estimador desde GPS y se informa la falta de validación independiente | Sin referencia disponible para medir error angular, la procedencia, el soporte y la antigüedad permiten interpretar el respaldo observado. La precisión física y la confianza quedan sin validar |
+| Evaluación sobre regatas completas reservadas (PRD §4 y §6) | Evaluación confirmatoria diferida hasta disponer de regatas de campeonatos nuevos | El test histórico se reutilizó. Se publican sus métricas exploratorias y la comparación con referencias. La generalización queda sin acreditar |
+
+El PRD excluye recomendaciones en tiempo real, ruta óptima, navegación autónoma,
+móvil, integración con video y soporte de todas las clases. La intensidad del
+viento sigue siendo deseable condicionada a datos.
 
 ## 4. Síntesis incorporada al SRD E3
 
@@ -160,20 +164,13 @@ y sus límites están registrados en los ADR 0011, 0014, 0016 y 0017.
 La muestra distribuida de dos regatas permite verificar el arranque y no reemplaza
 la muestra objetivo del MVP ni los datos de entrenamiento. El predictor publicado
 predice ganancia a 30 segundos en primera ceñida y tiene entrenamiento, serving
-batch, visualización y monitoreo integrados. La comparación de acciones, la
-definición/verificación de confianza del viento y la evaluación confirmatoria
-continúan pendientes. Las revisiones humanas
-complementan las detecciones automáticas de maniobras. Los resultados se presentan
-como estimaciones descriptivas o predictivas dentro de su alcance, sin atribuir
-causalidad o validación instrumental que no haya sido demostrada.
+batch, visualización y monitoreo integrados. El [SRD](SRD.md) registra el alcance
+del piloto y la evidencia disponible. Las revisiones humanas complementan las
+detecciones automáticas de maniobras, cuya calidad queda pendiente de validar.
 
-## 5. Si después se acuerda un recorte
+## 5. Registro de cambios posteriores
 
 Registrar en la fila correspondiente: requisito/página del PRD, propuesta
 concreta, motivo basado en evidencia, impacto para el usuario, alternativa o
 contingencia, personas que lo acordaron, fecha y estado de aceptación docente
 cuando corresponda. Incorporar ese acuerdo al SRD y al ADR pertinente.
-
-Hoy no se registra la eliminación de un imprescindible ni una aprobación
-docente. Conservar un faltante visible permite cerrar la **revisión documental**
-del punto 1 mientras se ejecutan los puntos restantes.

@@ -1,26 +1,24 @@
 # Entrega 3 — seguimiento de los siete puntos
 
-Actualizado el 24/11/2026. Candidato integrado en el [PR #18](https://github.com/Jo4quin/Sail-Data/pull/18).
-Este registro separa trabajo técnico comprobado de requisitos cuya validación o
-aceptación de alcance sigue pendiente. No equivale a una aprobación docente.
+Actualizado el 24/11/2026. Base integrada en el [PR #18](https://github.com/Jo4quin/Sail-Data/pull/18).
+El [registro de cambios](cambios-prd.md#3-alcance-de-cierre-de-entrega-3) documenta
+el alcance definido para Entrega 3 y el estado de aceptación docente.
 
 ## Estado por punto
 
 | Punto de Joaquín | Trabajo completado | Límite o pendiente concreto |
 | --- | --- | --- |
-| **1. PRD y cambios** | Matriz de imprescindibles/RNF, evolución y motivos documentados | No se declara aceptada la reducción de estado+acción a predicción de ganancia |
+| **1. PRD y cambios** | Matriz de imprescindibles/RNF, evolución y alcance de cierre documentados | Aceptación docente del recorte por confirmar |
 | **2. Ciclo de vida y cloud** | Preparación automatizada, imágenes, CI, despliegue privado, persistencia, respaldo, recuperación y reversión probados; modelo integrado | Cloud readiness demostrada con contenedores; no se dejó un servicio público permanente |
-| **3. RNF, observación y operación** | Salud, logs, métricas, versiones, fallos, recuperación, histórico de 99 regatas y 12 casos de viento revisados | Falta validación independiente de dirección/confianza del viento y calidad de las detecciones de maniobras |
-| **4. ML reproducible, actualización y serving** | Implementación publicada por Joaquín integrada; dos entrenamientos completos equivalentes, insumos transportables, promoción/rechazo y monitoreo documentados/probados | Test histórico exploratorio; no hay campeonatos nuevos ni comparación de acciones. El modelo no supera la referencia VMG atenuada |
+| **3. RNF, observación y operación** | Salud, logs, métricas, versiones, fallos, recuperación, histórico de 99 regatas y 12 casos de viento revisados | Validación de maniobras pendiente. El viento se presenta como estimación GPS sin validación independiente |
+| **4. ML reproducible, actualización y serving** | Implementación publicada por Joaquín integrada; dos entrenamientos completos equivalentes, insumos transportables, promoción/rechazo y monitoreo documentados/probados | Piloto exploratorio. Comparación de acciones y explicación por predicción fuera de E3. Evaluación confirmatoria diferida por falta de regatas nuevas |
 | **5. Arranque local** | Guía única, muestra incluida, reproducción desde entradas y navegador en Windows/Ubuntu; Docker probado localmente | El paquete de entrenamiento de 328 MB se distribuye por separado y por canal privado |
 | **6. ADR** | Índice actualizado y F007 con entrenamiento, serving, actualización y recuperación del ML realmente publicado | No atribuye motivos no documentados ni cambia las reglas de Joaquín |
 | **7. SRD** | Documento técnico E3 consolidado con datos, arquitectura, ML, interfaces, operación y límites | La matriz mantiene visibles los requisitos sin evidencia suficiente |
 
-Los puntos 1, 2, 5, 6 y 7 tienen su trabajo técnico/documental completado. Los
-puntos 3 y 4 tienen infraestructura y pruebas, pero no se marcan íntegramente
-cumplidos: las validaciones de dominio y el alcance funcional descritos arriba
-siguen abiertos. No se fabricó una medida de viento ni se cambió el modelo para
-presentar como aprobado un resultado exploratorio.
+Los puntos 1, 2, 5, 6 y 7 tienen su trabajo técnico y documental completado. El
+punto 3 conserva pendiente la validación de maniobras. El punto 4 acredita el
+circuito técnico del piloto y registra su resultado como exploratorio.
 
 ## Para ejecutar y revisar
 
@@ -72,18 +70,14 @@ consulta en GitHub.
 
 ## Límites que debe conocer quien evalúe
 
-El predictor anticipa ganancia relativa a 30 segundos en la primera ceñida. No
-recibe una acción ni compara alternativas, capacidad presente en el PRD original.
-El roadmap permite documentar una hipótesis predictiva no validada si no supera
-la referencia; no permite afirmar utilidad sin evidencia. Los resultados actuales
-se conservan: MAE medio por regata de 3,308 m para Ridge GPS+viento y 3,200 m para
-VMG atenuada. El test histórico ya fue examinado y no sirve como test nuevo.
+El predictor anticipa ganancia relativa a 30 segundos en la primera ceñida. La
+entrega aplica la contingencia del roadmap y presenta la analítica descriptiva
+con un piloto cuya hipótesis predictiva sigue sin validar. El MAE histórico medio
+por regata fue de 3,308 m para Ridge GPS+viento y 3,200 m para VMG atenuada. Los
+campeonatos del test ya se examinaron y por el momento faltan regatas nuevas.
 
 La dirección del viento se estima desde GPS con procedencia, soporte y antigüedad.
-No se dispone de medición independiente para demostrar su error real. La revisión
-identificó además pasos anteriores a la largada registrada en Melilla Race 4;
-no se corrigieron tiempos sin una fuente que lo justifique. Las maniobras conservan
+La evidencia disponible cubre coherencia técnica. El error angular y la confianza
+quedan sin validar por falta de una referencia independiente. La revisión identificó
+pasos anteriores a la largada registrada en Melilla Race 4. Las maniobras conservan
 detección automática y revisión humana, con su calidad pendiente de validar.
-
-Estas limitaciones se describen también en el SRD y la matriz. Completar documentos
-y pruebas de software no elimina requisitos ni inventa acuerdos de alcance.

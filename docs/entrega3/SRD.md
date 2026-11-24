@@ -1,6 +1,6 @@
 # SRD — Sail-Data, Entrega 3
 
-Versión consolidada: 23/11/2026. Equipo: Joaquín Tarasido y Julia Pantin.
+Versión consolidada: 24/11/2026. Equipo: Joaquín Tarasido y Julia Pantin.
 Documento técnico vigente de E3, basado en las implementaciones publicadas
 #10–#18 y sus pruebas. El SRD de E2 se conserva como antecedente. Las decisiones
 náuticas y del predictor de Joaquín se mantienen; sus límites se identifican aquí.
@@ -13,11 +13,11 @@ a maniobras. El replay permite comparar barcos, resumir piernas y guardar revisi
 humana local. No determina el mérito causal de una decisión ni reemplaza resultados
 oficiales. La predicción es un componente separado, integrado en la preparación y el replay.
 
-La [matriz del PRD](requisitos.md) conserva once imprescindibles y siete RNF;
-el [registro de evolución](cambios-prd.md) explica las diferencias. No se aprobó
-automáticamente un recorte por documentar un faltante. El PRD incluye estado y
-acción para comparar alternativas: el piloto publicado solo predice ganancia.
-Resolver esa diferencia corresponde al punto 4 y al acuerdo de alcance del equipo.
+La [matriz del PRD](requisitos.md) registra los imprescindibles y RNF originales.
+El [alcance de Entrega 3](cambios-prd.md#3-alcance-de-cierre-de-entrega-3) aplica
+la contingencia del roadmap: analítica descriptiva y un piloto de ganancia
+relativa. La entrada de acción, la comparación de alternativas y la explicación
+por predicción quedan fuera de la entrega. La aceptación docente queda por confirmar.
 
 La rama de cierre reúne la aplicación de `main` después de #15/#17, la operación
 de #16 y la documentación/validación de #18. El ensayo integrado del commit
@@ -185,11 +185,11 @@ viento, los labels y los criterios de promoción no se modifican al empaquetarlo
 La [integración Docker](../../deployment/README.md) instala las dependencias al
 construir `prepare`. El servicio Node lee las salidas; no necesita Python ni una
 API externa en ejecución. El ensayo real sirvió 2.843 ventanas y Chrome verificó
-la tarjeta. El MAE operativo puede incluir entrenamiento: no demuestra
-rendimiento en campeonatos nuevos ni mérito causal de decisiones. Siguen pendientes
-esa evaluación y el acuerdo de alcance sobre acciones. La [reproducción ML](entrenamiento.md)
-completó dos corridas sobre 84 regatas utilizables y produjo un paquete transportable
-con entradas/sesiones verificadas. El [ADR F007](../../frontend/docs/adr/F007-predictor-reproducible-y-publicacion.md)
+la tarjeta. El MAE operativo puede incluir datos de entrenamiento. La evaluación
+confirmatoria queda diferida por falta de regatas de campeonatos nuevos. La
+[reproducción ML](entrenamiento.md) completó dos corridas sobre 84 regatas
+utilizables y produjo un paquete transportable con entradas y sesiones verificadas.
+El [ADR F007](../../frontend/docs/adr/F007-predictor-reproducible-y-publicacion.md)
 registra la decisión implementada.
 
 ## 7. Operación, calidad y evidencia
@@ -217,10 +217,10 @@ nuevo con hashes; no es un snapshot de escrituras concurrentes. Procedimiento:
 | Etiquetas de Melilla | 101.877 filas sincronizadas coinciden con la secuencia revisada; caso conocido de desarrollo, no generalización ni validación instrumental |
 | Arranque | [Clon independiente y repetición](evidencia-arranque.md), paquete incluido y prueba real; el ensayo con ML se registra por separado |
 
-La revisión técnica de los 12 casos de viento está hecha; falta contrastar los
-pasos de Melilla Race 4 con la fuente y una medición independiente de dirección. Los conteos, dispersión y antigüedad permiten inspeccionar respaldo, pero
-no son probabilidades de acierto calibradas. Calidad/confianza de viento, detección
-de maniobras y generalización del modelo requieren su validación específica.
+La revisión técnica de los 12 casos de viento identificó pasos anteriores a la
+largada en Melilla Race 4. Los conteos, la dispersión y la antigüedad describen el
+respaldo de la estimación. Con las fuentes disponibles, la precisión angular y la
+confianza quedan sin validar. La calidad de las detecciones de maniobras sigue pendiente.
 
 ## 8. Entrenamiento reproducible y recuperación del modelo
 
@@ -250,20 +250,20 @@ del servicio/datos; no acredita calidad de un modelo recién promovido.
 La [matriz PRD](requisitos.md) y [evolución](cambios-prd.md) registran cada requisito,
 lo implementado y las diferencias. Los límites explícitos del candidato son:
 
-- Predictor experimental de primera ceñida a 30 s. No recibe una acción ni compara
-  acciones alternativas; no se afirma causalidad de las etiquetas de rendimiento.
-- Dirección estimada a partir de GPS, con fuente, apoyo y antigüedad. No hay
-  referencia instrumental para acreditar error angular ni confianza calibrada.
+- Predictor exploratorio de primera ceñida a 30 s. La entrada de acción, la
+  comparación de alternativas y la explicación por predicción quedan fuera de E3.
+- Dirección estimada a partir de GPS, con fuente, apoyo y antigüedad. Precisión
+  angular y confianza sin validar por falta de referencia independiente.
 - El test histórico fue reutilizado de forma exploratoria. Se reproduce su
-  resultado, que no supera a la referencia de VMG atenuada; faltan campeonatos
-  nuevos para una evaluación confirmatoria.
+  resultado, con un MAE medio de 3,308 m frente a 3,200 m de VMG atenuada. La
+  evaluación confirmatoria se difiere hasta disponer de regatas nuevas.
 - La muestra incluida permite levantar el sistema; el paquete ML separado permite
   repetir el entrenamiento. Acceso privado y distribución del paquete se gestionan
   por el equipo, sin incluir 328 MB de datos en Git.
 - Uso privado y retrospectivo; no autenticación multiusuario, operación pública
   continua ni sincronización de revisiones entre réplicas.
 
-Estos son límites declarados, no aprobaciones docentes inventadas ni requisitos
-cumplidos por declaración. Los acuerdos de alcance se registran en la matriz.
+El registro de cambios documenta el alcance de cierre. La aceptación docente
+queda por confirmar.
 El candidato es operable y verificable; su utilidad náutica/científica no se
 infiere de que las pruebas de software estén verdes.

@@ -13,13 +13,14 @@ servicio ya están en [OPERACION.md](../../deployment/OPERACION.md).
 | Trazabilidad | Los verificadores contrastan cada cuadro exportado con la evidencia del backend. La auditoría del viento conserva generación, hashes, regata e instante de cada ejemplo. |
 | Comparabilidad | Se mantienen las definiciones de puestos por pierna y ganancia frente a rivales fijos; no se cambia su cálculo para hacer pasar una prueba. |
 | Incertidumbre explícita del viento | Se describen fuente, apoyo por bordada, dispersión y antigüedad. Su relación con error físico sigue sin validar. |
-| Explicabilidad | Los casos permiten volver a la evidencia del cálculo. La explicación del modelo definitivo y la comparación de acciones siguen en el punto 4. |
+| Explicabilidad | Los casos permiten volver a la evidencia del cálculo. La explicación por predicción y la comparación de acciones quedan fuera del alcance de E3. |
 | Rendimiento en computadora convencional | Se mide preparación completa del histórico sin cachés previas. El PRD no fija un máximo numérico de segundos o RAM: se informa el resultado y el equipo, sin inventar un umbral de aprobación. |
 | Modularidad | Los diagnósticos están fuera del estimador y no modifican sus interfaces. El predictor publicado en el PR #17 se integra en preparación, API y replay; no se modifica su lógica. |
 
-No se marca todo el punto 3 como terminado mientras falten validar el viento y
-la calidad predictiva en campeonatos nuevos. El serving y el monitoreo del
-predictor publicado se conectan con la operación en [deployment](../../deployment/README.md).
+La medición de escala y la auditoría técnica del viento tienen evidencia. La
+validación de maniobras sigue pendiente. El [alcance de Entrega 3](cambios-prd.md#3-alcance-de-cierre-de-entrega-3)
+registra los límites de la evidencia para viento y predicción. El serving y el
+monitoreo se documentan en [deployment](../../deployment/README.md).
 
 ## Medición reproducible del histórico
 
@@ -157,13 +158,13 @@ Los tipos revisados puntúan la salida; no se fuerzan dentro del estimador.
 Los saltos angulares se miden por el arco corto módulo 360°, con el viento
 expresado **desde donde viene**. Una curva más suave tampoco prueba más exactitud.
 
-## Revisión que todavía falta
+## Límite de la revisión y protocolo para una referencia futura
 
 Julia confirmó el 22/11/2026 que no tiene una medición independiente disponible.
 El 23/11 se completó la [revisión técnica de los 12 casos](revision-viento.md):
 se explicaron transiciones/retenciones y se detectaron pasos previos a la señal
-en Melilla Race 4. La revisión ya no queda delegada a Joaquín. No se inventaron
-valores de referencia ni se validó precisión física con los mismos datos GPS.
+en Melilla Race 4. Para Entrega 3, se conserva el estimador GPS con el respaldo
+observado. Si aparece una referencia independiente, se puede aplicar este protocolo:
 
 1. Revisar los ejemplos y su contexto: ceñida, virada, paso por boya, reach/popa,
    hueco de GPS o registro posterior a la llegada. Corroborar tipos de pierna
@@ -183,7 +184,5 @@ valores de referencia ni se validó precisión física con los mismos datos GPS.
    mostrarla. Luego evaluar por separado el aporte del viento al predictor. Una
    mejora predictiva no demuestra por sí sola precisión física del viento.
 
-Con la evidencia disponible se puede cerrar la medición de escala y la auditoría
-técnica. La exactitud del viento, la validación de confianza y la evaluación
-confirmatoria del modelo quedan explícitamente pendientes. El monitoreo del
-replay no convierte su MAE operativo en una evaluación independiente.
+La revisión técnica acredita la coherencia de los casos inspeccionados. La
+exactitud angular y la confianza siguen sin validar con las fuentes disponibles.
