@@ -46,6 +46,12 @@ predicciones compatibles definido por Joaquín.
 
 ## Qué significan los registros y métricas
 
+El commit integrado `fca3f6a` pasó el ensayo Docker con dos regatas reales,
+2.843 predicciones, métricas, respaldo/restauración, pérdida del informe de
+maniobras y reversión. También pasaron 31 pruebas Node y 15 de navegador
+(13 sintéticas y dos reales). La [evidencia integrada](evidence-predictor-operations.json)
+conserva imágenes, hashes y límites; los nuevos checks remotos esperan el push.
+
 Cada respuesta lleva `X-Request-Id`; el registro JSON del mismo ID permite ubicar
 la solicitud. Catálogo, sesiones, maniobras, predicciones y revisiones agregan
 `X-Sail-Generation` cuando pudieron identificar la generación. Un registro HTTP
