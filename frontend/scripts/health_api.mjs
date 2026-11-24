@@ -35,7 +35,7 @@ export function healthApi(directory, webRoot, release = process.env.SAIL_RELEASE
           }
         }
         Object.assign(body, { generation: catalog.generation, races: catalog.races.length,
-          availableRaces: available.length, model: 'not_integrated' });
+          availableRaces: available.length, predictorStatusUrl: '/api/catalog' });
       } catch {
         status = 503;
         Object.assign(body, { status: 'not_ready', reason: 'data_or_ui_unavailable' });
