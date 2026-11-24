@@ -69,5 +69,6 @@ jobs:
           persistencia, fallo de datos y vuelta a la versión anterior.
           No valida viento/ML ni contiene datos reales. La evidencia real se genera
           con el mismo script y un paquete autorizado mediante --bundle.
-          No despliega un servicio público ni integra el modelo del PR #11.
+          Comprueba publicación y estado del predictor; la muestra sintética puede
+          no contener ventanas estimables. No despliega un servicio público.
           EOF

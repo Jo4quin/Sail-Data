@@ -51,7 +51,7 @@ test('health distinguishes process liveness from missing or malformed data witho
   await writeFile(reportFile, JSON.stringify(report));
   const ready = await request('/health/ready');
   assert.equal(ready.status, 200, ready.body);
-  assert.equal(JSON.parse(ready.body).model, 'not_integrated');
+  assert.equal(JSON.parse(ready.body).predictorStatusUrl, '/api/catalog');
   const library = libraryApi(dir);
   async function maneuvers() {
     const result = {};

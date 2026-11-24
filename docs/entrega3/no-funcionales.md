@@ -15,10 +15,11 @@ servicio ya están en [OPERACION.md](../../deployment/OPERACION.md).
 | Incertidumbre explícita del viento | Se describen fuente, apoyo por bordada, dispersión y antigüedad. Su relación con error físico sigue sin validar. |
 | Explicabilidad | Los casos permiten volver a la evidencia del cálculo. La explicación del modelo definitivo y la comparación de acciones siguen en el punto 4. |
 | Rendimiento en computadora convencional | Se mide preparación completa del histórico sin cachés previas. El PRD no fija un máximo numérico de segundos o RAM: se informa el resultado y el equipo, sin inventar un umbral de aprobación. |
-| Modularidad | Los diagnósticos están fuera del estimador y no modifican sus interfaces. La integración del modelo definitivo sigue pendiente. |
+| Modularidad | Los diagnósticos están fuera del estimador y no modifican sus interfaces. El predictor publicado en el PR #17 se integra en preparación, API y replay; no se modifica su lógica. |
 
 No se marca todo el punto 3 como terminado mientras falten validar el viento y
-extender la operación al serving del modelo definitivo.
+la calidad predictiva en campeonatos nuevos. El serving y el monitoreo del
+predictor publicado se conectan con la operación en [deployment](../../deployment/README.md).
 
 ## Medición reproducible del histórico
 
@@ -183,5 +184,6 @@ valores de referencia ni se validó precisión física con los mismos datos GPS.
    mejora predictiva no demuestra por sí sola precisión física del viento.
 
 Con la evidencia disponible se puede cerrar la medición de escala y la auditoría
-técnica. La exactitud del viento, la validación de confianza y el monitoreo del
-modelo quedan explícitamente pendientes.
+técnica. La exactitud del viento, la validación de confianza y la evaluación
+confirmatoria del modelo quedan explícitamente pendientes. El monitoreo del
+replay no convierte su MAE operativo en una evaluación independiente.

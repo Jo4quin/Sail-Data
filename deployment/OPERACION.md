@@ -35,14 +35,17 @@ consultada. La integridad completa se verifica al arrancar. `metrics` muestra
 versión, inicio del proceso, contadores, memoria y tiempos por ruta. Puede seguir
 respondiendo aunque los datos estén rotos: permite diagnosticar el fallo.
 
-`model: not_integrated` informa que esta versión no sirve predicciones. Un `ready`
-verde corresponde a la aplicación descriptiva; no acredita el MVP completo ni
-la calidad del viento/modelo. No se simula un modelo saludable.
+`predictorStatusUrl` remite a `/api/catalog`: su campo `predictor` conserva la
+versión, cobertura, MAE por regata, última evaluación y fallos de actualización
+publicados por el pipeline del PR #17. Un `ready` verde no acredita precisión
+del modelo ni disponibilidad de estimaciones para todas las ventanas. Si falla
+una actualización, el replay conserva el comportamiento de degradación y las
+predicciones compatibles definido por Joaquín.
 
 ## Qué significan los registros y métricas
 
 Cada respuesta lleva `X-Request-Id`; el registro JSON del mismo ID permite ubicar
-la solicitud. Catálogo, sesiones, maniobras y revisiones agregan
+la solicitud. Catálogo, sesiones, maniobras, predicciones y revisiones agregan
 `X-Sail-Generation` cuando pudieron identificar la generación. Un registro HTTP
 contiene versión del código, método, ruta agrupada, estado, duración, generación
 y código de error técnico cuando está disponible.

@@ -186,6 +186,10 @@ def smoke(args):
             "frontend/src/cache/private.bin",
             "frontend/scripts/__pycache__/private.pyc",
             "sail_data/__pycache__/private.pyc",
+            "experiments/predictor/.env",
+            "experiments/predictor/results/private-canary.json",
+            "experiments/predictor/runs/private-canary.json",
+            "experiments/predictor/__pycache__/private.pyc",
         ]
         for name in canaries:
             path = context / name
@@ -299,8 +303,39 @@ def smoke(args):
             metrics["lastObservedGeneration"] == catalog["generation"],
             "Data version missing",
         )
-        check(metrics["model"] == "not_integrated", "Model state is not explicit")
+        check(
+            metrics["predictorStatusUrl"] == "/api/catalog",
+            "Missing predictor status link",
+        )
         report["observability"] = {"beforeFailure": metrics}
+        state = json.loads((prepared / "predictor/current.json").read_bytes())
+        status = catalog.get("predictor", {})
+        check(
+            status.get("current") and not status.get("failedAt"),
+            "Predictor not current",
+        )
+        check(status.get("modelId") == state["modelId"], "Wrong model is serving")
+        windows = 0
+        for predicted_id, metadata in state["races"].items():
+            prediction = request(
+                f"/api/predictions/{predicted_id}?generation={catalog['generation']}"
+            )
+            count = sum(len(values) for values in prediction["boats"].values())
+            check(
+                prediction["modelId"] == state["modelId"], "Prediction model mismatch"
+            )
+            check(count == metadata["windows"], "Prediction coverage mismatch")
+            windows += count
+        if args.bundle:
+            check(windows > 0, "Real bundle has no predictions to verify")
+        report["predictor"] = dict(
+            modelId=state["modelId"],
+            decision=state["review"],
+            races=len(state["races"]),
+            windows=windows,
+            current=status["current"],
+        )
+        report["checks"].append("predictor_manifest_monitoring_and_prediction_api")
         race_id = catalog["defaultRaceId"]
         review_url = f"/api/reviews/{race_id}"
         review = request(review_url)

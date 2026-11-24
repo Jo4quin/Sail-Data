@@ -8,7 +8,7 @@ function routeLabel(rawUrl) {
   try {
     const path = new URL(rawUrl, 'http://localhost').pathname;
     if (directRoutes.has(path)) return path;
-    for (const kind of ['races', 'maneuvers', 'reviews']) {
+    for (const kind of ['races', 'maneuvers', 'reviews', 'predictions']) {
       if (path.startsWith(`/api/${kind}/`)) return `/api/${kind}/:id`;
     }
     if (path.startsWith('/src/') || path === '/favicon.svg') return 'static';
@@ -68,7 +68,7 @@ export function createObservability({ release = process.env.SAIL_RELEASE || 'dev
   function snapshot() {
     const memory = process.memoryUsage();
     return { schemaVersion: 1, release, startedAt, uptimeSeconds: (clock() - start) / 1000,
-      model: 'not_integrated', lastObservedGeneration,
+      predictorStatusUrl: '/api/catalog', lastObservedGeneration,
       memoryBytes: { rss: memory.rss, heapUsed: memory.heapUsed, heapTotal: memory.heapTotal },
       requests: { ...totals }, byRoute: [...rows.values()].map(row => ({ ...row,
         meanMs: row.totalMs / row.count })) };
