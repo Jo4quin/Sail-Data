@@ -1,0 +1,33 @@
+services:
+  web:
+    image: ${SAIL_WEB_IMAGE:?Set the tested image tag or digest}
+    user: "${SAIL_UID:-1000}:${SAIL_GID:-1000}"
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    ports:
+      - "127.0.0.1:${SAIL_PORT:-5173}:8080"
+    volumes:
+      - type: bind
+        source: ${SAIL_DATA_DIR:?Set an absolute prepared-data directory}
+        target: /data
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${SAIL_REVIEWS_DIR:?Set an absolute persistent-reviews directory}
+        target: /reviews
+        bind:
+          create_host_path: false
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cpus: 2
+    mem_limit: 1g
+    restart: unless-stopped
+    stop_grace_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

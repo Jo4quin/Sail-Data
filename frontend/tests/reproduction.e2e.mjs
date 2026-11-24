@@ -1,6 +1,41 @@
 import { test, expect } from '@playwright/test';
 import { readFile, unlink } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { segmentAssessment, validatePredictions } from '../src/predictions.js';
+import { number, validateSession } from '../src/domain.js';
+
+test('prepared predictions reach the real replay and model monitor',async({page,request})=>{
+  const catalog=await (await request.get('/api/catalog')).json();
+  expect(catalog.predictor?.current).toBe(true);
+  expect(catalog.predictor?.failedAt).toBeNull();
+  const entry=catalog.races.find(r=>catalog.predictor.races[r.id]?.predicted>0);
+  expect(entry,'Real reproduction must include at least one predicted window').toBeTruthy();
+  const response=await request.get(`/api/races/${entry.id}?generation=${catalog.generation}`);
+  expect(response.headers()['x-sail-predictions']).toBe('1');
+  const race=validateSession(await response.json()).races[0];
+  const predictionResponse=await request.get(`/api/predictions/${entry.id}?generation=${catalog.generation}`);
+  expect(predictionResponse.ok()).toBe(true);
+  const predictions=validatePredictions(await predictionResponse.json(),race);
+  let selected;
+  for(const boat of race.boats){
+    for(const point of boat.points){
+      const score=segmentAssessment(predictions,boat,point.t);
+      if(score){selected={boat,time:point.t,score};break;}
+    }
+    if(selected)break;
+  }
+  expect(selected,'A published window must be selectable in the replay').toBeTruthy();
+  await page.goto('/');
+  await page.getByText('Estado del modelo',{exact:false}).click();
+  await expect(page.locator('.predictor-status')).toContainText(catalog.predictor.modelId.slice(0,12));
+  await page.locator(`[data-race="${entry.id}"]`).click();
+  await page.locator(`#boat-list [data-boat="${selected.boat.id}"]`).click();
+  await page.locator('#timeline').fill(String(selected.time));
+  const metres=value=>number(Math.abs(value)<0.05?0:value);
+  await expect(page.getByRole('region',{name:'Evaluación del tramo'})).toContainText(
+    `Ganancia observada ${metres(selected.score.observed)} m · estimada ${metres(selected.score.expected)} m`
+  );
+});
 
 test('clean clone serves real telemetry, legs, maneuvers and persistent review',async({page})=>{
   const local=resolve(process.env.SAIL_DATA_DIR||'.local');

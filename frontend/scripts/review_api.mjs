@@ -6,7 +6,7 @@ import { defaultReview, validateReview } from '../src/review.js';
 // Local-only review. TODO(team-collaboration): authenticated teams/invitations,
 // shared permissions for coach and sailor, synchronization and notifications.
 // Typed author/recipient names here are labels, never authenticated identities.
-export function reviewApi(directory) {
+export function reviewApi(directory, reviewDirectory = join(directory, 'reviews')) {
   const queues=new Map();
   const send=(req,res,status,body)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(req.method==='HEAD'?undefined:JSON.stringify(body));};
   async function read(file){try{return validateReview(JSON.parse(await readFile(file,'utf8')));}catch(e){if(e.code==='ENOENT')return defaultReview();throw e;}}
@@ -19,7 +19,7 @@ export function reviewApi(directory) {
       const catalog=JSON.parse(await readFile(join(directory,'catalog.json'),'utf8'));
       const entry=catalog.races.find(r=>r.id===id&&['gps_ready','analysis_ready'].includes(r.status));
       if(!entry||catalog.exclusions?.some(r=>r.id===id)){send(req,res,404,{error:'race_not_found'});return true;}
-      const file=join(directory,'reviews',`${id}.json`);
+      const file=join(reviewDirectory,`${id}.json`);
       if(req.method!=='PUT'){send(req,res,200,await read(file));return true;}
       const host=req.headers.host??'';
       if(!/^(127\.0\.0\.1|localhost):\d+$/.test(host)||req.headers.origin!==`http://${host}`||(req.headers['content-type']??'').split(';')[0]!=='application/json'){
@@ -34,8 +34,8 @@ export function reviewApi(directory) {
         const current=await read(file);
         if(incoming.revision!==current.revision){send(req,res,409,{error:'review_changed'});return;}
         const next={...incoming,revision:current.revision+1};
-        await mkdir(join(directory,'reviews'),{recursive:true});
-        const temporary=join(directory,'reviews',`${id}.${randomUUID()}.partial`);
+        await mkdir(reviewDirectory,{recursive:true});
+        const temporary=join(reviewDirectory,`${id}.${randomUUID()}.partial`);
         try{await writeFile(temporary,JSON.stringify(next),'utf8');await rename(temporary,file);}finally{await unlink(temporary).catch(e=>{if(e.code!=='ENOENT')throw e;});}
         send(req,res,200,next);
       });
